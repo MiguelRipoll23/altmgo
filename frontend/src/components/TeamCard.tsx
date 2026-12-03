@@ -86,7 +86,7 @@ function Roster({ team }: { team: Team }) {
  */
 export function TeamCard({ team }: { team: Team }) {
   return (
-    <div className="rounded-xl border border-border bg-card/50 p-4">
+    <div className="mgo-news-card rounded-xl p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="font-semibold text-foreground">{team.name}</p>

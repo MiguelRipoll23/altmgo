@@ -128,18 +128,9 @@ export function HomePage() {
       <div className="grid w-full gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(22rem,0.85fr)] lg:items-center lg:gap-16">
         <section className="space-y-8 text-center lg:text-left">
           <div>
-            <p className="mgo-label text-sm">Network battle · welcome to</p>
             <h1 className="mgo-title mt-3 text-5xl sm:text-7xl">
               <span className="text-mgo-orange">Alt</span>MGO
             </h1>
-            <div className="mx-auto mt-3 flex max-w-xl items-stretch gap-2 lg:mx-0" aria-hidden="true">
-              <span className="w-0.5 bg-foreground/40" />
-              <p className="mgo-microtext text-left">
-                AltMGO web · application
-                <br />
-                Sign in with your game ID to enter the lobby
-              </p>
-            </div>
             <p className="mx-auto mt-6 max-w-xl text-xl leading-relaxed text-foreground/85 lg:mx-0">
               An alternative server for playing Metal Gear Online 2
             </p>

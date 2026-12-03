@@ -148,7 +148,7 @@ function Registrations({ data, loading }: { data: Tournament | null; loading: bo
         {entries.map((entry) => (
           <div
             key={entry.character_id}
-            className="rounded-lg border border-border bg-background/40 px-4 py-3"
+            className="mgo-news-card rounded-lg px-4 py-3"
           >
             <p className="font-semibold text-foreground">{entry.character_name}</p>
             <p className="mt-1 text-base text-muted-foreground">
@@ -196,7 +196,7 @@ function BracketPanel({ data, loading }: { data: Tournament | null; loading: boo
               {bracket.seeds.map((seed) => (
                 <li
                   key={seed.seed_index}
-                  className="flex items-center gap-3 rounded-lg border border-border bg-background/40 px-4 py-2.5"
+                  className="mgo-news-card flex items-center gap-3 rounded-lg px-4 py-2.5"
                 >
                   <span className="w-6 shrink-0 text-right text-base tabular-nums text-muted-foreground">
                     {seed.seed_index + 1}
@@ -248,7 +248,7 @@ function Fixtures({ data, loading }: { data: Tournament | null; loading: boolean
           return (
             <div
               key={fixture.id}
-              className="rounded-lg border border-border bg-background/40 px-4 py-3"
+              className="mgo-news-card rounded-lg px-4 py-3"
             >
               <p className="text-base uppercase tracking-widest text-muted-foreground">
                 Round {fixture.round_index + 1}
