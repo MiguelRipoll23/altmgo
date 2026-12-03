@@ -1,7 +1,6 @@
 'use client';
 
 import { NewsPanel, NewsReadMore, type NewsItem } from '../components/NewsPanel';
-import { ServerFigures } from '../components/ServerFigures';
 import { useEffect } from 'react';
 import { LoadingBlock, SectionHeading, formatNumber } from '../components/DataDisplay';
 import { GameCard, type Game } from '../components/GameCard';
@@ -43,21 +42,6 @@ const UnnamedLobby = 'Unknown lobby';
  * page through the query rather than because the reader had ever heard it; the
  * player-facing word for the thing is a game, and the sidebar already calls the
  * page that shows them "Games".
- *
- * The figures sit in one line under the title rather than on tiles. How many
- * players are on the server, how many games are up and what address the reader
- * publishes are the size of the thing and the reader's own place in it — context
- * to be read or skipped in one glance, not the weight a row of bordered cards
- * under a heading gives to what a reader looks at first. The two counts are
- * coloured text rather than badges, because they are numbers to read rather than
- * labels on a thing, and the games count is read over the same window as the list
- * below it: a room whose host stopped answering is gone from the list and gone
- * from the count, so the number above the cards is the number of cards. Neither
- * says "hosted", because a game is a game while it is up and the page is about
- * what is up. The second is always plural, because a count that changes its noun
- * as it crosses one is arithmetic the reader can do and a flicker they should not
- * watch. `total players` did not come back at all: it is the one figure that only
- * ever goes up and says nothing about whether the server is being used.
  *
  * The page says it is reading once, in one place. It was saying it three times —
  * where the figures are, for the news, and for the games — which is a page that
@@ -130,14 +114,6 @@ export function OverviewPage() {
         <LoadingBlock centered />
       ) : (
         <>
-          <ServerFigures
-            online={data.connectedPlayers}
-            gamesHosted={data.totalGames}
-            games={data.games}
-            characters={data.totalCharacters}
-            clans={data.totalClans}
-          />
-
           {latest === null ? (
             <p className="text-base text-muted-foreground">
               The server has not published any news.
@@ -147,6 +123,7 @@ export function OverviewPage() {
               item={latest}
               position={1}
               total={data.news.length}
+              showPosition={false}
               href={`/dashboard/news/${latest.id}`}
               clamp
               footer={<NewsReadMore />}

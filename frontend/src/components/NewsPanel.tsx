@@ -32,7 +32,8 @@ export function newsStamp(value: string): string {
  *
  * `href` makes the whole panel a link (the overview and the list); without it the
  * panel is the item itself (the item's own page). `clamp` cuts the body to a few
- * lines for a preview.
+ * lines for a preview. `showPosition` set to false leaves out the `n / total`
+ * counter, for a preview that only ever shows the latest item.
  */
 export function NewsPanel({
   item,
@@ -40,6 +41,7 @@ export function NewsPanel({
   total,
   href,
   clamp = false,
+  showPosition = true,
   footer,
 }: {
   item: NewsItem;
@@ -47,14 +49,17 @@ export function NewsPanel({
   total: number;
   href?: string;
   clamp?: boolean;
+  showPosition?: boolean;
   footer?: ReactNode;
 }) {
   const content = (
     <>
       <header className="flex items-center gap-3 bg-[#5d7b80] px-3 py-1 text-white">
-        <span className="shrink-0 bg-[#86a9ad] px-2 font-display text-sm font-extrabold tabular-nums text-[#0d1416]">
-          {position} / {total}
-        </span>
+        {showPosition ? (
+          <span className="shrink-0 bg-[#86a9ad] px-2 font-display text-sm font-extrabold tabular-nums text-[#0d1416]">
+            {position} / {total}
+          </span>
+        ) : null}
         <span className="truncate font-display text-xs font-extrabold uppercase tracking-[0.12em] text-white/90">
           Online News
         </span>
