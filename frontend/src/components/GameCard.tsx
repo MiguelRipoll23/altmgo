@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronDown, LockKeyhole, UserRound } from 'lucide-react';
+import { ChevronDown, LockKeyhole } from 'lucide-react';
 import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
 import { formatNumber } from './DataDisplay';
@@ -18,7 +18,6 @@ export type Game = {
   comment: string;
   hostName: string | null;
   dedicated: boolean;
-  hostClan: { id: number; name: string; hasEmblem: boolean } | null;
   lobbyName: string | null;
   players: number;
   maximumPlayers: number;
@@ -28,7 +27,10 @@ export type Game = {
   map: number;
   status: number;
   hasPassword: boolean;
-  /** The ping the host's own client reported, in milliseconds. */
+  /**
+   * The median of the pings the host's client reports for itself and each player
+   * it hosts, in milliseconds; a fixed 100 for a gameplay-server room.
+   */
   ping: number;
   /** The room's members and their sides; absent from an older backend. */
   members?: GameMember[];
@@ -36,18 +38,16 @@ export type Game = {
 
 /**
  * One hosted game, drawn full width as the lobby's Join Game screen draws a row:
- * the game's name on an orange-lit bar, the room's places as a strip of slots
- * beneath it, the MAP / RULE / HOST footer stencilled in teal, the host's comment
+ * the game's name on an orange-lit bar, the MAP / RULE / HOST footer stencilled in teal, the host's comment
  * under its own label, and the two teams to the right.
  *
- * On a phone the card folds down to its bar, its slots and a one-line map and
- * rule, so a list of rooms is not a column of screen-tall cards; the toggle at
+ * On a phone the card folds down to its bar and a one-line map, rule and player
+ * count, so a list of rooms is not a column of screen-tall cards; the toggle at
  * its foot opens the details and the teams.
  */
 export function GameCard({ game }: { game: Game }) {
   const full = game.maximumPlayers > 0 && game.players >= game.maximumPlayers;
   const members = game.members ?? [];
-  const bots = members.filter((member) => member.bot).length;
   const comment = game.comment.trim();
   const [expanded, setExpanded] = useState(false);
 
@@ -74,10 +74,8 @@ export function GameCard({ game }: { game: Game }) {
           )}
         </div>
 
-        <SlotBar players={game.players} maximumPlayers={game.maximumPlayers} bots={bots} full={full} />
-
         <p className={cn('truncate px-3 py-1.5 text-sm text-foreground/85 sm:hidden', expanded && 'hidden')}>
-          {mapName(game.map)} · {ruleName(game.rule)}
+          {mapName(game.map)} · {ruleName(game.rule)} · {formatNumber(game.players)}/{formatNumber(game.maximumPlayers)}
         </p>
 
         <div
@@ -96,17 +94,21 @@ export function GameCard({ game }: { game: Game }) {
               <Field label="Password">
                 <YesNo value={game.hasPassword} />
               </Field>
+              <Field label="Players">
+                <span className={full ? 'text-mgo-alert' : undefined}>
+                  {formatNumber(game.players)}/{formatNumber(game.maximumPlayers)}
+                </span>
+              </Field>
               <Field label="Avg. level">{averageLevel(members)}</Field>
               <Field label="Ping">
                 <PingIndicator ping={game.ping} />
               </Field>
               <Field label="Host" wide>{game.hostName ?? '—'}</Field>
-              <Field label="Clan" wide>{game.hostClan?.name ?? '—'}</Field>
             </dl>
 
             <div className="min-w-0">
               <p className="mgo-label text-[11px]">Comment</p>
-              <p className="line-clamp-2 text-base text-mgo-teal">
+              <p className="line-clamp-2 text-base text-white">
                 {comment === '' ? <span className="text-muted-foreground">No comment</span> : comment}
               </p>
             </div>
@@ -129,67 +131,9 @@ export function GameCard({ game }: { game: Game }) {
   );
 }
 
-/**
- * The room's places as a strip of slots, one per place: players lit teal, bots
- * a dimmer steel, open places dark. The count is printed at its right.
- */
-function SlotBar({
-  players,
-  maximumPlayers,
-  bots,
-  full,
-}: {
-  players: number;
-  maximumPlayers: number;
-  bots: number;
-  full: boolean;
-}) {
-  const slots = Math.max(maximumPlayers, players);
-  const humans = Math.max(0, players - bots);
-
-  return (
-    <div className="flex items-center gap-3 border-b border-border/60 bg-black/30 px-3 py-1.5">
-      <UserRound className="size-4 shrink-0 text-mgo-teal" aria-hidden="true" />
-      <div
-        className="flex h-2.5 flex-1 gap-[3px]"
-        role="meter"
-        aria-label="Players"
-        aria-valuemin={0}
-        aria-valuemax={slots}
-        aria-valuenow={players}
-      >
-        {Array.from({ length: slots }, (_, index) => (
-          <span
-            key={index}
-            className={cn(
-              'h-full flex-1',
-              index < humans
-                ? full
-                  ? 'bg-mgo-alert'
-                  : 'bg-mgo-teal'
-                : index < players
-                  ? 'bg-mgo-steel/70'
-                  : 'bg-white/10',
-            )}
-          />
-        ))}
-      </div>
-      <span
-        className={cn(
-          'flex shrink-0 items-baseline font-display text-lg font-extrabold tabular-nums',
-          full ? 'text-mgo-alert' : 'text-white',
-        )}
-      >
-        {formatNumber(players)}
-        <span className="text-sm font-semibold text-white/60">/{formatNumber(maximumPlayers)}</span>
-      </span>
-    </div>
-  );
-}
-
-/** A yes or no, lit teal for yes and dimmed for no. */
+/** A yes or no, in the same white as the other values. */
 function YesNo({ value }: { value: boolean }) {
-  return <span className={value ? 'text-mgo-teal' : 'text-white/55'}>{value ? 'Yes' : 'No'}</span>;
+  return <span>{value ? 'Yes' : 'No'}</span>;
 }
 
 /** A stencilled label over its value, as the join screen's footer prints them. */

@@ -16,6 +16,10 @@ type Overview = {
   connectedPlayers: number;
   /** Games being hosted right now, the rooms still beating. */
   totalGames: number;
+  /** Every character created on the server; absent from an older backend. */
+  totalCharacters?: number;
+  /** Every clan that exists; absent from an older backend. */
+  totalClans?: number;
   /** The address the account's most recently active character publishes. */
 };
 
@@ -126,7 +130,13 @@ export function OverviewPage() {
         <LoadingBlock centered />
       ) : (
         <>
-          <ServerFigures online={data.connectedPlayers} games={data.totalGames} />
+          <ServerFigures
+            online={data.connectedPlayers}
+            gamesHosted={data.totalGames}
+            games={data.games}
+            characters={data.totalCharacters}
+            clans={data.totalClans}
+          />
 
           {latest === null ? (
             <p className="text-base text-muted-foreground">
