@@ -74,7 +74,7 @@ export function CharacterDetailView({
   return (
     <div className="space-y-8">
       <div>
-        <p className="mgo-label text-sm">Personal Data</p>
+        <p className="mgo-label text-sm">Characters</p>
         <h1 className="mgo-title mt-1 text-3xl sm:text-4xl">Personal Stats</h1>
       </div>
 

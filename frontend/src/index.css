@@ -94,8 +94,7 @@
   --info: #6fcbc2;
 
   /* How far a selected option's cut corner reaches, and how far its shadow falls. */
-  --mgo-cut: 16px;
-  --mgo-shadow-offset: 7px;
+  --mgo-cut: 10px;
 }
 
 @layer base {
@@ -213,7 +212,7 @@
 .mgo-menu {
   position: relative;
   background: linear-gradient(90deg, rgba(150, 84, 30, 0.55), rgba(120, 66, 24, 0.4));
-  border-left: 10px solid var(--color-mgo-orange);
+  border-left: 6px solid var(--color-mgo-orange);
 }
 
 /*
@@ -244,11 +243,11 @@
 }
 
 /*
- * The selected option: bright orange with its top-left corner cut away, and
- * behind it the shadow of that same background, fallen a few pixels down and to
- * the right. Both layers are pseudo-elements carrying the same clip, because a
- * clip on the option itself would cut its shadow off with it. The halftone dots
- * the game screens over the selection ride on the fill.
+ * The selected option, as the lobby lights the option under its cursor: bright
+ * orange with its top-left corner cut away, a brighter tab down its left edge,
+ * and behind it the shadow of that same shape fallen a few pixels down and to
+ * the right. The layers are pseudo-elements carrying the clip, because a clip on
+ * the option itself would cut its shadow off with it.
  */
 .mgo-selected {
   position: relative;
@@ -267,41 +266,17 @@
 
 .mgo-selected::before {
   z-index: -2;
-  transform: translate(var(--mgo-shadow-offset), var(--mgo-shadow-offset));
+  transform: translate(6px, 6px);
   background: linear-gradient(90deg, rgba(38, 16, 3, 0.85), rgba(24, 10, 2, 0.55));
 }
 
 .mgo-selected::after {
   z-index: -1;
-  background: linear-gradient(90deg, #f0913a 0%, #f39a48 55%, #eea063 100%);
+  background: linear-gradient(90deg, #ffb062 0 1.25rem, #f0913a 1.25rem, #f39a48 60%, #eea063 100%);
 }
 
 .mgo-selected:hover::after {
-  background: linear-gradient(90deg, #f6a457 0%, #f39a48 55%, #eea063 100%);
-}
-
-/* The halftone band the game screens over the middle of a selection. */
-.mgo-halftone {
-  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.28) 0.9px, transparent 1.4px);
-  background-size: 4px 4px;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
-}
-
-/* The heading block of a menu, solid orange and cut like a selection, unshadowed. */
-.mgo-menu-heading {
-  position: relative;
-  isolation: isolate;
-  color: #ffffff;
-}
-
-.mgo-menu-heading::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  clip-path: polygon(var(--mgo-cut) 0, 100% 0, 100% 100%, 0 100%, 0 var(--mgo-cut));
-  background: linear-gradient(90deg, #f39a48, rgba(240, 145, 58, 0.7));
+  background: linear-gradient(90deg, #ffb062 0 1.25rem, #f6a457 1.25rem, #f39a48 60%, #eea063 100%);
 }
 
 /* The coloured spine beside the menu, with the lobby's name written down it. */
@@ -313,19 +288,28 @@
   text-transform: uppercase;
 }
 
-/* The vertical rail at the right edge of the frame. */
-.mgo-rail-text {
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  font-family: var(--font-label);
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: rgba(143, 163, 166, 0.5);
-}
-
 /* A cut-corner shape for buttons and tabs, smaller than a menu selection's. */
 .mgo-cut-small {
   clip-path: polygon(8px 0, 100% 0, 100% 100%, 0 100%, 0 8px);
+}
+
+/*
+ * The clip cuts a bordered shape's border off at the corner, so the cut edge is
+ * drawn back in: a 1px line along the diagonal, in the border's own colour.
+ * The cut x + y = 8px lies 5.66px from the corner along the diagonal, so the
+ * line starts 1.41px inside it (one pixel measured across the straight edges)
+ * and runs on to where the clip ends it.
+ */
+.mgo-cut-small.border {
+  background-image: linear-gradient(
+    135deg,
+    transparent 4.2px,
+    var(--cut-edge, color-mix(in srgb, var(--color-mgo-teal) 40%, transparent)) 4.2px 6.2px,
+    transparent 6.2px
+  );
+  background-size: 12px 12px;
+  background-repeat: no-repeat;
+  background-origin: border-box;
 }
 
 /* A side's colour, for the team blocks of a game. */
@@ -360,12 +344,4 @@
     color-mix(in srgb, var(--team) 16%, transparent),
     rgba(255, 255, 255, 0.015)
   );
-}
-
-/* The segmented clock at the top of every screen. */
-.mgo-clock {
-  font-family: var(--font-display);
-  font-weight: 600;
-  letter-spacing: 0.22em;
-  color: rgba(232, 238, 238, 0.85);
 }

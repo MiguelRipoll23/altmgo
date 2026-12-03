@@ -5,16 +5,14 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { cn } from '../lib/utils';
 import { AccountMenu } from './AccountMenu';
-import { FrameClock } from './FrameClock';
 import { SidebarNav, currentSection, type SidebarSection } from './SidebarNav';
 
 /**
  * The lobby frame every dashboard page is drawn in.
  *
- * It is the game's own screen layout: the clock printed above the frame, the
- * menu down the left beside a spine naming the lobby, the page in a glass panel
- * whose top right carries the player's name bar, a rail at the right edge, and
- * the selected option's description read out along the foot.
+ * The menu runs down the left beside a spine naming the lobby; the page sits
+ * straight on the background beside it, under the player's name bar, with the
+ * selected option's description read out along the foot.
  *
  * On a narrow window the menu is a drawer over the page, opened from the bar at
  * the top and closed by any navigation, by a tap behind it or by Escape.
@@ -61,24 +59,14 @@ export function DashboardShell({
       <aside
         id="frame-navigation"
         className={cn(
-          'fixed inset-y-0 left-0 z-50 flex w-80 max-w-[88vw] flex-col gap-5 border-r border-border bg-[#0b1011]/95 px-4 pb-5 pt-5 transition-transform duration-200 ease-out lg:translate-x-0 lg:bg-transparent lg:backdrop-blur-none',
+          'fixed inset-y-0 left-0 z-50 flex w-72 max-w-[88vw] flex-col gap-3 bg-[#0b1011]/95 px-4 py-5 transition-transform duration-200 ease-out lg:translate-x-0 lg:bg-transparent',
           drawerOpen ? 'translate-x-0' : '-translate-x-full',
         )}
       >
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <p className="mgo-title text-2xl">
-              <span className="text-mgo-orange">Alt</span>MGO
-            </p>
-            <div className="mt-1 flex items-stretch gap-2" aria-hidden="true">
-              <span className="w-0.5 bg-foreground/40" />
-              <p className="mgo-microtext">
-                Main menu tv · key sentence 2584
-                <br />
-                AltMGO lobby system · application
-              </p>
-            </div>
-          </div>
+        <div className="flex items-start justify-between gap-3 pl-9">
+          <p className="mgo-title text-2xl">
+            <span className="text-mgo-orange">Alt</span>MGO
+          </p>
 
           <button
             type="button"
@@ -90,19 +78,15 @@ export function DashboardShell({
           </button>
         </div>
 
-        <p className="mgo-label -mb-3 pl-9 text-sm">Game type</p>
-
         <SidebarNav sections={sections} />
-
-        <p className="mgo-microtext pl-9">ver. 2.0 · altmgo network</p>
       </aside>
 
-      <div className="lg:pl-80">
-        <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-border bg-background/85 px-4 py-2 backdrop-blur lg:static lg:border-0 lg:bg-transparent lg:px-8 lg:pt-6 lg:backdrop-blur-none">
+      <div className="flex min-h-screen flex-col lg:pl-72">
+        <header className="sticky top-0 z-30 flex items-stretch border-b border-border/70 bg-background/85 backdrop-blur">
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
-            className="mgo-cut-small bg-primary p-2 text-primary-foreground lg:hidden"
+            className="bg-primary px-3 text-primary-foreground lg:hidden"
             aria-label="Open the menu"
             aria-expanded={drawerOpen}
             aria-controls="frame-navigation"
@@ -110,32 +94,18 @@ export function DashboardShell({
             <Menu className="size-5" />
           </button>
 
-          <FrameClock />
+          <div className="ml-auto w-full max-w-md">
+            <AccountMenu accountName={accountName} />
+          </div>
         </header>
 
-        <div className="flex gap-3 px-3 pb-6 sm:px-6 lg:px-8">
-          <main className="mgo-panel min-w-0 flex-1 border-x-[6px] border-x-[#25302f]">
-            <div className="flex justify-end border-b border-border/70 bg-white/[0.02]">
-              <div className="w-full max-w-md">
-                <AccountMenu accountName={accountName} />
-              </div>
-            </div>
+        <main className="min-w-0 flex-1 px-4 py-5 sm:px-6 lg:pl-4 lg:pr-8">{children}</main>
 
-            <div className="px-4 py-6 sm:px-8 sm:py-8">{children}</div>
-
-            {section === undefined ? null : (
-              <footer className="border-t border-border/70 px-4 py-5 sm:px-8">
-                <p className="text-lg leading-snug text-foreground/90 sm:text-xl">
-                  {section.description}
-                </p>
-              </footer>
-            )}
-          </main>
-
-          <div className="hidden w-8 shrink-0 items-center justify-center bg-white/[0.03] xl:flex" aria-hidden="true">
-            <span className="mgo-rail-text text-sm">AltMGO · Online</span>
-          </div>
-        </div>
+        {section === undefined ? null : (
+          <footer className="border-t border-border/70 px-4 py-3 sm:px-6 lg:pl-4 lg:pr-8">
+            <p className="text-base leading-snug text-foreground/80">{section.description}</p>
+          </footer>
+        )}
       </div>
     </div>
   );

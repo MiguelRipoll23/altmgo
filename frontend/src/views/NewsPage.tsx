@@ -40,7 +40,7 @@ export function NewsPage({ basePath = '/dashboard' }: { basePath?: string }) {
       ) : (data?.news ?? []).length === 0 ? (
         <p className="text-base text-muted-foreground">No news has been published.</p>
       ) : (
-        <div className="space-y-5">
+        <div className="space-y-3">
           {(data?.news ?? []).map((item, index, all) => (
             <NewsPanel
               key={item.id}
