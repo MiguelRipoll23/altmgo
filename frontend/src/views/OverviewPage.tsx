@@ -173,7 +173,7 @@ export function OverviewPage() {
                     </p>
                   </div>
 
-                  <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                  <ul className="flex flex-col gap-3">
                     {lobbyGames.map((game) => (
                       <li key={game.id} className="min-w-0">
                         <GameCard game={game} />
