@@ -75,10 +75,10 @@ export function GameDetailView({ game, error }: { game: GameDetails | null; erro
       </div>
 
       <section className="mgo-panel overflow-hidden">
-        <div className="relative aspect-[16/6] min-h-48 bg-black/40">
+        <div className="relative h-24 bg-black/40 sm:h-28">
           <MapPlate map={map} className="absolute inset-0" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-          <p className="absolute bottom-3 left-5 mgo-title text-2xl sm:text-3xl">{mapName(map)}</p>
+          <p className="absolute bottom-2 left-5 mgo-title text-xl sm:text-2xl">{mapName(map)}</p>
         </div>
 
         <dl className="grid grid-cols-2 gap-px bg-border/60 sm:grid-cols-4">
@@ -88,7 +88,7 @@ export function GameDetailView({ game, error }: { game: GameDetails | null; erro
             label="Player"
             value={`${formatNumber(game.players)}/${formatNumber(game.maximumPlayers)}`}
           />
-          <Figure label="Host" value={game.dedicated ? 'Gameplay server' : game.hostName ?? '—'} />
+          <Figure label="Host" value={game.hostName ?? '—'} />
         </dl>
 
         {game.comment.trim() === '' ? null : (
