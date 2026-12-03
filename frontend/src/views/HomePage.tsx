@@ -128,7 +128,6 @@ export function HomePage() {
       <div className="grid w-full gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(22rem,0.85fr)] lg:items-center lg:gap-16">
         <section className="space-y-8 text-center lg:text-left">
           <div>
-            <p className="mgo-label text-sm">Network battle · welcome to</p>
             <h1 className="mgo-title mt-3 text-5xl sm:text-7xl">
               <span className="text-mgo-orange">Alt</span>MGO
             </h1>
