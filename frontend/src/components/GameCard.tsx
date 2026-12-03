@@ -49,10 +49,7 @@ export function GameCard({ game }: { game: Game }) {
       aria-label={`View details for ${game.name}`}
     >
       <div className="relative aspect-[2/1] w-full overflow-hidden">
-        <MapPlate
-          map={game.map}
-          className="absolute inset-0 transition-transform duration-500 group-hover:scale-[1.04]"
-        />
+        <MapPlate map={game.map} className="absolute inset-0" />
 
         <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-3 pb-2 pt-8">
           <p className="mgo-label text-[11px]">Map</p>
@@ -104,12 +101,12 @@ export function GameCard({ game }: { game: Game }) {
         <p className="font-display text-lg font-bold leading-tight text-white">{ruleName(game.rule)}</p>
         <p className="mt-1 truncate text-sm text-muted-foreground">
           <span className="mgo-label mr-2 text-[11px]">Host</span>
-          {game.dedicated ? 'Gameplay server' : game.hostName ?? '—'}
+          {game.hostName ?? '—'}
         </p>
       </div>
 
       <div className="px-3 pt-3">
-        <CardTeams rule={game.rule} members={game.members ?? []} />
+        <CardTeams rule={game.rule} members={game.members ?? []} maximumPlayers={game.maximumPlayers} />
       </div>
 
       <p className="mt-auto line-clamp-2 px-3 pb-3 pt-2.5 text-base text-mgo-teal">
