@@ -295,17 +295,17 @@
 
 /*
  * The clip cuts a bordered shape's border off at the corner, so the cut edge is
- * drawn back in: a 1px line along the diagonal, in the border's own colour.
- * The cut x + y = 8px lies 5.66px from the corner along the diagonal, so the
- * line starts 1.41px inside it (one pixel measured across the straight edges)
- * and runs on to where the clip ends it.
+ * drawn back in along the diagonal, in the border's own colour. The cut
+ * x + y = 8px lies 5.66px from the corner along the diagonal; everything nearer
+ * the corner is clipped away, so the line starts right on the cut and runs 2px
+ * inward from it, a touch heavier than the straight edges so it reads as one.
  */
 .mgo-cut-small.border {
   background-image: linear-gradient(
     135deg,
-    transparent 4.2px,
-    var(--cut-edge, color-mix(in srgb, var(--color-mgo-teal) 40%, transparent)) 4.2px 6.2px,
-    transparent 6.2px
+    transparent 5.4px,
+    var(--cut-edge, color-mix(in srgb, var(--color-mgo-teal) 40%, transparent)) 5.4px 7.6px,
+    transparent 7.6px
   );
   background-size: 12px 12px;
   background-repeat: no-repeat;

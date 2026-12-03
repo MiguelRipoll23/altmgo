@@ -54,6 +54,8 @@ clanRoutes.get('/clans', requireAccount, async (context) => {
       memberCount: clan.member_count,
       applicationCount: clan.application_count,
       createdAt: clan.created_at,
+      onlineCount: clan.online_count ?? 0,
+      gradePoints: Number(clan.grade_points ?? 0),
       hasEmblem: clan.has_emblem,
     })),
   });

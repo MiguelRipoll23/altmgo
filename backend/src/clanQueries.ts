@@ -10,11 +10,17 @@ import { database, raw } from './database.js';
  * correct.
  */
 
+/**
+ * How long a presence row counts as connected, kept equal to the server figures'
+ * own window so a clan's online count agrees with the overview's.
+ */
+const PresenceFreshSeconds = 60;
+
 /** How a clan search is ordered. */
-export type ClanSort = 'name' | 'members' | 'recent';
+export type ClanSort = 'name' | 'members' | 'recent' | 'online' | 'gradePoints';
 
 /** Every ordering a clan search can be asked for, so an unknown one is refused. */
-export const ClanSorts: readonly ClanSort[] = ['name', 'members', 'recent'];
+export const ClanSorts: readonly ClanSort[] = ['name', 'members', 'recent', 'online', 'gradePoints'];
 
 /** Whether a name is one of the orderings. */
 export function isClanSort(name: string): name is ClanSort {
@@ -45,6 +51,10 @@ export type ClanSummaryRow = {
   member_count: number;
   application_count: number;
   created_at: Date | null;
+  /** Members connected now. Read by the directory only, not by the record. */
+  online_count?: number;
+  /** Experience of the clan's active members added up: its grade points. */
+  grade_points?: number | string;
   /**
    * Whether the clan has drawn an emblem.
    *
@@ -129,6 +139,8 @@ export async function searchClans(
     name: raw('clan.name'),
     members: raw('member_count desc, clan.name'),
     recent: raw('clan.created_at desc nulls last, clan.name'),
+    online: raw('online_count desc, member_count desc, clan.name'),
+    gradePoints: raw('grade_points desc, clan.name'),
   };
 
   // The status is a bound parameter compared in ordinary SQL rather than a spliced
@@ -156,6 +168,19 @@ export async function searchClans(
         from clan_applications application
         where application.clan_id = clan.id
       ) as application_count,
+      (
+        select count(distinct member.character_id)::int
+        from clans_members member
+        join character_presence presence on presence.character_id = member.character_id
+        where member.clan_id = clan.id
+          and presence.last_seen >= now() - ${PresenceFreshSeconds} * interval '1 second'
+      ) as online_count,
+      (
+        select coalesce(sum(character.experience), 0)::bigint
+        from clans_members member
+        join characters character on character.id = member.character_id
+        where member.clan_id = clan.id and character.active
+      ) as grade_points,
       (clan.emblem is not null) as has_emblem
     from clans clan
     left join clans_members leader on leader.id = clan.leader_id
