@@ -155,16 +155,6 @@
   text-shadow: 0 0 18px rgba(255, 255, 255, 0.12);
 }
 
-/* The fine print under a title, as the game prints its build lines there. */
-.mgo-microtext {
-  font-family: var(--font-label);
-  font-size: 0.625rem;
-  line-height: 1.15;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgba(232, 238, 238, 0.45);
-}
-
 /* A glass panel of the lobby frame. */
 .mgo-panel {
   position: relative;
