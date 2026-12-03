@@ -1,8 +1,11 @@
-import { LockKeyhole, Map as MapIcon } from 'lucide-react';
+import { LockKeyhole, Server, UserRound } from 'lucide-react';
 import Link from 'next/link';
 import { formatNumber } from './DataDisplay';
 import { ruleName } from '../lib/gameModes';
-import { mapImage, mapName } from '../lib/maps';
+import { mapName } from '../lib/maps';
+import { cn } from '../lib/utils';
+import { MapPlate } from './MapPlate';
+import { CardTeams, type GameMember } from './game/CardTeams';
 
 /** One hosted room, as the API reports it. */
 export type Game = {
@@ -23,116 +26,99 @@ export type Game = {
   hasPassword: boolean;
   /** The ping the host's own client reported, in milliseconds. */
   ping: number;
+  /** The room's members and their sides; absent from an older backend. */
+  members?: GameMember[];
 };
 
 /**
- * One hosted room.
+ * One hosted game, drawn as the lobby's own Join Game screen draws a row: the
+ * game's name and PLAYER count on an orange-lit bar, and the MAP / RULE footer
+ * stencilled in teal underneath, with the host's comment in teal below that.
  *
- * A card and not a row, because a room is something a person joins rather than a
- * line to scan: the question the page is asked is "is anybody hosting what I want
- * to play", and a table answers it with six columns of which two are the same
- * kind of thing — where and who. Set as cards, each room is one thing to look at,
- * and the grid can be read down a column or across a row depending on which of
- * those the reader wants.
- *
- * The band at the top is the map, and the map is what most of somebody choosing
- * a room is choosing: two rooms on the same rule differ by who is in them, and
- * two rooms on different maps are not the same game at all. It is a fixed ratio
- * so that a card is the same shape whether the picture is there or not, and the
- * image covers the band rather than sitting in it, so a map photographed in a
- * wider ratio is cropped rather than letterboxed into a strip.
- *
- * The lobby is not on the card. It is the heading of the section the card sits in
- * on both pages that draw it, and repeating it on every card spends the width of
- * each one saying the same word as the thing above it.
- *
- * It is one component for both pages rather than a card on each because a room
- * shown twice in two shapes is a room a reader has to re-learn: the map on top,
- * the picture that fills the space, the gauge in the corner. A page that showed
- * the same rooms as a compact list because it had less room for them would be
- * answering a different question, and the shape of the card is most of that
- * answer.
+ * The band at the top is the map as a vector sheet rather than a photograph, so
+ * the card can be any width without the picture going soft.
  */
 export function GameCard({ game }: { game: Game }) {
-  const picture = mapImage(game.map);
+  const full = game.maximumPlayers > 0 && game.players >= game.maximumPlayers;
+  const fill = game.maximumPlayers > 0 ? Math.min(1, game.players / game.maximumPlayers) : 0;
 
   return (
     <Link
       href={`/dashboard/games/${game.id}`}
-      className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card/50 transition-colors hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+      className="group mgo-panel flex h-full flex-col overflow-hidden transition-colors hover:border-mgo-orange/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       aria-label={`View details for ${game.name}`}
     >
-      <div className="relative flex aspect-[2/1] w-full items-center justify-center overflow-hidden border-b border-border bg-muted/20">
-        {picture === null ? (
-          <MapIcon className="size-8 text-muted-foreground/50" aria-hidden="true" />
-        ) : (
-          // The name is the alt text because the picture carries no text of its
-          // own, and a reader who cannot see it is left with the map's name
-          // rather than with nothing. The room's own name is the heading below,
-          // so the two are not read as one another's caption.
-          <img
-            src={picture}
-            alt={mapName(game.map)}
-            loading="lazy"
-            className="absolute inset-0 size-full object-cover"
-          />
-        )}
+      <div className="relative aspect-[2/1] w-full overflow-hidden">
+        <MapPlate
+          map={game.map}
+          className="absolute inset-0 transition-transform duration-500 group-hover:scale-[1.04]"
+        />
 
-        <div className="pointer-events-none absolute inset-0 flex flex-col justify-between bg-gradient-to-t from-black/85 via-black/15 to-black/30 p-2.5">
-          <div className="flex min-w-0 items-start justify-between gap-3 text-white drop-shadow-md">
-            <h3 className="min-w-0 truncate text-base font-extrabold tracking-tight">
-              {game.name}
-            </h3>
-            <div className="flex shrink-0 items-center gap-2">
-              {game.hasPassword ? (
-                <span title="Password protected">
-                  <LockKeyhole className="size-4 shrink-0" aria-hidden="true" />
-                  <span className="sr-only">Password protected</span>
-                </span>
-              ) : null}
-            </div>
-          </div>
-          <div className="flex min-w-0 items-end justify-between gap-3">
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold uppercase tracking-wider text-white/80">
-                {mapName(game.map)}
-              </p>
-              <p className="mt-0.5 truncate text-lg font-extrabold leading-tight text-white">
-                {ruleName(game.rule)}
-              </p>
-            </div>
-            <div className="shrink-0 text-right text-white drop-shadow-md">
-              <p className="text-lg font-extrabold tabular-nums leading-none">
-                {formatNumber(game.players)}
-                <span className="font-medium text-white/75">
-                  {' '}/ {formatNumber(game.maximumPlayers)}
-                </span>
-              </p>
-              <p className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-white/75">
-                Players
-              </p>
-            </div>
-          </div>
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-3 pb-2 pt-8">
+          <p className="mgo-label text-[11px]">Map</p>
+          <p className="truncate font-display text-xl font-extrabold uppercase leading-tight tracking-wide text-white">
+            {mapName(game.map)}
+          </p>
         </div>
+
+        <span className="absolute right-2 top-2 flex items-center gap-1.5">
+          {game.dedicated ? (
+            <span
+              className="flex items-center gap-1 bg-black/55 px-1.5 py-0.5 font-label text-[11px] uppercase tracking-[0.14em] text-mgo-teal"
+              title="Hosted by the gameplay server"
+            >
+              <Server className="size-3" aria-hidden="true" />
+              Server
+            </span>
+          ) : null}
+          {game.hasPassword ? (
+            <span className="bg-black/55 p-1 text-mgo-orange" title="Password protected">
+              <LockKeyhole className="size-3.5" aria-hidden="true" />
+              <span className="sr-only">Password protected</span>
+            </span>
+          ) : null}
+        </span>
       </div>
 
-      <div className="flex flex-1 flex-col gap-2 px-3 py-3">
-        {/* The comment is the host's own sentence about the room, so it is given
-            the room's width and the room's remaining height rather than one line
-            in a column: it is the part a reader reads to choose between two
-            otherwise identical cards. It carries the foot of the card rather than
-            sitting under a timestamp: the timestamp was a heartbeat that fires
-            every few seconds while the room is up, so it was the one line on the
-            card that was never the same twice and was never the reason anybody
-            picked the room. The card is about what the room is, not about when it
-            last blinked. */}
-        <p className="mt-auto line-clamp-2 text-sm text-muted-foreground">
-          <span className="mb-1 block text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/75">
-            Comment
-          </span>
-          {game.comment === '' ? 'No comment' : game.comment}
+      {/* The orange-lit row the join screen draws for the selected game. */}
+      <div className="flex items-center gap-3 bg-gradient-to-r from-mgo-orange-deep/80 to-mgo-orange-deep/30 px-3 py-2 transition-colors group-hover:from-mgo-orange/85 group-hover:to-mgo-orange-deep/50">
+        <h3 className="min-w-0 flex-1 truncate text-lg font-bold text-white">{game.name}</h3>
+        <span
+          className={cn(
+            'flex shrink-0 items-baseline gap-1 font-display text-xl font-extrabold tabular-nums',
+            full ? 'text-mgo-alert' : 'text-white',
+          )}
+          aria-label={`${game.players} of ${game.maximumPlayers} players`}
+        >
+          <UserRound className="size-4 self-center opacity-80" aria-hidden="true" />
+          {formatNumber(game.players)}
+          <span className="text-base font-semibold text-white/70">/{formatNumber(game.maximumPlayers)}</span>
+        </span>
+      </div>
+      <div className="h-0.5 bg-black/40" aria-hidden="true">
+        <div className="h-full bg-mgo-teal" style={{ width: `${Math.round(fill * 100)}%` }} />
+      </div>
+
+      <div className="px-3 pt-2.5">
+        <p className="mgo-label text-[11px]">Rule</p>
+        <p className="font-display text-lg font-bold leading-tight text-white">{ruleName(game.rule)}</p>
+        <p className="mt-1 truncate text-sm text-muted-foreground">
+          <span className="mgo-label mr-2 text-[11px]">Host</span>
+          {game.dedicated ? 'Gameplay server' : game.hostName ?? '—'}
         </p>
       </div>
+
+      <div className="px-3 pt-3">
+        <CardTeams rule={game.rule} members={game.members ?? []} />
+      </div>
+
+      <p className="mt-auto line-clamp-2 px-3 pb-3 pt-2.5 text-base text-mgo-teal">
+        {game.comment.trim() === '' ? (
+          <span className="text-muted-foreground">No comment</span>
+        ) : (
+          game.comment
+        )}
+      </p>
     </Link>
   );
 }

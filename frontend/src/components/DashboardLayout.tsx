@@ -61,7 +61,7 @@ const sections: SidebarSection[] = [
   },
   {
     path: '/dashboard/games',
-    label: 'Join Game',
+    label: 'Games',
     icon: Gamepad2,
     description: 'Select a game that is up right now to see its rules, its map rotation and both teams.',
   },

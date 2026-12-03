@@ -5,7 +5,6 @@ import { useEffect } from 'react';
 import Link from 'next/link';
 import { LoadingBlock, SectionHeading, formatDay, formatNumber } from '../components/DataDisplay';
 import { GameCard, type Game } from '../components/GameCard';
-import { PublishedAddress } from '../components/PublishedAddress';
 import { StatusMessage } from '../components/StatusMessage';
 import { useApiResource } from '../components/useApiResource';
 import { Badge } from '../components/ui/badge';
@@ -29,7 +28,6 @@ type Overview = {
   /** Games being hosted right now, the rooms still beating. */
   totalGames: number;
   /** The address the account's most recently active character publishes. */
-  publishedAddress: { characterId: number; characterName: string; address: string } | null;
 };
 
 /** The word a game with no lobby named is filed under. */
@@ -40,12 +38,12 @@ const UnnamedLobby = 'Unknown lobby';
  * what it is running right now.
  *
  * It is one request. The page was reading the news, the games and the figures
- * separately and had added the published address as a fourth, which meant four
- * round trips before anything could be drawn and four ways for the page to fail.
+ * separately, which meant three round trips before anything could be drawn and
+ * three ways for the page to fail.
  * It is the page a reader lands on first, so it is the one where the wait is most
  * visible and the one where a half-drawn page is most confusing. One route now
- * answers all of it, and a reload after publishing — the only thing on this page
- * that writes — re-reads that one route rather than three.
+ * answers all of it. The account's external address is not shown here; it is set
+ * per character on the characters page.
  *
  * The page is also called "games" rather than "rooms" everywhere it names what it
  * lists. A room is the word the game server's tables use, and it leaked into the
@@ -164,12 +162,6 @@ export function OverviewPage() {
                 {formatNumber(data.totalGames)} games
               </span>
             </span>
-
-            {/* The address is a fact about the reader rather than about the server,
-                so it takes the purple badge — the one colour on the page that is
-                not a claim about the server. It shares the row's gap with the two
-                counts, whether it is written beside them or wrapped under them. */}
-            <PublishedAddress address={data.publishedAddress?.address ?? null} />
           </div>
 
           {/* The latest item only, as a card rather than a list. The whole news page

@@ -1,11 +1,12 @@
-import { Gamepad2, LockKeyhole, Map as MapIcon, Settings2, Users } from 'lucide-react';
+import { Gamepad2, LockKeyhole, Settings2, Users } from 'lucide-react';
 import { formatNumber } from '../components/DataDisplay';
+import { MapPlate } from '../components/MapPlate';
 import { StatusMessage } from '../components/StatusMessage';
 import type { Game } from '../components/GameCard';
 import { TeamRoster, type RosterBot, type RosterPlayer } from '../components/game/TeamRoster';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { ruleName } from '../lib/gameModes';
-import { mapImage, mapName } from '../lib/maps';
+import { mapName } from '../lib/maps';
 import { cn } from '../lib/utils';
 
 type GameRound = { rule: number; map: number; flag: number };
@@ -49,7 +50,7 @@ export function GameDetailView({ game, error }: { game: GameDetails | null; erro
   if (game === null) {
     return (
       <div className="space-y-4">
-        <h1 className="mgo-title text-3xl">Join Game</h1>
+        <h1 className="mgo-title text-3xl">Games</h1>
         {error === null ? null : <StatusMessage kind="error">{error}</StatusMessage>}
         <p className="text-lg text-muted-foreground">This game is no longer being hosted.</p>
       </div>
@@ -59,13 +60,12 @@ export function GameDetailView({ game, error }: { game: GameDetails | null; erro
   const currentRound = game.rotation[game.currentGame];
   const rule = currentRound?.rule ?? game.rule;
   const map = currentRound?.map ?? game.map;
-  const image = mapImage(map);
   const bots = game.bots ?? [];
 
   return (
     <div className="space-y-6">
       <div>
-        <p className="mgo-label text-sm">Join Game · {game.lobbyName ?? 'Lobby'}</p>
+        <p className="mgo-label text-sm">Games · {game.lobbyName ?? 'Lobby'}</p>
         <div className="mt-1 flex flex-wrap items-center gap-3">
           <h1 className="mgo-title min-w-0 truncate text-3xl sm:text-4xl">{game.name}</h1>
           {game.hasPassword ? (
@@ -76,15 +76,9 @@ export function GameDetailView({ game, error }: { game: GameDetails | null; erro
 
       <section className="mgo-panel overflow-hidden">
         <div className="relative aspect-[16/6] min-h-48 bg-black/40">
-          {image === null ? (
-            <div className="flex size-full items-center justify-center">
-              <MapIcon className="size-12 text-muted-foreground/50" aria-hidden="true" />
-            </div>
-          ) : (
-            <img src={image} alt={mapName(map)} className="absolute inset-0 size-full object-cover" />
-          )}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
-          <div className="absolute inset-0 bg-[repeating-linear-gradient(0deg,rgba(0,0,0,0.18)_0_1px,transparent_1px_3px)]" />
+          <MapPlate map={map} className="absolute inset-0" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+          <p className="absolute bottom-3 left-5 mgo-title text-2xl sm:text-3xl">{mapName(map)}</p>
         </div>
 
         <dl className="grid grid-cols-2 gap-px bg-border/60 sm:grid-cols-4">
@@ -159,7 +153,6 @@ function Playlist({ rotation, current }: { rotation: GameRound[]; current: numbe
     <ol className="flex flex-col gap-1">
       {rotation.map((round, index) => {
         const active = index === current;
-        const image = mapImage(round.map);
 
         return (
           <li
@@ -174,9 +167,7 @@ function Playlist({ rotation, current }: { rotation: GameRound[]; current: numbe
               {String(index + 1).padStart(2, '0')}
             </span>
             <span className="relative h-12 w-20 shrink-0 overflow-hidden bg-black/40">
-              {image === null ? null : (
-                <img src={image} alt="" loading="lazy" className="size-full object-cover" />
-              )}
+              <MapPlate map={round.map} />
             </span>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-lg font-semibold">{mapName(round.map)}</span>
