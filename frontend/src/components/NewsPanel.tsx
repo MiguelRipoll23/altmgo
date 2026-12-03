@@ -94,7 +94,7 @@ export function NewsPanel({
       href={href}
       className={cn(
         frame,
-        'transition-colors hover:border-mgo-orange/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
       )}
     >
       {content}

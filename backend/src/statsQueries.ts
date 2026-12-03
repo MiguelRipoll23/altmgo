@@ -40,6 +40,10 @@ export type ServerFigures = {
   connectedPlayers: number;
   /** Games whose last heartbeat is inside the staleness window, the ones still up. */
   totalGames: number;
+  /** Every character ever created on the server. */
+  totalCharacters: number;
+  /** Every clan that exists. */
+  totalClans: number;
 };
 
 /**
@@ -61,13 +65,22 @@ export async function readServerFigures(): Promise<ServerFigures> {
         select count(*)::int
         from games game
         where game.updated_at >= now() - ${GameStaleSeconds} * interval '1 second'
-      ) as total_games
+      ) as total_games,
+      (select count(*)::int from characters) as total_characters,
+      (select count(*)::int from clans) as total_clans
   `;
 
-  const row = rows[0] as { connected_players: number; total_games: number };
+  const row = rows[0] as {
+    connected_players: number;
+    total_games: number;
+    total_characters: number;
+    total_clans: number;
+  };
 
   return {
     connectedPlayers: row.connected_players,
     totalGames: row.total_games,
+    totalCharacters: row.total_characters,
+    totalClans: row.total_clans,
   };
 }
