@@ -1,23 +1,12 @@
 'use client';
 
-import { ArrowRight, Gamepad2, Newspaper, UserRound } from 'lucide-react';
+import { NewsPanel, NewsReadMore, type NewsItem } from '../components/NewsPanel';
+import { ServerFigures } from '../components/ServerFigures';
 import { useEffect } from 'react';
-import Link from 'next/link';
-import { LoadingBlock, SectionHeading, formatDay, formatNumber } from '../components/DataDisplay';
+import { LoadingBlock, SectionHeading, formatNumber } from '../components/DataDisplay';
 import { GameCard, type Game } from '../components/GameCard';
 import { StatusMessage } from '../components/StatusMessage';
 import { useApiResource } from '../components/useApiResource';
-import { Badge } from '../components/ui/badge';
-import { cn } from '../lib/utils';
-
-/** One news item, as the login screen shows it. */
-type NewsItem = {
-  id: number;
-  title: string;
-  body: string;
-  important: boolean;
-  publishedAt: string;
-};
 
 /** The one request this page makes, and everything it draws. */
 type Overview = {
@@ -137,87 +126,21 @@ export function OverviewPage() {
         <LoadingBlock centered />
       ) : (
         <>
-          {/* The figures. They sit directly under the heading with the news and the
-              games below them, so the page is one thing arriving rather than three
-              arriving at once. */}
-          <div className="mb-4 flex flex-wrap items-center gap-5 text-base">
-            <span
-              className="inline-flex items-center gap-2 text-muted-foreground"
-              aria-label={`${formatNumber(data.connectedPlayers)} players online`}
-              title="Players online"
-            >
-              <UserRound className="size-4 shrink-0 text-success" aria-hidden="true" />
-              <span className="tabular-nums text-foreground">
-                {formatNumber(data.connectedPlayers)} online
-              </span>
-            </span>
+          <ServerFigures online={data.connectedPlayers} games={data.totalGames} />
 
-            <span
-              className="inline-flex items-center gap-2 text-muted-foreground"
-              aria-label={`${formatNumber(data.totalGames)} games`}
-              title="Games"
-            >
-              <Gamepad2 className="size-4 shrink-0 text-primary" aria-hidden="true" />
-              <span className="tabular-nums text-foreground">
-                {formatNumber(data.totalGames)} games
-              </span>
-            </span>
-          </div>
-
-          {/* The latest item only, as a card rather than a list. The whole news page
-              is one click away and this is the one a reader passing through the
-              dashboard is most likely to want — so it is the opening of the newest
-              item and a link onwards, not a shortened copy of the list, which
-              would put the same item on two pages and make the news page a page
-              whose first row is already on the one before it. */}
           {latest === null ? (
             <p className="text-base text-muted-foreground">
               The server has not published any news.
             </p>
           ) : (
-            <Link
+            <NewsPanel
+              item={latest}
+              position={1}
+              total={data.news.length}
               href={`/dashboard/news/${latest.id}`}
-              className="block rounded-xl border border-border bg-card/50 px-5 py-4 transition hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <div className="flex flex-wrap items-center gap-3">
-                <Newspaper
-                  className={cn(
-                    'size-4 shrink-0',
-                    latest.important ? 'text-warning' : 'text-muted-foreground',
-                  )}
-                />
-                <h2 className="min-w-0 text-lg font-extrabold tracking-tight text-foreground">
-                  {latest.title}
-                </h2>
-                {latest.important ? <Badge variant="warning">important</Badge> : null}
-              </div>
-
-              <p className="mt-3 line-clamp-3 text-base leading-relaxed text-foreground/80">
-                {latest.body}
-              </p>
-
-              {/* The date is a stamp on the foot of the card rather than a line
-                  under the title. Under the title it read as part of the item's
-                  heading — a fourth thing there to get through before the
-                  paragraph — and it is not: news is read whenever a reader
-                  arrives, so when it was published is the least interesting thing
-                  about it, and the only thing worth keeping is the day. It shares
-                  the foot with the link onwards because both are what a reader does
-                  with the card after they have read it. */}
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-                <span className="inline-flex items-center gap-1.5 text-base font-medium text-primary">
-                  Read the whole item
-                  <ArrowRight className="size-3.5" />
-                </span>
-
-                <time
-                  dateTime={latest.publishedAt}
-                  className="text-base text-muted-foreground"
-                >
-                  {formatDay(latest.publishedAt)}
-                </time>
-              </div>
-            </Link>
+              clamp
+              footer={<NewsReadMore />}
+            />
           )}
 
           {/* The games are the page, so there is no heading above them. "Games being

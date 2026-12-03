@@ -14,15 +14,20 @@ export type GameMember = {
 /**
  * The teams of a room on its card: one column per side, each a coloured header
  * and its members' names in the side's colour, as the briefing screen lists them.
- * A free-for-all rule has no sides, so its members are one list.
+ * A free-for-all rule has no sides, so its members are one list. Open places
+ * are drawn as empty slots under each side's members.
  */
-export function CardTeams({ rule, members }: { rule: number; members: GameMember[] }) {
-  if (members.length === 0) {
-    return <p className="text-sm text-muted-foreground">Nobody in the room yet.</p>;
-  }
-
+export function CardTeams({
+  rule,
+  members,
+  maximumPlayers,
+}: {
+  rule: number;
+  members: GameMember[];
+  maximumPlayers: number;
+}) {
   if (!isTeamRule(rule)) {
-    return <TeamColumn side="none" label="Players" members={members} />;
+    return <TeamColumn side="none" label="Players" members={members} slots={maximumPlayers} />;
   }
 
   const sides = TeamOrder.map((side) => ({
@@ -33,7 +38,15 @@ export function CardTeams({ rule, members }: { rule: number; members: GameMember
   return (
     <div className={cn('grid gap-2', sides.length > 2 ? 'grid-cols-3' : 'grid-cols-2')}>
       {sides.map(({ side, members: list }) => (
-        <TeamColumn key={side} side={side} label={TeamLabels[side]} members={list} />
+        <TeamColumn
+          key={side}
+          side={side}
+          label={TeamLabels[side]}
+          members={list}
+          // The room's places are split evenly between the two sides; a member
+          // not yet on a side takes no team's place.
+          slots={side === 'red' || side === 'blue' ? Math.ceil(maximumPlayers / 2) : list.length}
+        />
       ))}
     </div>
   );
@@ -49,37 +62,59 @@ const SideClasses: Record<TeamSide, string> = {
 /** How many names a column shows before it says how many more there are. */
 const VisibleMembers = 8;
 
-function TeamColumn({ side, label, members }: { side: TeamSide; label: string; members: GameMember[] }) {
+function TeamColumn({
+  side,
+  label,
+  members,
+  slots,
+}: {
+  side: TeamSide;
+  label: string;
+  members: GameMember[];
+  slots: number;
+}) {
   const visible = members.slice(0, VisibleMembers);
   const hidden = members.length - visible.length;
+  // Open places are drawn as empty rows, up to the same number of rows a full
+  // column shows, so every column of a card is the same height.
+  const empty = Math.max(0, Math.min(slots, VisibleMembers) - visible.length);
 
   return (
     <div className={cn(SideClasses[side], 'min-w-0')}>
       <p className="flex items-center justify-between border-b-2 border-[var(--team)] pb-0.5 font-label text-[11px] uppercase tracking-[0.14em] text-[var(--team)]">
         <span className="truncate">{label}</span>
-        <span className="tabular-nums">{members.length}</span>
+        <span className="tabular-nums">
+          {members.length}
+          {slots > members.length ? `/${slots}` : ''}
+        </span>
       </p>
-      {members.length === 0 ? (
-        <p className="pt-1 text-sm text-muted-foreground">Empty</p>
-      ) : (
-        <ul className="pt-1">
-          {visible.map((member, index) => (
-            <li key={`${member.name}-${index}`} className="flex items-center gap-1.5 text-sm leading-6">
-              {member.bot ? (
-                <Bot className="size-3 shrink-0 text-muted-foreground" aria-label="Bot" />
-              ) : (
-                <span className="w-5 shrink-0 text-right font-label text-[11px] tabular-nums text-muted-foreground">
-                  {characterLevel(member.experience)}
-                </span>
-              )}
-              <span className={cn('truncate', member.bot ? 'text-white/60' : 'font-semibold text-white')}>
-                {member.name}
+      <ul className="pt-1">
+        {visible.map((member, index) => (
+          <li key={`${member.name}-${index}`} className="flex items-center gap-1.5 text-sm leading-6">
+            {member.bot ? (
+              <Bot className="size-3 shrink-0 text-muted-foreground" aria-label="Bot" />
+            ) : (
+              <span className="w-5 shrink-0 text-right font-label text-[11px] tabular-nums text-muted-foreground">
+                {characterLevel(member.experience)}
               </span>
-            </li>
-          ))}
-          {hidden > 0 ? <li className="text-sm text-muted-foreground">+{hidden} more</li> : null}
-        </ul>
-      )}
+            )}
+            <span className={cn('truncate', member.bot ? 'text-white/60' : 'font-semibold text-white')}>
+              {member.name}
+            </span>
+          </li>
+        ))}
+        {Array.from({ length: empty }, (_, index) => (
+          <li
+            key={`empty-${index}`}
+            className="flex h-6 items-center gap-1.5 text-sm text-white/25"
+            aria-label="Empty slot"
+          >
+            <span className="w-5 shrink-0" />
+            <span className="h-px flex-1 border-t border-dashed border-white/15" />
+          </li>
+        ))}
+        {hidden > 0 ? <li className="text-sm text-muted-foreground">+{hidden} more</li> : null}
+      </ul>
     </div>
   );
 }

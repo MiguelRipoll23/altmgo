@@ -475,23 +475,14 @@ function parseRotation(games: string): { rule: number; map: number; flag: number
 }
 
 /**
- * How many characters are in a room, which is never fewer than the host.
+ * How many players are in a room, as the lobby's Join Game list counts them.
  *
- * The roster is the count. The game puts the host in the room when it is created
- * and everybody who joins is added to the same list, so `members` already holds
- * every person the room has, host included. A dedicated host is in the count as
- * well: it takes no playing slot, but it is still in the room as a spectator, and
- * the game fills one of the room's own places with it — a spectator counts toward
- * the total and the limit the same as anyone standing in the room. So a room with
- * a host and nobody else is one of its places used, not none, and counting it any
- * other way is a list that shows a room somebody is sitting in as empty.
- *
- * The floor of one covers the same fact at the edge: a room the game has opened
- * but not yet seated the host in is still somebody's room, and "0 of 8" would say
- * less than the host the room belongs to.
+ * A dedicated host sits in its own roster but is the server, not a player, so it is
+ * left out: a gameplay-server room with nobody in it reads 0/16, as it does in the
+ * game. A room a player hosts counts that player, and never reads fewer than one.
  */
 function playingCount(game: GameSummaryRow): number {
-  return Math.max(1, game.members);
+  return game.dedicated ? Math.max(0, game.members - 1) : Math.max(1, game.members);
 }
 
 /**

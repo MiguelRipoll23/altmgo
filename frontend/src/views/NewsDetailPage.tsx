@@ -1,19 +1,12 @@
 'use client';
 
 import { useParams } from 'next/navigation';
-import { LoadingBlock, Panel, SectionHeading, formatDay } from '../components/DataDisplay';
+import { LoadingBlock, SectionHeading } from '../components/DataDisplay';
+import { NewsPanel, type NewsItem } from '../components/NewsPanel';
 import { StatusMessage } from '../components/StatusMessage';
 import { useApiResource } from '../components/useApiResource';
-import { Badge } from '../components/ui/badge';
 
 /** One news item, as the login screen shows it. */
-type NewsItem = {
-  id: number;
-  title: string;
-  body: string;
-  important: boolean;
-  publishedAt: string;
-};
 
 /**
  * One news item, on its own page.
@@ -40,58 +33,19 @@ export function NewsDetailPage() {
 
   return (
     <div className="space-y-6">
-      <SectionHeading title={item?.title ?? 'News'} />
+      <SectionHeading title="News" />
 
       {error === null ? null : <StatusMessage kind="error">{error}</StatusMessage>}
 
-      {/* Drawn in a card whether or not the item has arrived, so the page is the same
-          page while it is being read: the reading sits inside the card the item will
-          be drawn in rather than replacing the card with a sentence. */}
-      <Panel>
-        {item === null ? (
-          loading ? (
-            <LoadingBlock />
-          ) : error === null ? (
-            <p className="text-base text-muted-foreground">That news item could not be read.</p>
-          ) : null
-        ) : (
-          <>
-            {item.important ? (
-              <div className="mb-4">
-                <Badge variant="warning">important</Badge>
-              </div>
-            ) : null}
-
-            <p className="whitespace-pre-wrap text-base leading-relaxed text-foreground/90">
-              {item.body}
-            </p>
-
-            {/* The date is a stamp on the foot of the item, as it is on the card the
-                list draws, and for the same reason: news is read whenever a reader
-                arrives, so when it was published is not a fact about anything the
-                reader does with it, and the day is the only part worth keeping.
-                It carries no "Published" prefix either — the page is one item, and
-                the word said what the date under a title was already saying.
-
-                It sits at the left rather than under the right corner because
-                there is nothing on this page for it to be opposite to. The card in
-                the list has the link onwards across from it; a single item read on
-                its own has no such pair, and a date pushed to the far corner of a
-                column of prose reads as belonging to something that is not there.
-
-                The icon went with the prefix. It sat above the paragraph on its own
-                line, taking a line to say "this is a news item" on a page whose
-                title, its badge and its sidebar section all say it already. An
-                important item still marks itself, which is the one thing the icon
-                was not doing. */}
-            <div className="mt-5">
-              <time dateTime={item.publishedAt} className="text-base text-muted-foreground">
-                {formatDay(item.publishedAt)}
-              </time>
-            </div>
-          </>
-        )}
-      </Panel>
+      {item === null ? (
+        loading ? (
+          <LoadingBlock centered />
+        ) : error === null ? (
+          <p className="text-base text-muted-foreground">That news item could not be read.</p>
+        ) : null
+      ) : (
+        <NewsPanel item={item} position={1} total={1} />
+      )}
     </div>
   );
 }

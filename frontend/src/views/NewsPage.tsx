@@ -1,30 +1,9 @@
 'use client';
 
-import { ArrowRight, Newspaper } from 'lucide-react';
-import Link from 'next/link';
-import { LoadingBlock, SectionHeading, formatDay } from '../components/DataDisplay';
+import { LoadingBlock, SectionHeading } from '../components/DataDisplay';
+import { NewsPanel, NewsReadMore, type NewsItem } from '../components/NewsPanel';
 import { StatusMessage } from '../components/StatusMessage';
 import { useApiResource } from '../components/useApiResource';
-import { Badge } from '../components/ui/badge';
-
-/** One news item, as the login screen shows it. */
-type NewsItem = {
-  id: number;
-  title: string;
-  body: string;
-  important: boolean;
-  publishedAt: string;
-};
-
-/**
- * How much of a body the preview shows, in characters.
- *
- * It is a length rather than a paragraph count because a news body is one
- * paragraph written for a login screen, and cutting on a word boundary inside
- * the first few sentences is what makes the list readable as a list: a preview
- * long enough to need scrolling is the whole item, and then the click is work.
- */
-const PreviewLength = 220;
 
 /**
  * The news the server has published, newest first.
@@ -61,47 +40,17 @@ export function NewsPage({ basePath = '/dashboard' }: { basePath?: string }) {
       ) : (data?.news ?? []).length === 0 ? (
         <p className="text-base text-muted-foreground">No news has been published.</p>
       ) : (
-        <div className="space-y-4">
-          {(data?.news ?? []).map((item) => (
-            <Link
+        <div className="space-y-5">
+          {(data?.news ?? []).map((item, index, all) => (
+            <NewsPanel
               key={item.id}
+              item={item}
+              position={index + 1}
+              total={all.length}
               href={`${basePath}/news/${item.id}`}
-              className="block rounded-xl border border-border bg-card/50 px-5 py-4 transition hover:border-primary/40 hover:bg-accent/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <div className="mb-2 flex flex-wrap items-center gap-3">
-                <Newspaper
-                  className={`size-4 shrink-0 ${item.important ? 'text-warning' : 'text-muted-foreground'}`}
-                />
-                <h2 className="text-lg font-extrabold tracking-tight text-foreground">
-                  {item.title}
-                </h2>
-                {item.important ? <Badge variant="warning">important</Badge> : null}
-              </div>
-
-              <p className="mt-3 text-base leading-relaxed text-foreground/80">
-                {preview(item.body)}
-              </p>
-
-              {/* The date is a stamp on the foot of the card rather than a line
-                  under the title, and it is the day and not the hour. News is read
-                  whenever a reader arrives, so the moment it was published is not a
-                  fact about anything the reader does with it, and a list of items
-                  carrying a time under each title spends the width of every card on
-                  the one figure none of them are read for. */}
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-                <span className="inline-flex items-center gap-1.5 text-base font-medium text-primary">
-                  Read the whole item
-                  <ArrowRight className="size-3.5" />
-                </span>
-
-                <time
-                  dateTime={item.publishedAt}
-                  className="text-base text-muted-foreground"
-                >
-                  {formatDay(item.publishedAt)}
-                </time>
-              </div>
-            </Link>
+              clamp
+              footer={<NewsReadMore />}
+            />
           ))}
         </div>
       )}
@@ -109,22 +58,3 @@ export function NewsPage({ basePath = '/dashboard' }: { basePath?: string }) {
   );
 }
 
-/**
- * The opening of a body, cut at a word boundary.
- *
- * A cut in the middle of a word is the tell that a preview was cut by a counter
- * rather than chosen, so the last word that fits is dropped along with the
- * ellipsis that replaces the rest.
- */
-function preview(body: string): string {
-  const text = body.replace(/\s+/g, ' ').trim();
-
-  if (text.length <= PreviewLength) {
-    return text;
-  }
-
-  const cut = text.slice(0, PreviewLength);
-  const lastSpace = cut.lastIndexOf(' ');
-
-  return `${cut.slice(0, lastSpace === -1 ? PreviewLength : lastSpace)}…`;
-}
