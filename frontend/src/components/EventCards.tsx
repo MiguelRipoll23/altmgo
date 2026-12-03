@@ -67,7 +67,7 @@ export function EventCards({
         <Link
           key={schedule.id}
           href={`${basePath}/${schedule.id}`}
-          className="group flex flex-col gap-3 rounded-xl border border-border bg-card/50 px-4 py-4 transition hover:border-primary/40 hover:bg-accent/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="group mgo-news-card flex flex-col gap-3 rounded-xl px-4 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-base font-extrabold tracking-tight text-foreground">
@@ -86,7 +86,7 @@ export function EventCards({
             {schedule.team_capacity} teams in the field
           </p>
 
-          <span className="mt-auto inline-flex items-center gap-1.5 text-base font-medium text-primary">
+          <span className="mt-auto inline-flex items-center gap-1.5 text-base font-medium text-mgo-teal transition-colors group-hover:text-mgo-orange">
             See the event
             <ChevronRight className="size-4 transition group-hover:translate-x-0.5" />
           </span>

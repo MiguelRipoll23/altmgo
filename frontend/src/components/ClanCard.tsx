@@ -21,9 +21,9 @@ export function ClanCard({ clan, basePath }: { clan: Clan; basePath: string }) {
   return (
     <Link
       href={`${basePath}/clans/${clan.id}`}
-      className="group mgo-panel flex h-full flex-col overflow-hidden transition-colors hover:border-mgo-orange/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="group mgo-news-card flex h-full flex-col overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <div className="flex items-center gap-2 bg-gradient-to-r from-mgo-orange-deep/80 to-mgo-orange-deep/20 px-3 py-1.5 transition-colors group-hover:from-mgo-orange/85 group-hover:to-mgo-orange-deep/40">
+      <div className="mgo-news-head flex items-center gap-2 px-3 py-1.5">
         <h2 className="min-w-0 flex-1 truncate text-lg font-bold text-white">{clan.name}</h2>
         <span
           className={cn(
@@ -57,7 +57,7 @@ export function ClanCard({ clan, basePath }: { clan: Clan; basePath: string }) {
             <Field label="Applicants">{formatNumber(clan.applicationCount)}</Field>
             <Field label="Leader" wide>
               <span className="flex min-w-0 items-center gap-1">
-                <Crown className="size-3.5 shrink-0 text-mgo-orange" aria-hidden="true" />
+                <Crown className="size-3.5 shrink-0 text-white/80 transition-colors group-hover:text-mgo-orange" aria-hidden="true" />
                 <span className="truncate">{clan.leaderName ?? '—'}</span>
               </span>
             </Field>
@@ -73,7 +73,7 @@ export function ClanCard({ clan, basePath }: { clan: Clan; basePath: string }) {
 
         {notice === '' ? null : (
           <div className="mt-auto flex min-w-0 gap-2 border-t border-border/60 pt-2">
-            <Megaphone className="mt-0.5 size-4 shrink-0 text-mgo-orange" aria-hidden="true" />
+            <Megaphone className="mt-0.5 size-4 shrink-0 text-white/80 transition-colors group-hover:text-mgo-orange" aria-hidden="true" />
             <div className="min-w-0">
               <p className="mgo-label text-[11px]">
                 Notice{clan.noticeAt === null ? '' : ` · ${formatDay(clan.noticeAt)}`}

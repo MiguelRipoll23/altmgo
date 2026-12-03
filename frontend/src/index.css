@@ -177,6 +177,31 @@
     0 12px 30px rgba(0, 0, 0, 0.35);
 }
 
+/* A card in the online news palette: a slate body that takes the orange accent
+   only while it is hovered or focused. Its header, where it has one, is the slate
+   bar of the news panel and turns orange with the card. */
+.mgo-news-card {
+  background: #2c3537;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+  transition:
+    border-color 200ms ease,
+    background-color 200ms ease;
+}
+
+.mgo-news-card:is(:hover, :focus-visible) {
+  border-color: var(--color-mgo-orange);
+}
+
+.mgo-news-head {
+  background: #5d7b80;
+  transition: background-color 200ms ease;
+}
+
+.mgo-news-card:is(:hover, :focus-visible) .mgo-news-head {
+  background: var(--color-mgo-orange);
+}
+
 /* The teal bar a screen writes the player's name into, top right. */
 .mgo-name-bar {
   font-family: var(--font-display);
