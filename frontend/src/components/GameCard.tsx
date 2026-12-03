@@ -52,14 +52,14 @@ export function GameCard({ game }: { game: Game }) {
   const [expanded, setExpanded] = useState(false);
 
   return (
-    <div className="group mgo-news-card overflow-hidden">
+    <div className="group mgo-panel overflow-hidden transition-colors hover:border-mgo-orange/70">
       <Link
         href={`/dashboard/games/${game.id}`}
         className="flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         aria-label={`View details for ${game.name}`}
       >
         {/* The orange-lit row the join screen draws for the selected game. */}
-        <div className="mgo-news-head flex items-center gap-3 px-3 py-1.5">
+        <div className="flex items-center gap-3 bg-gradient-to-r from-white/10 to-transparent px-3 py-1.5 transition-colors group-hover:from-mgo-orange/85 group-hover:to-mgo-orange-deep/40">
           <h3 className="min-w-0 flex-1 truncate text-lg font-bold text-white">{game.name}</h3>
           {game.hasPassword ? (
             <span className="shrink-0 bg-black/45 p-1 text-white/80 transition-colors group-hover:text-mgo-orange" title="Password protected">
