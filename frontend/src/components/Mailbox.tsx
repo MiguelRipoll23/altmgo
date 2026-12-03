@@ -1,3 +1,5 @@
+'use client';
+
 import Link from 'next/link';
 import { DataTable, Panel, SectionHeading, formatDate } from './DataDisplay';
 import { StatusMessage } from './StatusMessage';

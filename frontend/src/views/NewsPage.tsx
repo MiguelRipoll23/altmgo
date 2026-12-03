@@ -1,3 +1,5 @@
+'use client';
+
 import { ArrowRight, Newspaper } from 'lucide-react';
 import Link from 'next/link';
 import { LoadingBlock, SectionHeading, formatDay } from '../components/DataDisplay';

@@ -76,68 +76,6 @@ export type PublishOutcome = {
   published: { id: number; name: string }[];
 };
 
-/** The address one of the account's characters publishes. */
-export type PublishedAddress = {
-  characterId: number;
-  characterName: string;
-  /** The address on its own. The port is a property of the client's listener, not of where the player is. */
-  publicIp: string;
-  /** The port the client reported it is listening on. */
-  publicPort: number;
-};
-
-/**
- * The address the account's most recently active character publishes.
- *
- * One figure rather than one per character, because the answer to "is my game
- * joinable from outside" is a single address: the connection row is written for
- * every character the account has, so the last one to have been active is the
- * one a player is currently playing, and that is the row anybody will read.
- *
- * The most recent activity is the character's own `last_seen_at` rather than the
- * connection row's `updated_at`: the connection row is written when a game
- * starts, so a character that played yesterday and is idle today would otherwise
- * be passed over for one that merely opened a lobby more recently.
- *
- * The address and the port are returned apart rather than joined into one string.
- * The port is fixed by the client's own listener and is the same for every host
- * on a deployment, so printing it beside every address says nothing and makes the
- * address itself harder to read off the page; a reader who needs the whole
- * endpoint is joining a number this table already holds.
- */
-export async function readAccountPublicAddress(
-  accountIdentifier: number,
-): Promise<PublishedAddress | undefined> {
-  const rows = await database()`
-    select
-      character.id as character_id,
-      character.name as character_name,
-      connection.public_ip,
-      connection.public_port
-    from characters character
-    join character_connections connection on connection.character_id = character.id
-    where character.account_id = ${accountIdentifier}
-      and character.active
-    order by character.last_seen_at desc nulls last, character.id desc
-    limit 1
-  `;
-
-  const row = rows[0] as
-    | { character_id: number; character_name: string; public_ip: string; public_port: number }
-    | undefined;
-
-  if (!row) {
-    return undefined;
-  }
-
-  return {
-    characterId: row.character_id,
-    characterName: row.character_name,
-    publicIp: row.public_ip,
-    publicPort: row.public_port,
-  };
-}
-
 /**
  * Publishes the address for every character of an account that has one to publish
  * to, and reports what it found.
@@ -164,3 +102,33 @@ export async function publishAccountAddress(
 }
 
 
+
+/**
+ * Writes an address the player chose for one of their own characters.
+ *
+ * The sign-in publishes the address the browser was seen at, which is wrong for a
+ * player whose browser and console leave the house by different routes — a VPN on
+ * one of them, or a second line. This is the correction for that case: the player
+ * names the address their console is reachable at and it is written as-is.
+ *
+ * The account is part of the condition so a character identifier that belongs to
+ * somebody else writes nothing, and answers the same as one with no connection row.
+ */
+export async function setCharacterAddress(
+  accountIdentifier: number,
+  characterIdentifier: number,
+  address: string,
+): Promise<boolean> {
+  const rows = await database()`
+    update character_connections connection
+    set public_ip = ${address}, updated_at = now()
+    from characters character
+    where connection.character_id = ${characterIdentifier}
+      and character.id = connection.character_id
+      and character.account_id = ${accountIdentifier}
+      and character.active
+    returning connection.character_id
+  `;
+
+  return rows.length > 0;
+}

@@ -19,7 +19,7 @@ import {
 import { listNews, findNews, type NewsRow } from '../newsQueries.js';
 import { findAccountMail, isMailBox, listAccountMail } from '../mailQueries.js';
 import { findAccountById } from '../accounts.js';
-import { readAccountPublicAddress } from '../publicAddresses.js';
+import { listGameMembers } from '../gameMembersQueries.js';
 import { readServerFigures } from '../statsQueries.js';
 import { isClanBoard, isPlayerBoard, readClanBoard, readPlayerBoard } from '../rankingsQueries.js';
 
@@ -114,19 +114,12 @@ dashboardRoutes.get('/account', requireAccount, async (context) => {
  * draws its own message for that part rather than the whole page going blank.
  */
 dashboardRoutes.get('/overview', requireAccount, async (context) => {
-  // The figures and the address are read with the rest rather than after it.
-  // They do not depend on each other, so this is not a serial chain; it is the
-  // one thing that has to happen before the page can be answered at all, and
-  // starting it alongside the news keeps it off the critical path of the longest
-  // of the two.
-  const figures = readServerFigures();
-  const address = readAccountPublicAddress(context.get('accountIdentifier'));
-
-  const [news, games, server, published] = await Promise.all([
+  // The address is not part of the overview: it is a per-character setting and
+  // lives on the characters page, where it can be changed.
+  const [news, games, server] = await Promise.all([
     listNews(OverviewNewsItems),
     listGames(),
-    figures,
-    address,
+    readServerFigures(),
   ]);
 
   return context.json({
@@ -137,15 +130,20 @@ dashboardRoutes.get('/overview', requireAccount, async (context) => {
       important: item.important,
       publishedAt: item.time,
     })),
-    games: games.map(describeGame),
+    games: await describeGamesWithMembers(games),
     connectedPlayers: server.connectedPlayers,
     totalGames: server.totalGames,
-    publishedAddress:
-      published === undefined
-        ? null
-        : { characterId: published.characterId, characterName: published.characterName, address: published.publicIp },
   });
 });
+
+/** The game rows with the members of each, for the cards that list their teams. */
+async function describeGamesWithMembers(games: GameSummary[]) {
+  const members = await listGameMembers(
+    games.map((game) => ({ id: game.id, hostIdentifier: game.host_id, dedicated: game.dedicated })),
+  );
+
+  return games.map((game) => ({ ...describeGame(game), members: members.get(game.id) ?? [] }));
+}
 
 /** One game row as both the overview and the games page read it. */
 function describeGame(game: GameSummary) {
@@ -196,7 +194,7 @@ function describeGameDetails(game: GameDetails, bots: GameBotSeat[]) {
 dashboardRoutes.get('/games', requireAccount, async (context) => {
   const games = await listGames();
 
-  return context.json({ games: games.map(describeGame) });
+  return context.json({ games: await describeGamesWithMembers(games) });
 });
 
 /** One current game with its stored settings and live roster. */

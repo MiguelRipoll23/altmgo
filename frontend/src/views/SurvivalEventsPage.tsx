@@ -1,3 +1,5 @@
+'use client';
+
 import { EventCards } from '../components/EventCards';
 import { SectionHeading } from '../components/DataDisplay';
 import type { Schedule } from '../components/Schedule';

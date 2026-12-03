@@ -1,3 +1,5 @@
+'use client';
+
 import { LoadingBlock, SectionHeading } from '../components/DataDisplay';
 import { StatusMessage } from '../components/StatusMessage';
 import { TeamCard, type Team } from '../components/TeamCard';

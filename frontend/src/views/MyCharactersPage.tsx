@@ -1,6 +1,9 @@
+'use client';
+
 import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { LoadingBlock, SectionHeading, formatNumber } from '../components/DataDisplay';
+import { CharacterAddressEditor } from '../components/CharacterAddressEditor';
 import { StatusMessage } from '../components/StatusMessage';
 import { useApiResource } from '../components/useApiResource';
 import { Badge } from '../components/ui/badge';
@@ -49,12 +52,13 @@ type OwnedCharacter = {
  * character is something a player pastes, and a card whose link is its name is a
  * card that can only be shared from one small part of itself.
  *
- * Nothing here writes. A character is created, renamed and levelled in the client,
- * and a page that could do any of it would be a second place for the client and
- * the dashboard to disagree about who somebody is.
+ * The one write is the external address under each card: the address other
+ * players connect to, which the sign-in sets from the browser and a player whose
+ * console sits behind a different route can correct here. Everything else about a
+ * character is created, renamed and levelled in the client.
  */
 export function MyCharactersPage() {
-  const { data, error, loading } = useApiResource<{ characters: OwnedCharacter[] }>(
+  const { data, error, loading, reload } = useApiResource<{ characters: OwnedCharacter[] }>(
     '/api/account/characters',
   );
 
@@ -77,10 +81,13 @@ export function MyCharactersPage() {
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2">
           {characters.map((character) => (
-            <li key={character.id}>
+            <li
+              key={character.id}
+              className="flex h-full flex-col gap-3 rounded-xl border border-border bg-card/50 px-4 py-4 transition hover:border-primary/40"
+            >
               <Link
                 href={`/dashboard/characters/${character.id}`}
-                className="group flex h-full flex-col gap-3 rounded-xl border border-border bg-card/50 px-4 py-4 transition hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="group flex flex-1 flex-col gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <div className="flex flex-wrap items-center gap-2">
                   <h2 className="text-base font-extrabold tracking-tight text-foreground">
@@ -120,6 +127,12 @@ export function MyCharactersPage() {
                   <ChevronRight className="size-4 transition group-hover:translate-x-0.5" />
                 </span>
               </Link>
+
+              <CharacterAddressEditor
+                characterId={character.id}
+                address={character.publicAddress}
+                onChanged={reload}
+              />
             </li>
           ))}
         </ul>
