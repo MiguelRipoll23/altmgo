@@ -135,7 +135,7 @@ export function HomePage() {
             <div className="mx-auto mt-3 flex max-w-xl items-stretch gap-2 lg:mx-0" aria-hidden="true">
               <span className="w-0.5 bg-foreground/40" />
               <p className="mgo-microtext text-left">
-                AltMGO lobby system · application
+                AltMGO web · application
                 <br />
                 Sign in with your game ID to enter the lobby
               </p>

@@ -60,7 +60,7 @@ export function SectionHeading({
       <div className="mt-2 flex items-stretch gap-2" aria-hidden="true">
         <span className="w-0.5 bg-foreground/40" />
         <p className="mgo-microtext">
-          AltMGO lobby system · network battle data
+          AltMGO web · network battle data
           <br />
           {title} · read only · server time
         </p>
