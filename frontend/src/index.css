@@ -180,7 +180,7 @@
 }
 
 .mgo-news-card:is(:hover, :focus-visible) {
-  border-color: var(--color-mgo-orange);
+  border-color: rgba(240, 145, 58, 0.7);
 }
 
 .mgo-news-head {
@@ -189,7 +189,7 @@
 }
 
 .mgo-news-card:is(:hover, :focus-visible) .mgo-news-head {
-  background: var(--color-mgo-orange);
+  background: linear-gradient(90deg, rgba(240, 145, 58, 0.85), rgba(140, 77, 28, 0.4));
 }
 
 /* The teal bar a screen writes the player's name into, top right. */
@@ -295,13 +295,6 @@
 }
 
 /* The coloured spine beside the menu, with the lobby's name written down it. */
-.mgo-spine {
-  writing-mode: vertical-rl;
-  font-family: var(--font-label);
-  font-weight: 700;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-}
 
 /* A cut-corner shape for buttons and tabs, smaller than a menu selection's. */
 .mgo-cut-small {

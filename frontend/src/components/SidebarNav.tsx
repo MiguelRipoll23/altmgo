@@ -36,8 +36,7 @@ export function currentSection(
 
 /**
  * The lobby menu down the side of the frame, drawn as the game draws its own:
- * the "Sidebar menu" caption in teal, an orange spine naming the site, and an
- * orange glass block of options with a solid rail down its left. The option
+ * an orange glass block of options with a solid rail down its left. The option
  * being read is a solid orange row. A section that is more than one page opens
  * its sub-options under it while the reader is inside it.
  */
@@ -47,13 +46,7 @@ export function SidebarNav({ sections }: { sections: SidebarSection[] }) {
 
   return (
     <nav aria-label="Main menu" className="flex min-h-0 flex-col gap-1">
-      <p className="mgo-label pl-9 text-sm">Sidebar menu</p>
-
-      <div className="flex min-h-0 gap-1.5">
-        <div className="mgo-spine flex w-7 shrink-0 items-start justify-center bg-gradient-to-b from-mgo-orange to-mgo-orange-deep/60 py-3 text-xs text-black/80">
-          AltMGO Web
-        </div>
-
+      <div className="flex min-h-0">
         <ul className="mgo-menu flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain pb-2 pr-2">
           {sections.map((section) => {
             const isSelected = section === selected;
