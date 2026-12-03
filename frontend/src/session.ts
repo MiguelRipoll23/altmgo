@@ -1,23 +1,60 @@
+import { SessionCookieName } from './lib/sessionCookie';
+
 /**
- * Where the session token lives between visits. It is a bearer token with no
- * cookie behind it, so it cannot be marked httpOnly, and localStorage is the
- * only place a page can keep one across reloads.
+ * Where the session token lives between visits: a cookie, so the server that
+ * renders a signed-in page can read it as well as the browser.
+ *
+ * It is written here rather than by the server because the token comes from the
+ * backend's own sign-in, which the browser calls directly — the backend reads the
+ * caller's public address from that connection. It is not httpOnly for the same
+ * reason: the browser still sends it to the backend as a bearer token.
+ *
+ * Tokens from before the move to a cookie were kept in localStorage; one found
+ * there is moved over the first time it is read.
  */
-const storageKey = 'altmgo.session';
+const legacyStorageKey = 'altmgo.session';
+
+const MaximumAgeSeconds = 30 * 24 * 60 * 60;
+
+function readCookie(): string | undefined {
+  const prefix = `${SessionCookieName}=`;
+  const entry = document.cookie.split('; ').find((part) => part.startsWith(prefix));
+
+  return entry === undefined ? undefined : decodeURIComponent(entry.slice(prefix.length));
+}
 
 /** Returns the stored token, or nothing when nobody is signed in. */
 export function readSessionToken(): string | undefined {
-  return window.localStorage.getItem(storageKey) ?? undefined;
+  if (typeof document === 'undefined') {
+    return undefined;
+  }
+
+  const token = readCookie();
+  if (token !== undefined) {
+    return token;
+  }
+
+  const legacy = window.localStorage.getItem(legacyStorageKey) ?? undefined;
+  if (legacy !== undefined) {
+    writeSessionToken(legacy);
+    window.localStorage.removeItem(legacyStorageKey);
+  }
+
+  return legacy;
 }
 
 /** Stores the token a sign-in answered with. */
 export function writeSessionToken(token: string): void {
-  window.localStorage.setItem(storageKey, token);
+  const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+
+  document.cookie =
+    `${SessionCookieName}=${encodeURIComponent(token)}; Path=/; Max-Age=${MaximumAgeSeconds}; SameSite=Lax${secure}`;
 }
 
 /** Forgets the token, signing the browser out. */
 export function clearSessionToken(): void {
-  window.localStorage.removeItem(storageKey);
+  document.cookie = `${SessionCookieName}=; Path=/; Max-Age=0; SameSite=Lax`;
+  window.localStorage.removeItem(legacyStorageKey);
   signedInAs = null;
 }
 

@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { DataTable, Panel, SectionHeading, formatDate } from './DataDisplay';
 import { StatusMessage } from './StatusMessage';
 import { useApiResource } from './useApiResource';
@@ -79,7 +79,7 @@ export function Mailbox({ mailbox }: { mailbox: MailboxName }) {
               header: 'Subject',
               cell: (row) => (
                 <Link
-                  to={`/dashboard/mail/${mailbox}/${row.id}`}
+                  href={`/dashboard/mail/${mailbox}/${row.id}`}
                   className="flex items-center gap-2 font-medium text-primary hover:underline"
                 >
                   {row.subject}

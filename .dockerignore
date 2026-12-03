@@ -8,3 +8,4 @@ backend/dist
 .freebuff
 .vercel
 *.tsbuildinfo
+frontend/.next

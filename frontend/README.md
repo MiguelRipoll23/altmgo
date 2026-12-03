@@ -1,8 +1,14 @@
 # altmgo frontend
 
-Vite + React + Tailwind single-page site. It is built by the `vercel.json` at the repository root,
-which also carries the rewrite that sends every path to `index.html`, because routing happens in the
-browser. There is deliberately no `vercel.json` here: this app is not deployed on its own.
+Next.js (App Router) + React + Tailwind, rendered on the server and in the browser, on Node.js 26.
+The Vercel project's **Root Directory is `frontend`**, where its `vercel.json` names the framework;
+`Dockerfile.frontend` at the repository root builds the same site as a standalone container.
+
+The session token is kept in the `altmgo_session` cookie, so the server can render signed-in pages:
+the dashboard frame, the profile (`/dashboard/characters/:id`) and the game page
+(`/dashboard/games/:id`) arrive filled in. `src/proxy.ts` sends a browser without the cookie to the
+front door. Sign-in and the address publish are still called from the browser itself, because the
+backend reads the caller's public address from that connection.
 
 ## Pages
 
@@ -10,12 +16,12 @@ browser. There is deliberately no `vercel.json` here: this app is not deployed o
 | --- | --- |
 | `/` | the front door / — welcome, sign in, and register on one page |
 | `/dashboard` | the server's figures and the caller's published address, whose tile carries the update button |
-| `/dashboard/characters`, `/dashboard/characters/:id` | the caller's own characters, and one of them in full |
+| `/dashboard/characters`, `/dashboard/characters/:id` | the caller's own characters, and one as the game's Personal Stats screen: grade, level, reward, play time, the battle record paged by rule, and the latest rounds |
 | `/dashboard/news`, `/dashboard/news/:id` | the published news, and one item on a page of its own so it can be linked to |
 | `/dashboard/mail` | redirects to the inbox; the other mailbox is `/dashboard/mail/outbox` |
 | `/dashboard/mail/inbox/:id`, `/dashboard/mail/outbox/:id` | one message, under the mailbox it was opened from |
 | `/dashboard/clans`, `/dashboard/clans/:id` | the clan directory as cards carrying each clan's own emblem, and one clan with its emblem and roster |
-| `/dashboard/games`, `/dashboard/games/:id` | the current games list and a game's settings, rotation and live roster |
+| `/dashboard/games`, `/dashboard/games/:id` | the current games list, and one game with its Red and Blue teams (bots included), rotation and settings |
 | `/dashboard/survival/events`, `/dashboard/survival/events/:id`, `/dashboard/survival/teams` | the Survival schedule, one event, and the ladder |
 | `/dashboard/tournament`, `/dashboard/tournament/:id{,/bracket,/fixtures}` | the tournament list, and one event's registrations, bracket and fixtures |
 | `/dashboard/rankings/players`, `/dashboard/rankings/clans` | the player and clan boards, as two pages |
@@ -27,22 +33,24 @@ source of, and the two disagree the moment the client acts on its own copy.
 
 ## Styling
 
-`src/theme.ts` holds the class strings the pages share, and `src/index.css` defines the `mgo` accent
-in Tailwind's `@theme`. Both are lifted from the home page the game server itself serves, so the two
-look like one site.
+The look is the game's own lobby screens, defined once in `src/index.css`: near-black teal glass
+panels, the `#F0913A` orange for whatever is selected, teal stencilled labels, scanlines, and red and
+blue for the two sides. The menu's selected option is cut at its top-left corner with the shadow of its
+background fallen behind it (`.mgo-selected`).
 
 ## Environment
 
 | name | what it is |
 | --- | --- |
-| `VITE_API_BASE_URL` | origin of the API, no trailing slash. Deliberately unset in production, where the site and the API share an origin and the calls stay relative; set it to `http://localhost:3000` to develop against a local API |
+| `NEXT_PUBLIC_API_BASE_URL` | origin of the API the browser calls, no trailing slash; unset in production, where it defaults to the backend's Funnel address |
+| `API_BASE_URL` | origin the Next.js server renders pages against; defaults to the one above |
 
 ## Commands
 
 ```sh
 npm install          # once, at the repository root — this is an npm workspace
-npm run dev          # vite, on http://localhost:5173
-npm run build        # tsc --noEmit && vite build
+npm run dev          # next dev, on http://localhost:3000
+npm run build        # next build (type-checked with the project's TypeScript)
 npm run typecheck
 ```
 

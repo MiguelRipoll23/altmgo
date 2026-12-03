@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import type { AppBindings } from '../authentication.js';
 import { requireAccount } from '../authentication.js';
 import { findCharacterForAccount, listCharactersForAccount, type OwnedCharacterRow } from '../characters.js';
+import { readCharacterStats, readRecentRounds } from '../characterStatsQueries.js';
 
 export const characterRoutes = new Hono<AppBindings>();
 
@@ -48,6 +49,31 @@ characterRoutes.get('/account/characters/:identifier', requireAccount, async (co
   }
 
   return context.json({ character: describe(character) });
+});
+
+/**
+ * One of the caller's own characters' Personal Stats: the total and one line per
+ * rule, as the client's own stats screen sums them, and its latest rounds.
+ */
+characterRoutes.get('/account/characters/:identifier/stats', requireAccount, async (context) => {
+  const identifier = Number(context.req.param('identifier'));
+
+  if (!Number.isInteger(identifier) || identifier <= 0) {
+    return context.json({ error: 'No such character.' }, 404);
+  }
+
+  const character = await findCharacterForAccount(context.get('accountIdentifier'), identifier);
+
+  if (!character) {
+    return context.json({ error: 'No such character.' }, 404);
+  }
+
+  const [lines, recentRounds] = await Promise.all([
+    readCharacterStats(identifier),
+    readRecentRounds(identifier),
+  ]);
+
+  return context.json({ stats: lines, recentRounds });
 });
 
 /**

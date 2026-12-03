@@ -1,3 +1,5 @@
+'use client';
+
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 import { DataTable, Panel, SectionHeading, formatNumber } from './DataDisplay';

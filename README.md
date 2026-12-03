@@ -7,7 +7,7 @@ One repository, two deployments:
 
 | folder | what it is |
 | --- | --- |
-| `frontend/` | Vite + React + Tailwind single-page site, deployed to Vercel as static files |
+| `frontend/` | Next.js + React + Tailwind site rendered on the server and in the browser, deployed to Vercel (Root Directory `frontend`, Node.js 26) |
 | `backend/` | Hono app over the game's Postgres, deployed to k3s as `mgo2-web-backend` |
 | `deploy/` | the k3s Deployment and Service for the backend |
 
@@ -51,8 +51,8 @@ trusted to pass it along.
 ## Environment variables
 
 The Vercel project runs the site and needs no variables; its default API origin is the cluster's
-backend. `VITE_API_BASE_URL` is still honoured and is what a local frontend sets to reach a backend
-on another port.
+backend. `NEXT_PUBLIC_API_BASE_URL` is what a local frontend sets to reach a backend on another port,
+and `API_BASE_URL` lets the server render against a different origin than the browser calls.
 
 The `mgo2-web-backend` Deployment reads these from the `mgo2-web-secrets` secret in the `mgo2`
 namespace:
@@ -73,15 +73,15 @@ the repository.
 npm install                   # once, at the root — this is an npm workspaces repo
 
 cd backend && cp .env.example .env    # DATABASE_URL, JWT_SECRET
-cd frontend && cp .env.example .env   # VITE_API_BASE_URL=http://localhost:9090
+cd frontend && cp .env.example .env.local   # NEXT_PUBLIC_API_BASE_URL=http://localhost:9090
 
-npm run dev                   # vite, on http://localhost:5173
+npm run dev                   # next dev, on http://localhost:3000
 
 # the API, in another shell
 npm run dev --workspace backend      # builds and serves on http://localhost:9090
 ```
 
-Locally the backend runs without TLS, so the frontend's `VITE_API_BASE_URL` is
+Locally the backend runs without TLS, so the frontend's `NEXT_PUBLIC_API_BASE_URL` is
 `http://localhost:9090`. Deployed, the frontend defaults to `https://raspberrypi.tailbb45e2.ts.net:10000` and the
 variable is unset.
 

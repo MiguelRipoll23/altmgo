@@ -1,5 +1,8 @@
+'use client';
+
 import type { ReactNode } from 'react';
-import { NavLink } from 'react-router-dom';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { cn } from '../lib/utils';
 
 /** One section of a page that is reached by its own address. */
@@ -33,32 +36,28 @@ export type PageTab = {
  * which of the three has something in it before they go to it.
  */
 export function PageTabs({ tabs, label }: { tabs: PageTab[]; label: string }) {
+  const pathname = usePathname();
+
   return (
-    <nav aria-label={label} className="flex flex-wrap gap-x-1 gap-y-2 border-b border-border">
+    <nav aria-label={label} className="flex flex-wrap gap-1 border-b-2 border-primary/70">
       {tabs.map((tab) => (
-        <NavLink
+        <Link
           key={tab.to}
-          to={tab.to}
-          // The first tab is a prefix of the others, so without `end` the whole row
-          // would be lit the moment any of them is opened.
-          end
-          className={({ isActive }) =>
-            cn(
-              '-mb-px flex items-center gap-2 border-b-2 px-3 py-2 text-base font-medium transition',
-              isActive
-                ? 'border-primary text-foreground'
-                : 'border-transparent text-muted-foreground hover:border-border hover:text-foreground',
-            )
-          }
+          href={tab.to}
+          aria-current={pathname === tab.to ? 'page' : undefined}
+          className={cn(
+            'mgo-cut-small flex items-center gap-2 px-4 py-2 font-label text-base uppercase tracking-[0.14em] transition',
+            pathname === tab.to
+              ? 'bg-primary text-primary-foreground'
+              : 'bg-white/[0.04] text-muted-foreground hover:bg-primary/25 hover:text-foreground',
+          )}
         >
           {tab.label}
 
           {tab.badge === undefined ? null : (
-            <span className="rounded-full bg-muted px-2 py-0.5 text-base tabular-nums text-muted-foreground">
-              {tab.badge}
-            </span>
+            <span className="bg-black/30 px-2 py-0.5 text-sm tabular-nums">{tab.badge}</span>
           )}
-        </NavLink>
+        </Link>
       ))}
     </nav>
   );

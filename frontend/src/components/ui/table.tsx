@@ -12,13 +12,13 @@ import { cn } from '../../lib/utils';
 function Table({ className, ...props }: ComponentProps<'table'>) {
   return (
     <div className="relative w-full overflow-x-auto">
-      <table className={cn('w-full caption-bottom border-collapse text-base', className)} {...props} />
+      <table className={cn('w-full caption-bottom border-separate border-spacing-y-1 text-base', className)} {...props} />
     </div>
   );
 }
 
 function TableHeader({ className, ...props }: ComponentProps<'thead'>) {
-  return <thead className={cn('[&_tr]:border-b [&_tr]:border-border', className)} {...props} />;
+  return <thead className={cn('[&_tr]:bg-transparent', className)} {...props} />;
 }
 
 function TableBody({ className, ...props }: ComponentProps<'tbody'>) {
@@ -28,7 +28,7 @@ function TableBody({ className, ...props }: ComponentProps<'tbody'>) {
 function TableRow({ className, ...props }: ComponentProps<'tr'>) {
   return (
     <tr
-      className={cn('border-b border-border/60 transition-colors hover:bg-muted/40', className)}
+      className={cn('mgo-strip transition-colors hover:bg-primary/15', className)}
       {...props}
     />
   );
@@ -38,7 +38,7 @@ function TableHead({ className, ...props }: ComponentProps<'th'>) {
   return (
     <th
       className={cn(
-        'h-10 whitespace-nowrap px-3 text-left align-middle text-base font-semibold uppercase tracking-widest text-muted-foreground',
+        'mgo-label h-9 whitespace-nowrap px-3 text-left align-bottom text-sm',
         className,
       )}
       {...props}

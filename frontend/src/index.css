@@ -1,33 +1,41 @@
 @import "tailwindcss";
 
 /*
- * The accent the game server's own home page defines, so a player who has seen
- * one of the two pages recognises the other. The rest of the palette is
- * Tailwind's own slate and sky, which that page uses directly.
+ * The look is the game's own lobby menus: a near-black room behind teal-grey
+ * glass panels, an orange that marks whatever is selected, teal stencilled
+ * labels over each figure, and red and blue for the two sides of a match.
+ *
+ * Every component names its colours through the shadcn tokens below, so the
+ * palette is decided here once rather than in each page.
  */
 @theme {
-  --color-mgo-400: #4dd2ec;
-  --color-mgo-500: #00c0e8;
-  --color-mgo-600: #0096b5;
+  --font-display: var(--font-orbitron), ui-sans-serif, system-ui, sans-serif;
+  --font-label: var(--font-share-tech-mono), ui-monospace, monospace;
+  --font-sans: var(--font-titillium), ui-sans-serif, system-ui, sans-serif;
+
+  --color-mgo-orange: #f0913a;
+  --color-mgo-orange-bright: #f6a457;
+  --color-mgo-orange-deep: #8c4d1c;
+  --color-mgo-teal: #6fcbc2;
+  --color-mgo-teal-dim: #3f7f7a;
+  --color-mgo-steel: #8fa3a6;
+  --color-mgo-panel: #141b1d;
+  --color-mgo-panel-raised: #1b2427;
+  --color-mgo-alert: #e8462e;
+  --color-team-red: #d8392d;
+  --color-team-blue: #2f86d6;
+  --color-team-orange: #f0913a;
+
+  /* The lobby is square-cornered throughout; only dots and avatars stay round. */
+  --radius-xs: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
+  --radius-3xl: 0px;
 }
 
-/*
- * The shadcn tokens, resolved once here rather than written into every
- * component.
- *
- * shadcn's components name their colours through these variables rather than
- * through Tailwind's palette, so a component carries `bg-primary` and the
- * answer to "what is primary" is a decision made in one place. The values are
- * the same slate and sky the pages already used, so the switch to the
- * component library is a change of how the colours are named and not of what
- * the site looks like.
- *
- * Both palettes are declared: the dark one on `:root` and the light one under
- * `prefers-color-scheme: light`, so the site follows the reader's system rather
- * than asking them to pick. Dark stays on `:root` because it is the palette a
- * browser that reports no preference at all should draw, and because it is the
- * one every component was written against.
- */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -48,128 +56,46 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-
-  /*
-   * The three colours a badge or a status line can be, alongside the primary and
-   * the destructive that were already here.
-   *
-   * They were Tailwind's own `emerald-300`, `amber-300` and `purple-300` written
-   * into the components that used them, which is a colour that only works on a
-   * dark page: a 300 step is a pale tint chosen to read against near-black, and
-   * the same tint on a white card is unreadable. A component naming a palette
-   * step also fixes that step for every theme the site will ever have, so the
-   * step becomes a token and the token is chosen per palette.
-   */
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-info: var(--info);
 
   --radius-lg: var(--radius);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: var(--radius);
+  --radius-sm: var(--radius);
 }
 
-/*
- * The page background the body carries, and the colour the browser draws its
- * own chrome in — scrollbars, form controls, the area outside the document.
- * Declaring it per palette is what makes a select or a scrollbar follow the
- * theme instead of staying dark on a light page.
- */
+/* One palette: the game has no light mode, and neither does its lobby. */
 :root {
   color-scheme: dark;
-  --background: oklch(0.13 0.02 260);
-  --foreground: oklch(0.97 0.01 250);
-  --card: oklch(0.17 0.02 260);
-  --card-foreground: oklch(0.97 0.01 250);
-  --popover: oklch(0.17 0.02 260);
-  --popover-foreground: oklch(0.97 0.01 250);
-  --primary: #FE8E00;
+  --background: #080b0c;
+  --foreground: #e8eeee;
+  --card: rgba(20, 27, 29, 0.88);
+  --card-foreground: #e8eeee;
+  --popover: #151d1f;
+  --popover-foreground: #e8eeee;
+  --primary: #f0913a;
   --primary-foreground: #ffffff;
-  --secondary: oklch(0.25 0.02 260);
-  --secondary-foreground: oklch(0.95 0.01 250);
-  --muted: oklch(0.25 0.02 260);
-  --muted-foreground: oklch(0.68 0.02 255);
-  --accent: #c26a00;
+  --secondary: #222d30;
+  --secondary-foreground: #dbe4e4;
+  --muted: #1d2629;
+  --muted-foreground: #92a4a6;
+  --accent: #f0913a;
   --accent-foreground: #ffffff;
-  --destructive: oklch(0.63 0.2 25);
-  --destructive-foreground: oklch(0.98 0.01 250);
-  --border: oklch(0.3 0.02 260);
-  --input: oklch(0.32 0.02 260);
-  --ring: #FE8E00;
-  --radius: 0.75rem;
+  --destructive: #e8462e;
+  --destructive-foreground: #ffffff;
+  --border: #2a3638;
+  --input: #2f3c3f;
+  --ring: #f0913a;
+  --radius: 0px;
 
-  /* The pale ends of the three status hues, which are the ends that read against
-     a near-black card. See the light block below for the other ends of the same
-     three hues. */
-  --success: oklch(0.87 0.09 165);
-  --warning: oklch(0.88 0.12 85);
-  --info: oklch(0.79 0.13 302);
+  --success: #7ed3a2;
+  --warning: #f2c14e;
+  --info: #6fcbc2;
 
-  /* The two soft glows behind the pages that sit outside the dashboard frame.
-     They are decoration rather than content, so they have no token of their own
-     beyond these two: a colour named after a decoration is a colour nothing else
-     can use. They are declared per palette because the dark ones are nearly
-     invisible on white and would leave a light page looking flat. */
-  --glow-top: rgba(56, 189, 248, 0.12);
-  --glow-bottom: rgba(30, 64, 175, 0.18);
-}
-
-/*
- * The light palette, which the site draws whenever the reader's system asks for
- * light. It is the same hues as the dark one at the other end of the scale, so
- * a page does not change its accent between themes — only how much light is
- * behind it. The exceptions are deliberate: the primary and the destructive darken,
- * and the three status colours drop to their dark ends, because each of them is
- * text as often as it is a fill and 16px text on white is a harder test than a
- * button on near-black.
- */
-@media (prefers-color-scheme: light) {
-  :root {
-    color-scheme: light;
-    --background: oklch(0.98 0.004 250);
-    --foreground: oklch(0.22 0.02 260);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.22 0.02 260);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.22 0.02 260);
-    --primary: #C26A00;
-    --primary-foreground: #ffffff;
-    --secondary: oklch(0.94 0.012 250);
-    --secondary-foreground: oklch(0.28 0.02 260);
-    --muted: oklch(0.95 0.012 250);
-    --muted-foreground: oklch(0.46 0.02 255);
-    --accent: #c26a00;
-    --accent-foreground: #ffffff;
-    --destructive: oklch(0.5 0.2 25);
-    --destructive-foreground: oklch(0.99 0.005 250);
-    --border: oklch(0.9 0.012 250);
-    --input: oklch(0.88 0.012 250);
-    --ring: #C26A00;
-
-    /* The same three hues at the other end of the scale, where a badge's text has
-       to clear a white card rather than a black one — hence seven hundred rather
-       than three hundred. The tint behind each badge is the same colour at a
-       tenth, so the two cannot drift apart. */
-    --success: oklch(0.52 0.13 162);
-    --warning: oklch(0.52 0.12 65);
-    --info: oklch(0.52 0.19 300);
-
-    --glow-top: rgba(14, 165, 233, 0.16);
-    --glow-bottom: rgba(37, 99, 235, 0.1);
-  }
-}
-
-/*
- * The glows themselves, drawn as a background image rather than as two long
- * `radial-gradient` utilities in a class name. They are the one piece of the
- * page that has to change with the palette, and a gradient written into a class
- * string is a gradient that cannot be: the classes would have to be duplicated
- * per theme, and whichever came second would decide for both.
- */
-.page-glow {
-  background-image:
-    radial-gradient(ellipse at top, var(--glow-top), transparent 55%),
-    radial-gradient(ellipse at bottom right, var(--glow-bottom), transparent 60%);
+  /* How far a selected option's cut corner reaches, and how far its shadow falls. */
+  --mgo-cut: 16px;
+  --mgo-shadow-offset: 7px;
 }
 
 @layer base {
@@ -177,22 +103,269 @@
     @apply border-border outline-ring/50;
   }
 
-  body {
-    @apply bg-background text-foreground antialiased;
+  html {
+    background: var(--background);
   }
 
-  /*
-   * 16px is the floor for every piece of text in the dashboard, and this is the
-   * one place that is enforced rather than repeated in a hundred class names.
-   * Tailwind's preflight still shrinks `<small>` to 80% and `<sub>`/`<sup>` to
-   * 75%, which on a 16px body is 12.8px and 12px — below the floor, and
-   * reachable by typing a tag rather than by choosing a size. Neither element is
-   * used today; overriding them means the next person who writes one gets the
-   * floor instead of a smaller exception to it.
-   */
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    background-image:
+      linear-gradient(115deg, transparent 0 38%, rgba(111, 203, 194, 0.035) 38% 52%, transparent 52%),
+      linear-gradient(115deg, transparent 0 62%, rgba(255, 255, 255, 0.02) 62% 70%, transparent 70%),
+      radial-gradient(ellipse at 70% 30%, rgba(63, 127, 122, 0.12), transparent 60%),
+      radial-gradient(ellipse at 10% 100%, rgba(140, 77, 28, 0.12), transparent 55%);
+    background-attachment: fixed;
+  }
+
+  /* The CRT lines laid over the whole screen, as the game draws them. */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 100;
+    background-image: repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.022) 0 1px,
+      transparent 1px 3px
+    );
+  }
+
   small,
   sub,
   sup {
     font-size: 1rem;
   }
+}
+
+/* A stencilled teal label over a figure: NAME, GRADE, LEVEL, TOTAL REWARD. */
+.mgo-label {
+  font-family: var(--font-label);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--color-mgo-teal);
+}
+
+/* A screen's title: MAIN MENU, PERSONAL STATS, JOIN GAME. */
+.mgo-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+  text-shadow: 0 0 18px rgba(255, 255, 255, 0.12);
+}
+
+/* The fine print under a title, as the game prints its build lines there. */
+.mgo-microtext {
+  font-family: var(--font-label);
+  font-size: 0.625rem;
+  line-height: 1.15;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(232, 238, 238, 0.45);
+}
+
+/* A glass panel of the lobby frame. */
+.mgo-panel {
+  position: relative;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent 40%),
+    var(--card);
+  border: 1px solid var(--border);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 12px 30px rgba(0, 0, 0, 0.35);
+}
+
+/* The teal bar a screen writes the player's name into, top right. */
+.mgo-name-bar {
+  font-family: var(--font-display);
+  letter-spacing: 0.06em;
+  color: rgba(8, 11, 12, 0.72);
+  background: linear-gradient(90deg, rgba(111, 203, 194, 0.35), rgba(143, 196, 190, 0.85));
+}
+
+/* The striped tail of the name bar. */
+.mgo-barcode {
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(232, 238, 238, 0.85) 0 2px,
+    transparent 2px 4px,
+    rgba(232, 238, 238, 0.85) 4px 5px,
+    transparent 5px 8px
+  );
+}
+
+/* A row of the stats tables: a dark strip, and a warmer strip for the total. */
+.mgo-strip {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015));
+}
+
+.mgo-strip-total {
+  background: linear-gradient(90deg, rgba(140, 77, 28, 0.38), rgba(140, 77, 28, 0.18));
+}
+
+/*
+ * The menu: an orange-tinted glass block with a solid orange rail down its left,
+ * the way the lobby lists its options.
+ */
+.mgo-menu {
+  position: relative;
+  background: linear-gradient(90deg, rgba(150, 84, 30, 0.55), rgba(120, 66, 24, 0.4));
+  border-left: 10px solid var(--color-mgo-orange);
+}
+
+/*
+ * One option of the menu. The text carries a faint offset ghost of itself, as
+ * every unselected option does on the lobby screen.
+ */
+.mgo-menu-item {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: rgba(236, 222, 208, 0.84);
+  text-shadow: 3px 5px 3px rgba(255, 255, 255, 0.09);
+  transition: color 120ms ease;
+}
+
+.mgo-menu-item:hover {
+  color: #ffffff;
+}
+
+.mgo-menu-item:not(.mgo-selected):hover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgba(240, 145, 58, 0.2);
+}
+
+/*
+ * The selected option: bright orange with its top-left corner cut away, and
+ * behind it the shadow of that same background, fallen a few pixels down and to
+ * the right. Both layers are pseudo-elements carrying the same clip, because a
+ * clip on the option itself would cut its shadow off with it. The halftone dots
+ * the game screens over the selection ride on the fill.
+ */
+.mgo-selected {
+  position: relative;
+  isolation: isolate;
+  color: #ffffff;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
+}
+
+.mgo-selected::before,
+.mgo-selected::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(var(--mgo-cut) 0, 100% 0, 100% 100%, 0 100%, 0 var(--mgo-cut));
+}
+
+.mgo-selected::before {
+  z-index: -2;
+  transform: translate(var(--mgo-shadow-offset), var(--mgo-shadow-offset));
+  background: linear-gradient(90deg, rgba(38, 16, 3, 0.85), rgba(24, 10, 2, 0.55));
+}
+
+.mgo-selected::after {
+  z-index: -1;
+  background: linear-gradient(90deg, #f0913a 0%, #f39a48 55%, #eea063 100%);
+}
+
+.mgo-selected:hover::after {
+  background: linear-gradient(90deg, #f6a457 0%, #f39a48 55%, #eea063 100%);
+}
+
+/* The halftone band the game screens over the middle of a selection. */
+.mgo-halftone {
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.28) 0.9px, transparent 1.4px);
+  background-size: 4px 4px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
+}
+
+/* The heading block of a menu, solid orange and cut like a selection, unshadowed. */
+.mgo-menu-heading {
+  position: relative;
+  isolation: isolate;
+  color: #ffffff;
+}
+
+.mgo-menu-heading::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: polygon(var(--mgo-cut) 0, 100% 0, 100% 100%, 0 100%, 0 var(--mgo-cut));
+  background: linear-gradient(90deg, #f39a48, rgba(240, 145, 58, 0.7));
+}
+
+/* The coloured spine beside the menu, with the lobby's name written down it. */
+.mgo-spine {
+  writing-mode: vertical-rl;
+  font-family: var(--font-label);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+/* The vertical rail at the right edge of the frame. */
+.mgo-rail-text {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: var(--font-label);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(143, 163, 166, 0.5);
+}
+
+/* A cut-corner shape for buttons and tabs, smaller than a menu selection's. */
+.mgo-cut-small {
+  clip-path: polygon(8px 0, 100% 0, 100% 100%, 0 100%, 0 8px);
+}
+
+/* A side's colour, for the team blocks of a game. */
+.mgo-team-red {
+  --team: var(--color-team-red);
+}
+
+.mgo-team-blue {
+  --team: var(--color-team-blue);
+}
+
+.mgo-team-orange {
+  --team: var(--color-team-orange);
+}
+
+.mgo-team-none {
+  --team: var(--color-mgo-steel);
+}
+
+.mgo-team-header {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--team) 85%, transparent),
+    color-mix(in srgb, var(--team) 18%, transparent)
+  );
+}
+
+.mgo-team-row {
+  border-left: 4px solid var(--team);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--team) 16%, transparent),
+    rgba(255, 255, 255, 0.015)
+  );
+}
+
+/* The segmented clock at the top of every screen. */
+.mgo-clock {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: rgba(232, 238, 238, 0.85);
 }

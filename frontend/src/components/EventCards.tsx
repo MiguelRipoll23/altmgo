@@ -1,5 +1,5 @@
 import { CalendarClock, ChevronRight, Users } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { Badge } from './ui/badge';
 import { LoadingBlock } from './DataDisplay';
 import type { Schedule } from './Schedule';
@@ -66,7 +66,7 @@ export function EventCards({
       {schedules.map((schedule) => (
         <Link
           key={schedule.id}
-          to={`${basePath}/${schedule.id}`}
+          href={`${basePath}/${schedule.id}`}
           className="group flex flex-col gap-3 rounded-xl border border-border bg-card/50 px-4 py-4 transition hover:border-primary/40 hover:bg-accent/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <div className="flex flex-wrap items-center gap-2">

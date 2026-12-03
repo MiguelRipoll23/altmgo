@@ -38,7 +38,7 @@ export function PageLayout({
   width?: PageLayoutWidth;
 }) {
   return (
-    <div className="page-glow flex min-h-screen flex-col text-foreground antialiased">
+    <div className="flex min-h-screen flex-col text-foreground antialiased">
       <main className="flex flex-1 items-center justify-center px-4 py-10 sm:px-6 sm:py-16">
         <div className={`w-full ${widths[width]}`}>{children}</div>
       </main>

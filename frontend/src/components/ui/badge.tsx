@@ -23,7 +23,7 @@ import { cn } from '../../lib/utils';
  * badge losing it and every label going back to sentence case.
  */
 const badgeVariants = cva(
-  'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-base font-semibold tracking-wider',
+  'inline-flex items-center gap-1 border px-2 py-0.5 font-label text-sm tracking-[0.12em]',
   {
     variants: {
       variant: {

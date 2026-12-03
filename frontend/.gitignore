@@ -1,9 +1,10 @@
 node_modules
 dist
+.next
+next-env.d.ts
 .vercel
 .env
 .env.local
 *.tsbuildinfo
-
-.vercel
-.env*
+# Written by `next dev` for coding agents
+AGENTS.md
