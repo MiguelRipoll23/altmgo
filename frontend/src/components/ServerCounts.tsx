@@ -14,7 +14,7 @@ type CountsFigures = {
 };
 
 /**
- * The server's two live counts in the top bar: players online and games up, each a
+ * The server's two live counts in the top bar: players online and games, each a
  * stencilled label over a large figure, as the lobby sets its own figures. The
  * figures are read again every thirty seconds while the reader stays on the page,
  * and a refresh keeps the last figures on screen until the new ones arrive, so the
@@ -33,12 +33,8 @@ export function ServerCounts() {
     <div className="flex min-w-0 flex-1 items-stretch bg-[#0b1011]">
       <dl className="grid flex-1 grid-cols-2 divide-x divide-white/10">
         <Count label="Players online" value={data?.connectedPlayers} />
-        <Count label="Games up" value={data?.totalGames} />
+        <Count label="Games" value={data?.totalGames} />
       </dl>
-
-      <p className="hidden shrink-0 items-center border-l border-white/10 px-4 font-label text-[11px] uppercase tracking-[0.14em] text-[rgba(236,222,208,0.5)] md:flex">
-        Updates every 30s
-      </p>
     </div>
   );
 }
