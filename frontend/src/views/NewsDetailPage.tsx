@@ -44,7 +44,7 @@ export function NewsDetailPage() {
           <p className="text-base text-muted-foreground">That news item could not be read.</p>
         ) : null
       ) : (
-        <NewsPanel item={item} position={1} total={1} />
+        <NewsPanel item={item} position={1} total={1} showPosition={false} />
       )}
     </div>
   );

@@ -196,6 +196,69 @@
   );
 }
 
+/* The top bar's ticker: counts running right to left. The track holds the same
+   run twice and moves one run's width, so the loop has no seam. */
+.mgo-ticker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  background: #0b1011;
+  font-family: var(--font-display);
+  color: var(--color-mgo-teal);
+}
+
+.mgo-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: mgo-ticker-scroll 36s linear infinite;
+}
+
+.mgo-ticker-copy {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.mgo-ticker-item {
+  padding: 0 1.75rem;
+  font-size: 0.9375rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.mgo-ticker-item::after {
+  content: '';
+  display: inline-block;
+  width: 0.4rem;
+  height: 0.4rem;
+  margin-left: 3.5rem;
+  vertical-align: middle;
+  background: var(--color-mgo-orange);
+  transform: rotate(45deg);
+}
+
+.mgo-ticker:hover .mgo-ticker-track {
+  animation-play-state: paused;
+}
+
+@keyframes mgo-ticker-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mgo-ticker-track {
+    animation: none;
+  }
+}
+
 /* A row of the stats tables: a dark strip, and a warmer strip for the total. */
 .mgo-strip {
   background: linear-gradient(90deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015));

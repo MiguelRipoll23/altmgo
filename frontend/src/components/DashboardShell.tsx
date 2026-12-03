@@ -5,14 +5,15 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { cn } from '../lib/utils';
 import { AccountMenu } from './AccountMenu';
+import { ServerTicker } from './ServerTicker';
 import { SidebarNav, currentSection, type SidebarSection } from './SidebarNav';
 
 /**
  * The lobby frame every dashboard page is drawn in.
  *
- * The menu runs down the left beside a spine naming the lobby; the page sits
- * straight on the background beside it, under the player's name bar, with the
- * selected option's description read out along the foot.
+ * The menu runs down the left beside a spine naming the lobby, with the player's
+ * account bar under it; the top bar carries the server's ticker across the page,
+ * and the selected option's description is read out along the foot.
  *
  * On a narrow window the menu is a drawer over the page, opened from the bar at
  * the top and closed by any navigation, by a tap behind it or by Escape.
@@ -79,6 +80,10 @@ export function DashboardShell({
         </div>
 
         <SidebarNav sections={sections} />
+
+        <div className="mt-auto">
+          <AccountMenu accountName={accountName} />
+        </div>
       </aside>
 
       <div className="flex min-h-screen flex-col lg:pl-72">
@@ -94,9 +99,7 @@ export function DashboardShell({
             <Menu className="size-5" />
           </button>
 
-          <div className="ml-auto w-full max-w-md">
-            <AccountMenu accountName={accountName} />
-          </div>
+          <ServerTicker />
         </header>
 
         <main className="min-w-0 flex-1 px-4 py-5 sm:px-6 lg:pl-4 lg:pr-8">{children}</main>
