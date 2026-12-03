@@ -1,5 +1,5 @@
 import { LockKeyhole, Map as MapIcon } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { formatNumber } from './DataDisplay';
 import { ruleName } from '../lib/gameModes';
 import { mapImage, mapName } from '../lib/maps';
@@ -58,7 +58,7 @@ export function GameCard({ game }: { game: Game }) {
 
   return (
     <Link
-      to={`/dashboard/games/${game.id}`}
+      href={`/dashboard/games/${game.id}`}
       className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card/50 transition-colors hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       aria-label={`View details for ${game.name}`}
     >

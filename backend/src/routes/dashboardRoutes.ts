@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { listGameBots, type GameBotSeat } from '../gameBotsQueries.js';
 import type { AppBindings } from '../authentication.js';
 import { requireAccount } from '../authentication.js';
 import {
@@ -175,7 +176,7 @@ function describeGame(game: GameSummary) {
 }
 
 /** One game room as its detail page reads it. Password contents are never exposed. */
-function describeGameDetails(game: GameDetails) {
+function describeGameDetails(game: GameDetails, bots: GameBotSeat[]) {
   return {
     ...describeGame(game),
     hostIdentifier: game.hostIdentifier,
@@ -187,6 +188,7 @@ function describeGameDetails(game: GameDetails) {
     rotation: game.rotation,
     hostSettings: game.hostSettings,
     roster: game.roster,
+    bots,
   };
 }
 
@@ -211,7 +213,7 @@ dashboardRoutes.get('/games/:identifier', requireAccount, async (context) => {
     return context.json({ error: 'That game is no longer being hosted.' }, 404);
   }
 
-  return context.json({ game: describeGameDetails(game) });
+  return context.json({ game: describeGameDetails(game, await listGameBots(game.id)) });
 });
 
 /**

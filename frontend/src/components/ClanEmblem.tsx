@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useState } from 'react';
 import { Flag } from 'lucide-react';
 import { apiBlob } from '../api';

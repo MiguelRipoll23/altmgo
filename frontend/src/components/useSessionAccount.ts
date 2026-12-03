@@ -1,3 +1,5 @@
+'use client';
+
 import { useApiResource } from './useApiResource';
 
 /** The account the caller is, as the server names it. */

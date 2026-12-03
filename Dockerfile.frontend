@@ -1,0 +1,45 @@
+# The site as a container, for running it beside the backend instead of on Vercel.
+#
+# Next.js builds a standalone server: only the modules the pages import are
+# copied into the final image, which runs on the current Node.js LTS line.
+#
+#   docker build -f Dockerfile.frontend -t altmgo-frontend:latest .
+#
+# The browser always calls the backend's public origin (NEXT_PUBLIC_API_BASE_URL,
+# fixed at build time); the server renders signed-in pages against API_BASE_URL,
+# which can be the backend's in-cluster Service.
+FROM node:26-alpine AS build
+
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+COPY backend/package.json backend/
+COPY frontend/package.json frontend/
+RUN npm ci
+
+COPY frontend frontend
+
+ARG NEXT_PUBLIC_API_BASE_URL
+ENV NEXT_PUBLIC_API_BASE_URL=${NEXT_PUBLIC_API_BASE_URL} \
+    NEXT_TELEMETRY_DISABLED=1
+
+RUN npm run build --workspace frontend
+
+FROM node:26-alpine
+
+WORKDIR /app
+
+ENV NODE_ENV=production \
+    NEXT_TELEMETRY_DISABLED=1 \
+    PORT=3000 \
+    HOSTNAME=0.0.0.0
+
+COPY --from=build /app/frontend/.next/standalone ./
+COPY --from=build /app/frontend/.next/static ./frontend/.next/static
+COPY --from=build /app/frontend/public ./frontend/public
+
+USER node
+
+EXPOSE 3000
+
+CMD ["node", "frontend/server.js"]

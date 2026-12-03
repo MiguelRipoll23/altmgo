@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "description": "AltMGO: accounts, characters and host links for a Metal Gear Online 2 server.",
+  "engines": {
+    "node": "26.x"
+  },
   "workspaces": [
     "backend",
     "frontend"
@@ -11,7 +14,7 @@
   "scripts": {
     "build": "npm run build --workspace frontend",
     "dev": "npm run dev --workspace frontend",
-    "preview": "npm run preview --workspace frontend",
+    "start": "npm run start --workspace frontend",
     "typecheck": "npm run typecheck --workspace backend && npm run typecheck --workspace frontend"
   }
 }

@@ -45,19 +45,30 @@ import {
  */
 export function SectionHeading({
   title,
+  kicker,
   className,
 }: {
   title: string;
+  /** A teal line over the title, naming the section the screen belongs to. */
+  kicker?: string;
   className?: string;
 }) {
   return (
     <div className={cn('mb-6', className)}>
-      <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">{title}</h1>
+      {kicker === undefined ? null : <p className="mgo-label mb-1 text-sm">{kicker}</p>}
+      <h1 className="mgo-title text-2xl sm:text-4xl">{title}</h1>
+      <div className="mt-2 flex items-stretch gap-2" aria-hidden="true">
+        <span className="w-0.5 bg-foreground/40" />
+        <p className="mgo-microtext">
+          AltMGO lobby system · network battle data
+          <br />
+          {title} · read only · server time
+        </p>
+      </div>
     </div>
   );
 }
 
-/** A card a panel of controls or a list sits in. */
 export function Panel({ title, description, footer, children, className }: {
   title?: string;
   description?: ReactNode;
@@ -187,17 +198,17 @@ export function StatTile({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col rounded-xl border border-border bg-card/50 px-4 py-4">
+    <div className="mgo-panel flex flex-col px-4 py-4">
       <div className="flex-1">
+        <p className="mgo-label text-sm">{label}</p>
         <p
           className={cn(
-            'font-extrabold tracking-tight text-foreground',
-            textual ? 'font-mono text-base break-all' : 'text-3xl tabular-nums',
+            'mt-1 font-semibold text-foreground',
+            textual ? 'font-label text-base break-all' : 'text-3xl tabular-nums',
           )}
         >
           {value}
         </p>
-        <p className="mt-1 text-base uppercase tracking-widest text-muted-foreground">{label}</p>
       </div>
 
       {action === undefined ? null : <div className="mt-3">{action}</div>}
@@ -344,7 +355,7 @@ export function DataTable<T>({
 
 /** A number rendered the way the dashboard shows figures: grouped, never blank. */
 export function formatNumber(value: number): string {
-  return value.toLocaleString();
+  return value.toLocaleString('en-US');
 }
 
 /** A timestamp, or the word that says there is not one. */

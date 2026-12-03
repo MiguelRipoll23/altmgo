@@ -1,11 +1,19 @@
 /**
- * Origin of the backend deployment. The site is on Vercel and the API is the
- * mgo2-web-backend container in the k3s cluster, so every call is cross-origin.
- * `VITE_API_BASE_URL` overrides this — that is how a local frontend reaches a
- * backend on another port.
+ * Origin of the backend deployment.
+ *
+ * The browser calls it directly, never through this site's server: sign-in and
+ * the address publish read the caller's public address from the connection, and
+ * a hop through the Next.js server would name the server instead.
+ *
+ * The server renders signed-in pages against `API_BASE_URL` when it is set — a
+ * container in the cluster can reach the backend's Service without leaving it —
+ * and against the same public origin as the browser otherwise.
  */
+const publicApiBaseUrl =
+  process.env.NEXT_PUBLIC_API_BASE_URL ?? 'https://raspberrypi.tailbb45e2.ts.net:10000';
+
 const apiBaseUrl = (
-  import.meta.env.VITE_API_BASE_URL ?? 'https://raspberrypi.tailbb45e2.ts.net:10000'
+  (typeof window === 'undefined' ? process.env.API_BASE_URL : undefined) ?? publicApiBaseUrl
 ).replace(/\/+$/, '');
 
 export async function isBackendReachable(): Promise<boolean> {
@@ -74,6 +82,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
       method: options.method ?? 'GET',
       headers,
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      cache: 'no-store',
     });
   } catch {
     throw new ApiError('Could not reach the server. Is it running?', 0);

@@ -13,7 +13,7 @@
 #   kubectl -n altmgo create secret generic altmgo-secrets \
 #     --from-literal=DATABASE_URL='postgresql://user:password@mgo2-postgres:5432/mgo2' \
 #     --from-literal=JWT_SECRET="$(openssl rand -hex 32)"
-FROM node:24-alpine AS build
+FROM node:26-alpine AS build
 
 WORKDIR /app
 
@@ -31,7 +31,7 @@ RUN npm run build --workspace backend
 # Keep only what the server imports at runtime.
 RUN npm prune --omit=dev
 
-FROM node:24-alpine
+FROM node:26-alpine
 
 WORKDIR /app
 

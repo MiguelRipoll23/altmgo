@@ -1,3 +1,5 @@
+'use client';
+
 import { useCallback, useEffect, useState } from 'react';
 import { ApiError, apiRequest, describeError } from '../api';
 import { readSessionToken } from '../session';

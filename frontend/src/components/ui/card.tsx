@@ -13,7 +13,7 @@ function Card({ className, ...props }: ComponentProps<'div'>) {
   return (
     <div
       className={cn(
-        'rounded-xl border border-border bg-card text-card-foreground backdrop-blur',
+        'mgo-panel text-card-foreground backdrop-blur-sm',
         className,
       )}
       {...props}
@@ -30,7 +30,7 @@ function CardHeader({ className, ...props }: ComponentProps<'div'>) {
 function CardTitle({ className, ...props }: ComponentProps<'h2'>) {
   return (
     <h2
-      className={cn('text-base font-semibold uppercase tracking-widest text-muted-foreground', className)}
+      className={cn('mgo-label text-base', className)}
       {...props}
     />
   );
