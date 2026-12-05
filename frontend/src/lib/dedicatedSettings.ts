@@ -4,7 +4,7 @@ import { KnownMaps } from './maps';
  * The dedicated servers' game settings as the edit page works with them.
  *
  * The game server stores two of them as text in its own configuration format —
- * the rotation (`TDM@Blood Bath:DREBIN, CAP@Coppertown`) and the seventeen-word
+ * the rotation (`TDM@Blood Bath:DREBIN, CAP@Coppertown Conflict`) and the seventeen-word
  * rule timer bank (`5,2,5,2,…`) — and this module is where that text becomes rows
  * and fields and goes back again, so the page never edits either as a string.
  */
