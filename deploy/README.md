@@ -95,6 +95,10 @@ The Deployment reads a Secret named `altmgo-secrets` with two keys:
   `mgo2-postgres` only resolves inside the `mgo2` namespace, and the backend
   fails with `getaddrinfo ENOTFOUND mgo2-postgres`.
 * `JWT_SECRET` a value of this site's own, e.g. `openssl rand -hex 32`.
+* `MGO2_SERVICE_KEY` the game HTTP API's `WEB_SERVICE_KEY` (in its `mgo2-secrets`).
+  The dedicated server settings page calls the game API with it; without it that
+  page reports that changes are not accepted. `MGO2_API_URL` overrides the API's
+  address, which defaults to `http://mgo2-http.mgo2.svc.cluster.local`.
 
 ```sh
 kubectl -n altmgo create secret generic altmgo-secrets \

@@ -8,6 +8,7 @@ import { characterRoutes } from './routes/characterRoutes.js';
 import { addressRoutes } from './routes/addressRoutes.js';
 import { clanRoutes } from './routes/clanRoutes.js';
 import { dashboardRoutes } from './routes/dashboardRoutes.js';
+import { gameplayServerRoutes } from './routes/gameplayServerRoutes.js';
 import { serverPulseRoutes } from './routes/serverPulse.js';
 
 /**
@@ -51,6 +52,7 @@ app.route('/api', characterRoutes);
 app.route('/api', addressRoutes);
 app.route('/api', clanRoutes);
 app.route('/api', dashboardRoutes);
+app.route('/api', gameplayServerRoutes);
 app.route('/api/server', serverPulseRoutes);
 
 app.notFound((context) => context.json({ error: 'Not found.' }, 404));

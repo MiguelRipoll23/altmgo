@@ -3,6 +3,7 @@
 import { ArrowUpDown, Funnel, RefreshCw, Search } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { LoadingBlock, SectionHeading, formatNumber } from '../components/DataDisplay';
+import { DedicatedSettingsDialog, type DedicatedServerList } from '../components/DedicatedSettingsDialog';
 import { GameCard, type Game } from '../components/GameCard';
 import { StatusMessage } from '../components/StatusMessage';
 import { useApiResource } from '../components/useApiResource';
@@ -107,6 +108,46 @@ const RuleOptions = [
   ...KnownRules.map(({ rule, label }) => ({ value: String(rule), label })),
 ];
 
+/**
+ * Every value the host filter offers: the gameplay server's dedicated rooms, which
+ * stay up with bots in them, against the rooms a player's own console hosts.
+ */
+const HostOptions = [
+  { value: AnyValue, label: 'Any host' },
+  { value: 'dedicated', label: 'Dedicated servers' },
+  { value: 'player', label: 'Hosted by players' },
+];
+
+/** Every value the seats filter offers: whether a player can still get in. */
+const SeatOptions = [
+  { value: AnyValue, label: 'Any seats' },
+  { value: 'free', label: 'Has free seats' },
+  { value: 'empty', label: 'Nobody playing yet' },
+];
+
+/**
+ * Every value the bots filter offers. A dedicated room fills its sides with bots
+ * until players take their seats, so this is what tells a reader whether the
+ * opponents are people.
+ */
+const BotOptions = [
+  { value: AnyValue, label: 'With or without bots' },
+  { value: 'with', label: 'With bots' },
+  { value: 'without', label: 'Players only' },
+];
+
+/** The filters set on the page, each `any` when it does not narrow. */
+type GameFilters = {
+  query: string;
+  lobby: string;
+  access: string;
+  map: string;
+  rule: string;
+  host: string;
+  seats: string;
+  bots: string;
+};
+
 /** Every value the order-by offers, and what each of them means. */
 const OrderOptions = [
   { value: 'players', label: 'Most players' },
@@ -120,7 +161,7 @@ const OrderOptions = [
  * Whether a game survives the filters currently set.
  *
  * Every filter is independent and they compose as an intersection rather than as
- * a chain of fallbacks: a game matching three of the four is not shown, because
+ * a chain of fallbacks: a game matching all but one of them is not shown, because
  * each one narrows the same list and none of them overrides another. `any` is the
  * only value that does not narrow, which is what lets one predicate serve both
  * the unfiltered page and every filtered one.
@@ -137,14 +178,8 @@ const OrderOptions = [
  * the games that would sit under that heading, and never a game from a group
  * the filter's own list does not offer.
  */
-function matchesFilters(
-  game: Game,
-  query: string,
-  lobby: string,
-  access: string,
-  map: string,
-  rule: string,
-): boolean {
+function matchesFilters(game: Game, filters: GameFilters): boolean {
+  const { query, lobby, access, map, rule, host, seats, bots } = filters;
   const needle = query.trim().toLowerCase();
 
   if (needle !== '') {
@@ -179,7 +214,30 @@ function matchesFilters(
     return false;
   }
 
-  return rule === AnyValue || game.rule === Number(rule);
+  if (rule !== AnyValue && game.rule !== Number(rule)) {
+    return false;
+  }
+
+  if ((host === 'dedicated' && !game.dedicated) || (host === 'player' && game.dedicated)) {
+    return false;
+  }
+
+  // A room with no stated maximum is not known to be full, so it counts as open.
+  const full = game.maximumPlayers > 0 && game.players >= game.maximumPlayers;
+  if ((seats === 'free' && full) || (seats === 'empty' && game.players > 0)) {
+    return false;
+  }
+
+  // An older backend sends no members, and then nothing is known about bots: the
+  // room is kept rather than hidden by a filter it cannot be judged against.
+  if (bots !== AnyValue && game.members !== undefined) {
+    const hasBots = game.members.some((member) => member.bot);
+    if ((bots === 'with') !== hasBots) {
+      return false;
+    }
+  }
+
+  return true;
 }
 
 /**
@@ -318,11 +376,34 @@ export function GamesPage() {
     return () => window.clearInterval(timer);
   }, [reload, reloadLobbies]);
 
+  // The dedicated servers whose settings can be edited, by the account each logs
+  // in with. A read that fails only means no card offers the edit: the list of
+  // games stands on its own.
+  const { data: serverList, reload: reloadServers } =
+    useApiResource<DedicatedServerList>('/api/gameplay-servers');
+  const editableServers = useMemo(
+    () => new Map((serverList?.servers ?? []).map((server) => [server.accountName, server])),
+    [serverList],
+  );
+
+  /** The Edit button of a dedicated game whose server's settings can be changed. */
+  function settingsAction(game: Game) {
+    const server =
+      game.dedicated && game.hostAccountName ? editableServers.get(game.hostAccountName) : undefined;
+
+    return server === undefined ? undefined : (
+      <DedicatedSettingsDialog server={server} settings={serverList?.settings ?? []} onSaved={reloadServers} />
+    );
+  }
+
   const [query, setQuery] = useState('');
   const [lobby, setLobby] = useState(AnyValue);
   const [access, setAccess] = useState(AnyValue);
   const [map, setMap] = useState(AnyValue);
   const [rule, setRule] = useState(AnyValue);
+  const [host, setHost] = useState(AnyValue);
+  const [seats, setSeats] = useState(AnyValue);
+  const [bots, setBots] = useState(AnyValue);
   const [order, setOrder] = useState('players');
 
   /**
@@ -371,8 +452,11 @@ export function GamesPage() {
   }, [lobbyList, games]);
 
   const filtered = useMemo(
-    () => games.filter((game) => matchesFilters(game, query, lobby, access, map, rule)),
-    [games, query, lobby, access, map, rule],
+    () =>
+      games.filter((game) =>
+        matchesFilters(game, { query, lobby, access, map, rule, host, seats, bots }),
+      ),
+    [games, query, lobby, access, map, rule, host, seats, bots],
   );
 
   // The groups are built once per filter change rather than per render, because
@@ -422,7 +506,10 @@ export function GamesPage() {
     (lobby === AnyValue ? 0 : 1) +
     (access === AnyValue ? 0 : 1) +
     (map === AnyValue ? 0 : 1) +
-    (rule === AnyValue ? 0 : 1);
+    (rule === AnyValue ? 0 : 1) +
+    (host === AnyValue ? 0 : 1) +
+    (seats === AnyValue ? 0 : 1) +
+    (bots === AnyValue ? 0 : 1);
 
   const busy = activeFilters > 0;
 
@@ -432,6 +519,9 @@ export function GamesPage() {
     setAccess(AnyValue);
     setMap(AnyValue);
     setRule(AnyValue);
+    setHost(AnyValue);
+    setSeats(AnyValue);
+    setBots(AnyValue);
   }
 
   return (
@@ -470,7 +560,7 @@ export function GamesPage() {
               <DialogHeader>
                 <DialogTitle>Filters</DialogTitle>
                 <DialogDescription>
-                  Narrow the games by name, lobby, access, map or mode.
+                  Narrow the games by name, lobby, access, map, mode, host, free seats or bots.
                 </DialogDescription>
               </DialogHeader>
 
@@ -498,6 +588,9 @@ export function GamesPage() {
                 <FilterSelect label="Access" value={access} options={AccessOptions} onChange={setAccess} />
                 <FilterSelect label="Map" value={map} options={MapOptions} onChange={setMap} />
                 <FilterSelect label="Mode" value={rule} options={RuleOptions} onChange={setRule} />
+                <FilterSelect label="Host" value={host} options={HostOptions} onChange={setHost} />
+                <FilterSelect label="Seats" value={seats} options={SeatOptions} onChange={setSeats} />
+                <FilterSelect label="Bots" value={bots} options={BotOptions} onChange={setBots} />
               </div>
 
               <DialogFooter>
@@ -578,7 +671,7 @@ export function GamesPage() {
               <ul className="flex flex-col gap-3">
                 {group.games.map((game) => (
                   <li key={game.id} className="min-w-0">
-                    <GameCard game={game} />
+                    <GameCard game={game} action={settingsAction(game)} />
                   </li>
                 ))}
               </ul>
