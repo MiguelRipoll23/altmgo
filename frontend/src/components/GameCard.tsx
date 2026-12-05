@@ -17,8 +17,6 @@ export type Game = {
   name: string;
   comment: string;
   hostName: string | null;
-  /** Account the host logs in with; a dedicated server's settings are stored under it. */
-  hostAccountName?: string | null;
   dedicated: boolean;
   lobbyName: string | null;
   players: number;

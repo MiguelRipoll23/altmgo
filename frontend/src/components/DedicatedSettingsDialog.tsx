@@ -35,7 +35,7 @@ export type SettingDescription = {
 
 /** One dedicated server and its settings. */
 export type DedicatedServer = {
-  accountName: string;
+  characterName: string;
   roomName: string;
   defaults: Record<string, unknown>;
   overrides: Record<string, unknown>;
@@ -135,7 +135,7 @@ export function DedicatedSettingsDialog({
 
     try {
       const reply = await apiRequest<SaveReply>(
-        `/api/gameplay-servers/${encodeURIComponent(server.accountName)}/settings`,
+        `/api/gameplay-servers/${encodeURIComponent(server.characterName)}/settings`,
         { method: 'PUT', body: { overrides }, token: readSessionToken() },
       );
       setOutcome(
@@ -166,7 +166,7 @@ export function DedicatedSettingsDialog({
 
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{server.roomName || server.accountName} settings</DialogTitle>
+          <DialogTitle>{server.roomName || server.characterName} settings</DialogTitle>
           <DialogDescription>
             A change is applied once every player has left the room; the server then restarts on it. The players
             in the room are told the update is pending.

@@ -154,7 +154,6 @@ function describeGame(game: GameSummary) {
     name: game.name,
     comment: game.comment,
     hostName: game.host_name,
-    hostAccountName: game.host_account_name,
     dedicated: game.dedicated,
     lobbyName: game.lobby_name,
     players: game.players,
