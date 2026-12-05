@@ -9,7 +9,7 @@ export const buttonVariants = cva(
         default: 'bg-primary text-primary-foreground hover:bg-primary/90',
         secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
         outline: 'border border-mgo-teal/40 bg-white/[0.03] text-foreground hover:bg-primary hover:text-primary-foreground',
-        ghost: '[clip-path:none] hover:bg-primary/25 hover:text-foreground',
+        ghost: 'mgo-cut-none hover:bg-primary/25 hover:text-foreground',
         destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
       },
       size: {

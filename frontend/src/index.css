@@ -350,6 +350,18 @@
   }
 }
 
+/*
+ * A shape the cut leaves alone: the ghost button is one, and asks for it by name
+ * rather than by a clip-path of its own, since the corner above is no longer a
+ * clip to switch off. It sits after that block so it wins the properties the two
+ * share.
+ */
+.mgo-cut-none {
+  clip-path: none;
+  border-top-left-radius: 0;
+  corner-shape: square;
+}
+
 /* A side's colour, for the team blocks of a game. */
 .mgo-team-red {
   --team: var(--color-team-red);
