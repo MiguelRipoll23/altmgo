@@ -306,6 +306,8 @@
  * x + y = 8px lies 5.66px from the corner along the diagonal; everything nearer
  * the corner is clipped away, so the line starts right on the cut and runs 2px
  * inward from it, a touch heavier than the straight edges so it reads as one.
+ * This is the fallback only: where corner-shape is supported the border draws
+ * the cut itself and the gradient is dropped, below.
  */
 .mgo-cut-small.border {
   background-image: linear-gradient(
@@ -317,6 +319,35 @@
   background-size: 12px 12px;
   background-repeat: no-repeat;
   background-origin: border-box;
+}
+
+/*
+ * corner-shape bevels a corner that border-radius has rounded, over the same
+ * diagonal the clips above cut: (10px, 0) to (0, 10px) for a selection, (8px, 0)
+ * to (0, 8px) for a button. Unlike a clip it reshapes the element itself, so the
+ * border, the focus ring and the shadows follow the cut instead of being cut
+ * with it — which is what the clip has to work around, with pseudo-element
+ * layers and a redrawn cut edge. Chrome and Edge 139+, Safari 27.3; elsewhere the
+ * clip-path rules above stand.
+ */
+@supports (corner-shape: bevel) {
+  .mgo-cut-small {
+    clip-path: none;
+    border-top-left-radius: 8px;
+    corner-shape: bevel;
+  }
+
+  /* The cut edge is the border's own now, so the redrawn diagonal goes away. */
+  .mgo-cut-small.border {
+    background-image: none;
+  }
+
+  .mgo-selected::before,
+  .mgo-selected::after {
+    clip-path: none;
+    border-top-left-radius: var(--mgo-cut);
+    corner-shape: bevel;
+  }
 }
 
 /* A side's colour, for the team blocks of a game. */

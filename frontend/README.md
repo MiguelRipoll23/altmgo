@@ -36,7 +36,10 @@ source of, and the two disagree the moment the client acts on its own copy.
 The look is the game's own lobby screens, defined once in `src/index.css`: near-black teal glass
 panels, the `#F0913A` orange for whatever is selected, teal stencilled labels, scanlines, and red and
 blue for the two sides. The menu's selected option is cut at its top-left corner with the shadow of its
-background fallen behind it (`.mgo-selected`).
+background fallen behind it (`.mgo-selected`). The cut is a `clip-path` polygon, except where
+`corner-shape: bevel` exists (Chrome and Edge 139+, Safari 27.3), which bevels the corner itself so
+borders, focus rings and shadows follow it; the clip stays as the fallback for Firefox and older
+browsers.
 
 ## Environment
 
