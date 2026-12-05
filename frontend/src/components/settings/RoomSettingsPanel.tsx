@@ -2,11 +2,16 @@
 
 import { HostStances } from '../../lib/dedicatedSettings';
 import type { SettingRange } from './ModeSettingsPanel';
+import { Input } from '../ui/input';
 import { ChoiceField, NumberStepper, SettingRow, SliderField, SwitchField } from './SettingControls';
 
+/** The longest name and description the room list holds. */
+const MaximumNameLength = 16;
+const MaximumDescriptionLength = 128;
+
 /**
- * The settings of the room itself rather than of a mode: who it admits, how long
- * it briefs, and the rules of conduct every round shares. The level band is only
+ * The settings of the room itself rather than of a mode: what it is called, who
+ * it admits, how long it briefs, and the rules of conduct every round shares. The level band is only
  * shown while the level limit is on, since it does nothing otherwise.
  */
 export function RoomSettingsPanel({
@@ -27,12 +32,36 @@ export function RoomSettingsPanel({
   const changedFlag = (name: string) =>
     typeof defaults[name] === 'boolean' && defaults[name] !== values[name] ? (defaults[name] ? 'On' : 'Off') : null;
 
+  const text = (name: string) => (typeof values[name] === 'string' ? (values[name] as string) : '');
+  const changedText = (name: string) =>
+    typeof defaults[name] === 'string' && defaults[name] !== values[name] ? (defaults[name] as string) : null;
+
   const stance = HostStances.find((option) => option.value === defaults.hostStance)?.label ?? null;
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <section className="mgo-panel px-4 py-2">
         <h3 className="py-2 font-label text-sm uppercase tracking-[0.14em] text-mgo-teal">Room</h3>
+
+        <SettingRow label="Name" hint="How the room is listed in the game list." changedFrom={changedText('gameName')}>
+          <Input
+            aria-label="Room name"
+            value={text('gameName')}
+            maxLength={MaximumNameLength}
+            className="w-full sm:w-64"
+            onChange={(event) => onChange('gameName', event.target.value)}
+          />
+        </SettingRow>
+
+        <SettingRow label="Description" hint="The line shown under the name." changedFrom={changedText('gameComment')}>
+          <Input
+            aria-label="Room description"
+            value={text('gameComment')}
+            maxLength={MaximumDescriptionLength}
+            className="w-full sm:w-64"
+            onChange={(event) => onChange('gameComment', event.target.value)}
+          />
+        </SettingRow>
 
         <SettingRow label="Maximum players" hint="Seats in the room, the host's own among them." changedFrom={changedNumber('maxPlayers')}>
           <SliderField
