@@ -15,9 +15,9 @@ The site is on Vercel and the API is a TLS container in the cluster, reached at
 `https://raspberrypi.tailbb45e2.ts.net:10000`. Every browser call is therefore cross-origin and carries the
 `/api` prefix, which the app's CORS middleware allows. On load the frontend calls `/health`; when the
 backend cannot be reached it tells the visitor to connect to Tailscale rather than failing page by
-page. The address the site publishes is read from the socket the request arrived on — the Service
-keeps it with `externalTrafficPolicy: Local` — rather than through a proxy hop that would have to be
-trusted to pass it along.
+page. The address the site publishes is the one the browser reads from a service outside the network,
+so a host on the tailnet publishes the address their console is reachable at rather than the tailnet
+address no console outside it can join.
 
 ## What it does
 
@@ -112,8 +112,13 @@ link like `/dashboard` loads the site. No environment variables are required.
 ## Publishing the address
 
 A host's game is reachable at the address the game server saw their client at — which on a tailnet is
-the tailnet address, reachable by the players and by nobody else. Signing in corrects it: the site
-reads the address the request arrived from and writes it where the game server hands it out.
+the tailnet address, reachable by the players and by nobody else. Signing in corrects it: the browser
+asks `https://api4.ipify.org` for the address it leaves the house by and sends it with the sign-in,
+and the site writes that where the game server hands it out. The lookup belongs in the browser
+because the backend only ever sees the address a request arrived from, which is the tailnet's when
+the browser is on the tailnet — the one address the game cannot be joined at. A lookup that fails
+leaves the backend reading the request, so a sign-in still works and the player can type the address
+instead.
 
 The write happens at `POST /api/auth/login`, and the response carries a `discoverable` boolean so the
 page knows whether it had anywhere to write. It covers every character of the account that signed in
@@ -144,8 +149,9 @@ reports it itself; only the address the server saw was wrong, since it saw the t
 
 Three properties of the address are worth knowing, because they are what the design is:
 
-- It is the **caller's**, read from the request the browser sent. Nobody can publish an address for
-  somebody else's game, and a token is the whole permission.
+- It is the **caller's**, either detected by the caller's own browser or typed by them for their own
+  character. Nobody can publish an address for somebody else's game, and a token is the whole
+  permission.
 - It is **IPv4 only**. The game stores the address in a sixteen-byte field, so a v6 connection has
   nowhere to publish and is refused rather than truncated.
 - It is **superseded by the game server**. The server writes what it saw when a client registers its

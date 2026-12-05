@@ -76,10 +76,13 @@ routes.
   share credentials. That is a deliberate property of the game, not a choice made here.
 - **`HS256` is named on both sides.** `hono/jwt`'s `verify` requires an algorithm, and passing it is
   what stops a token from choosing its own; the game server's handler names it too.
-- **The address is read from the forwarded header.** Vercel puts the visitor's address in
-  `x-forwarded-for`; the container overwrites it with the socket address, which `externalTrafficPolicy:
-  Local` keeps as the visitor's. Only IPv4 is accepted — the game stores the public address in a
-  sixteen-byte field, so a v6 address has nowhere to go.
+- **The address is read from the forwarded header, or sent by the browser.** Vercel puts the
+  visitor's address in `x-forwarded-for`; the container overwrites it with the socket address, which
+  `externalTrafficPolicy: Local` keeps as the visitor's. That address is the tailnet's when the
+  caller is on the tailnet, though, so sign-in and the character's Detect button carry the address
+  the browser read from `api4.ipify.org` in the body, and a body address wins. Only IPv4 is
+  accepted either way — the game stores the public address in a sixteen-byte field, so a v6 address
+  has nowhere to go.
 - **Errors are JSON.** `app.onError` answers with `{ "error": "..." }` so the pages can show the
   reason rather than parsing a Vercel error page. Those messages are written for the player.
 - **There are no roles.** Every route above wants a valid token and nothing else, so there is no

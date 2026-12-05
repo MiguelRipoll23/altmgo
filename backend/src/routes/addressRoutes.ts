@@ -1,8 +1,7 @@
 import { Hono } from 'hono';
 import type { AppBindings } from '../authentication.js';
 import { requireAccount } from '../authentication.js';
-import { readClientAddress } from '../clientAddress.js';
-import { isIPv4 } from 'node:net';
+import { isReachableIpv4, parseDeclaredAddress, readClientAddress } from '../clientAddress.js';
 import { publishAccountAddress, setCharacterAddress } from '../publicAddresses.js';
 
 export const addressRoutes = new Hono<AppBindings>();
@@ -38,23 +37,6 @@ addressRoutes.post('/addresses', requireAccount, async (context) => {
 });
 
 /**
- * Whether an address can be written as a place another player connects to.
- *
- * The unspecified, broadcast, multicast and loopback ranges are refused because no
- * other console can reach a host at any of them; a private range is allowed, since
- * players sharing one network join each other by exactly that address.
- */
-function isReachableIpv4(address: string): boolean {
-  if (!isIPv4(address)) {
-    return false;
-  }
-
-  const [first = 0] = address.split('.').map(Number);
-
-  return first !== 0 && first !== 127 && first < 224;
-}
-
-/**
  * Sets the external address of one of the caller's own characters to an address the
  * player typed, for a console that is not reachable at the address the browser was
  * seen at.
@@ -85,19 +67,31 @@ addressRoutes.put('/account/characters/:identifier/address', requireAccount, asy
 });
 
 /**
- * Sets one character back to the address this request arrives from, which is what
- * the sign-in would have written.
+ * Sets one character back to the address the browser detected, which is what the
+ * sign-in would have written.
+ *
+ * The address comes in the body because detection happens in the browser, against
+ * a service outside the tailnet: the address this request arrived from is the
+ * tailnet's when the browser is on it, and that is the one address the game cannot
+ * be joined at. A request that carries none falls back to the connection itself,
+ * which is right for a caller already on the open internet.
  */
 addressRoutes.post('/account/characters/:identifier/address/detect', requireAccount, async (context) => {
   const identifier = Number(context.req.param('identifier'));
-  const address = readClientAddress(context);
+  const body = (await context.req.json().catch(() => undefined)) as { address?: unknown } | undefined;
 
   if (!Number.isInteger(identifier) || identifier <= 0) {
     return context.json({ error: 'No such character.' }, 404);
   }
 
+  const address =
+    body === undefined ? readClientAddress(context) : parseDeclaredAddress(body.address);
+
   if (!address) {
-    return context.json({ error: 'Your address could not be read over IPv6. Type it instead.' }, 400);
+    return context.json(
+      { error: 'Could not detect a public IPv4 address. Type it instead.' },
+      400,
+    );
   }
 
   const written = await setCharacterAddress(context.get('accountIdentifier'), identifier, address);

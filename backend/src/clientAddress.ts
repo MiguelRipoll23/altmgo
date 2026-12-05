@@ -38,6 +38,43 @@ export function parseForwardedIpv4(address: string | undefined): string | undefi
 }
 
 /**
+ * Reads an address a caller says it is at, out of a request body.
+ *
+ * Detection is done in the browser, against a service outside this network: the
+ * address the request arrived from is the tailnet's when the browser is on it,
+ * and a console outside the network cannot reach that. The answer travels in the
+ * body, so it is held to the same shape a forwarded address is — IPv4 only,
+ * because the game stores the public address in a sixteen-byte field — and to a
+ * range another console could actually connect to.
+ */
+export function parseDeclaredAddress(value: unknown): string | undefined {
+  if (typeof value !== 'string') {
+    return undefined;
+  }
+
+  const address = value.trim();
+
+  return isReachableIpv4(address) ? address : undefined;
+}
+
+/**
+ * Whether an address can be written as a place another player connects to.
+ *
+ * The unspecified, broadcast, multicast and loopback ranges are refused because no
+ * other console can reach a host at any of them; a private range is allowed, since
+ * players sharing one network join each other by exactly that address.
+ */
+export function isReachableIpv4(address: string): boolean {
+  if (!isIPv4(address)) {
+    return false;
+  }
+
+  const [first = 0] = address.split('.').map(Number);
+
+  return first !== 0 && first !== 127 && first < 224;
+}
+
+/**
  * Whether the socket peer is a hop on this machine rather than the visitor.
  *
  * The Funnel terminates TLS and proxies to 127.0.0.1, and the cluster's port

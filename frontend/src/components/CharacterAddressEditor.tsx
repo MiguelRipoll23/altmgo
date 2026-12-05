@@ -3,6 +3,7 @@
 import { Globe, LocateFixed, Pencil } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { apiRequest, describeError } from '../api';
+import { detectExternalAddress } from '../externalAddress';
 import { readSessionToken } from '../session';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
@@ -10,10 +11,10 @@ import { Input } from './ui/input';
 /**
  * The external address one character is published at, and the way to change it.
  *
- * The sign-in writes the address the browser was seen at. That is the console's
- * address for most players and the wrong one for a player whose browser and console
- * reach the internet by different routes, so the address can be typed instead, or
- * set back to the one this browser is seen at.
+ * The sign-in publishes the address the browser detects from outside the network.
+ * That is the console's address for most players and the wrong one for a player
+ * whose browser and console reach the internet by different routes, so the address
+ * can be typed instead, or detected again.
  *
  * It sits outside the card's link so typing in it never opens the character.
  */
@@ -68,12 +69,20 @@ export function CharacterAddressEditor({
     );
   }
 
+  /*
+   * The address is asked of a service outside the network first, because the one
+   * this request would arrive from is the tailnet's when the browser is on it, and
+   * a host published at a tailnet address is a host nobody outside it can join.
+   */
   function detect() {
     void send(
-      apiRequest(`/api/account/characters/${characterId}/address/detect`, {
-        method: 'POST',
-        token: readSessionToken(),
-      }),
+      detectExternalAddress().then((address) =>
+        apiRequest(`/api/account/characters/${characterId}/address/detect`, {
+          method: 'POST',
+          body: { address },
+          token: readSessionToken(),
+        }),
+      ),
     );
   }
 
@@ -142,7 +151,7 @@ export function CharacterAddressEditor({
               variant="ghost"
               disabled={busy}
               onClick={detect}
-              title="Use the address this browser is seen at"
+              title="Use this browser's public address"
             >
               <LocateFixed className="size-3.5" aria-hidden="true" />
               Detect

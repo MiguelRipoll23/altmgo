@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { apiRequest, describeError } from '../api';
+import { detectExternalAddress } from '../externalAddress';
 import { formatNumber } from '../components/DataDisplay';
 import { PageLayout } from '../components/PageLayout';
 import { StatusMessage } from '../components/StatusMessage';
@@ -90,9 +91,17 @@ export function HomePage() {
 
     try {
       if (mode === 'signin') {
+        /*
+         * Signing in publishes the caller's address, so the browser asks a service
+         * outside the network for its public one first: the address the request
+         * arrives from is the tailnet's when the browser is on it, and a game
+         * published there is a game only the tailnet can join. A lookup that fails
+         * leaves the backend to read the request rather than refusing a sign-in.
+         */
+        const address = await detectExternalAddress().catch(() => undefined);
         const payload = await apiRequest<LoginResponse>('/api/auth/login', {
           method: 'POST',
-          body: { displayName: username.trim(), password },
+          body: { displayName: username.trim(), password, address },
         });
 
         writeSessionToken(payload.token);

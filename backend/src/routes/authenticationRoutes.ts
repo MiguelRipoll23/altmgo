@@ -3,7 +3,7 @@ import type { Context } from 'hono';
 import type { AppBindings } from '../authentication.js';
 import { hashPassword, issueSessionToken } from '../authentication.js';
 import { createAccount, findAccountByName } from '../accounts.js';
-import { readClientAddress } from '../clientAddress.js';
+import { parseDeclaredAddress, readClientAddress } from '../clientAddress.js';
 import { isUniqueViolation } from '../database.js';
 import { publishAccountAddress } from '../publicAddresses.js';
 
@@ -89,7 +89,8 @@ authenticationRoutes.post('/auth/register', async (context) => {
 
 /** Signs in, answering with the bearer token every other route takes. */
 authenticationRoutes.post('/auth/login', async (context) => {
-  const credentials = readCredentials(await readBody(context));
+  const body = await readBody(context);
+  const credentials = readCredentials(body);
   if ('error' in credentials) {
     return context.json({ error: credentials.error }, 400);
   }
@@ -108,15 +109,17 @@ authenticationRoutes.post('/auth/login', async (context) => {
    * carries the address they are at, and a host who has to remember a button to
    * host for other people is a host whose game stays unreachable.
    *
-   * The address is the one the request arrived from and the characters are the
-   * account's own, so the token is the whole permission. An IPv6 visitor has
-   * nowhere to publish — the game stores the address in a sixteen-byte field — and
-   * that is not worth refusing a sign-in over: they are signed in either way, and
-   * the tile will offer them the button rather than claim a game is discoverable
-   * when it is not.
+   * The address is the one the browser detected from outside the network when the
+   * body carries one — a request that arrives over the tailnet would otherwise
+   * publish the tailnet address, which no console outside it can reach — and the
+   * characters are the account's own, so the token is the whole permission. An
+   * IPv6 visitor has nowhere to publish — the game stores the address in a
+   * sixteen-byte field — and that is not worth refusing a sign-in over: they are
+   * signed in either way, and the tile will offer them the button rather than claim
+   * a game is discoverable when it is not.
    */
   const token = await issueSessionToken(account.id, account.display_name);
-  const address = readClientAddress(context);
+  const address = parseDeclaredAddress(body?.address) ?? readClientAddress(context);
 
   if (!address) {
     return context.json({ token, discoverable: false });
