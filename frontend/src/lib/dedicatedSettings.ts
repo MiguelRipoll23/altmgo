@@ -87,19 +87,10 @@ export function findRule(code: string): RuleDescription | undefined {
   return Rules.find((rule) => rule.code === wanted);
 }
 
-/**
- * The short names the game server read before it took the full ones, by the map
- * each stands for, so a rotation saved under them opens on the full name.
- */
-const ShortMapNames: Record<string, string> = {
-  coppertown: 'Coppertown Conflict',
-  midtown: 'Midtown Maelstrom',
-};
-
 /** The map a name names, matched without case; anything else is kept as written. */
 function canonicalMap(name: string): string {
   const wanted = name.trim().toLowerCase();
-  return Maps.find((map) => map.toLowerCase() === wanted) ?? ShortMapNames[wanted] ?? name.trim();
+  return Maps.find((map) => map.toLowerCase() === wanted) ?? name.trim();
 }
 
 /** Reads a stored rotation into rows; a round that cannot be read is dropped. */
