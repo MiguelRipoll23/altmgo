@@ -45,7 +45,7 @@ export type Game = {
  * count, so a list of rooms is not a column of screen-tall cards; the toggle at
  * its foot opens the details and the teams.
  */
-export function GameCard({ game, action }: { game: Game; action?: ReactNode }) {
+export function GameCard({ game }: { game: Game }) {
   const full = game.maximumPlayers > 0 && game.players >= game.maximumPlayers;
   const members = game.members ?? [];
   const comment = game.comment.trim();
@@ -117,11 +117,6 @@ export function GameCard({ game, action }: { game: Game; action?: ReactNode }) {
           <CardTeams rule={game.rule} members={members} maximumPlayers={game.maximumPlayers} />
         </div>
       </Link>
-
-      {/* Outside the link, so pressing it never opens the game's page. */}
-      {action === undefined ? null : (
-        <div className="flex justify-end border-t border-border/70 px-3 py-1">{action}</div>
-      )}
 
       <button
         type="button"

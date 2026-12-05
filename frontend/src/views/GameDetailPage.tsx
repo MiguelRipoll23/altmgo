@@ -1,5 +1,6 @@
 import { Gamepad2, LockKeyhole, Settings2, Users } from 'lucide-react';
 import { formatNumber } from '../components/DataDisplay';
+import { EditSettingsLink } from '../components/EditSettingsLink';
 import { MapPlate } from '../components/MapPlate';
 import { StatusMessage } from '../components/StatusMessage';
 import type { Game } from '../components/GameCard';
@@ -70,6 +71,11 @@ export function GameDetailView({ game, error }: { game: GameDetails | null; erro
           <h1 className="mgo-title min-w-0 truncate text-3xl sm:text-4xl">{game.name}</h1>
           {game.hasPassword ? (
             <LockKeyhole className="size-5 text-mgo-orange" aria-label="Password protected" role="img" />
+          ) : null}
+          {game.dedicated ? (
+            <div className="ml-auto">
+              <EditSettingsLink gameIdentifier={game.id} hostName={game.hostName} />
+            </div>
           ) : null}
         </div>
       </div>
