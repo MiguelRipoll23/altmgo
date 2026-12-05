@@ -1,0 +1,163 @@
+'use client';
+
+import { HostStances } from '../../lib/dedicatedSettings';
+import type { SettingRange } from './ModeSettingsPanel';
+import { ChoiceField, NumberStepper, SettingRow, SliderField, SwitchField } from './SettingControls';
+
+/**
+ * The settings of the room itself rather than of a mode: who it admits, how long
+ * it briefs, and the rules of conduct every round shares. The level band is only
+ * shown while the level limit is on, since it does nothing otherwise.
+ */
+export function RoomSettingsPanel({
+  values,
+  defaults,
+  ranges,
+  onChange,
+}: {
+  values: Record<string, unknown>;
+  defaults: Record<string, unknown>;
+  ranges: Record<string, SettingRange>;
+  onChange: (name: string, value: unknown) => void;
+}) {
+  const number = (name: string) => (typeof values[name] === 'number' ? (values[name] as number) : range(name).minimum);
+  const range = (name: string) => ranges[name] ?? { minimum: 0, maximum: 99 };
+  const changedNumber = (name: string, unit = '') =>
+    typeof defaults[name] === 'number' && defaults[name] !== values[name] ? `${defaults[name]}${unit}` : null;
+  const changedFlag = (name: string) =>
+    typeof defaults[name] === 'boolean' && defaults[name] !== values[name] ? (defaults[name] ? 'On' : 'Off') : null;
+
+  const stance = HostStances.find((option) => option.value === defaults.hostStance)?.label ?? null;
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-2">
+      <section className="mgo-panel px-4 py-2">
+        <h3 className="py-2 font-label text-sm uppercase tracking-[0.14em] text-mgo-teal">Room</h3>
+
+        <SettingRow label="Maximum players" hint="Seats in the room, the host's own among them." changedFrom={changedNumber('maxPlayers')}>
+          <SliderField
+            label="Maximum players"
+            value={number('maxPlayers')}
+            minimum={range('maxPlayers').minimum}
+            maximum={range('maxPlayers').maximum}
+            onChange={(value) => onChange('maxPlayers', value)}
+          />
+        </SettingRow>
+
+        <SettingRow label="Briefing" hint="Wait between two rounds." changedFrom={changedNumber('briefingMinutes', ' min')}>
+          <NumberStepper
+            label="briefing minutes"
+            unit="min"
+            value={number('briefingMinutes')}
+            minimum={range('briefingMinutes').minimum}
+            maximum={range('briefingMinutes').maximum}
+            onChange={(value) => onChange('briefingMinutes', value)}
+          />
+        </SettingRow>
+
+        <SettingRow
+          label="Minute limit"
+          hint="The whole-minute limit the room states."
+          changedFrom={changedNumber('minuteLimitMinutes', ' min')}
+        >
+          <NumberStepper
+            label="minute limit"
+            unit="min"
+            value={number('minuteLimitMinutes')}
+            minimum={range('minuteLimitMinutes').minimum}
+            maximum={range('minuteLimitMinutes').maximum}
+            onChange={(value) => onChange('minuteLimitMinutes', value)}
+          />
+        </SettingRow>
+
+        <SettingRow
+          label="Host stance"
+          hint="How the room describes itself in the game list."
+          changedFrom={defaults.hostStance !== values.hostStance ? stance : null}
+        >
+          <ChoiceField
+            label="Host stance"
+            value={number('hostStance')}
+            options={HostStances}
+            onChange={(value) => onChange('hostStance', value)}
+          />
+        </SettingRow>
+      </section>
+
+      <section className="mgo-panel px-4 py-2">
+        <h3 className="py-2 font-label text-sm uppercase tracking-[0.14em] text-mgo-teal">Rules of play</h3>
+
+        <SettingRow label="Friendly fire" hint="Teammates can hurt one another." changedFrom={changedFlag('friendlyFire')}>
+          <SwitchField
+            label="Friendly fire"
+            checked={values.friendlyFire === true}
+            onChange={(checked) => onChange('friendlyFire', checked)}
+          />
+        </SettingRow>
+
+        <SettingRow
+          label="Assign teams automatically"
+          hint="Off lets players pick Red or Blue when they join."
+          changedFrom={changedFlag('autoAssignTeams')}
+        >
+          <SwitchField
+            label="Assign teams automatically"
+            checked={values.autoAssignTeams === true}
+            onChange={(checked) => onChange('autoAssignTeams', checked)}
+          />
+        </SettingRow>
+
+        <SettingRow
+          label="Team-kill kick"
+          hint={number('teamKillKick') === 0 ? 'Off: nobody is kicked for team kills.' : 'Team kills a player may make before being removed.'}
+          changedFrom={changedNumber('teamKillKick')}
+        >
+          <NumberStepper
+            label="team kills before a kick"
+            value={number('teamKillKick')}
+            minimum={range('teamKillKick').minimum}
+            maximum={range('teamKillKick').maximum}
+            onChange={(value) => onChange('teamKillKick', value)}
+          />
+        </SettingRow>
+
+        <SettingRow label="Level limit" hint="Admit only players near a level." changedFrom={changedFlag('levelLimitEnabled')}>
+          <SwitchField
+            label="Level limit"
+            checked={values.levelLimitEnabled === true}
+            onChange={(checked) => onChange('levelLimitEnabled', checked)}
+          />
+        </SettingRow>
+
+        {values.levelLimitEnabled === true ? (
+          <>
+            <SettingRow label="Level" hint="The level the band is centred on." changedFrom={changedNumber('levelLimitBase')}>
+              <NumberStepper
+                label="level"
+                value={number('levelLimitBase')}
+                minimum={range('levelLimitBase').minimum}
+                maximum={range('levelLimitBase').maximum}
+                onChange={(value) => onChange('levelLimitBase', value)}
+              />
+            </SettingRow>
+            <SettingRow
+              label="Tolerance"
+              hint={`Admits levels ${Math.max(1, number('levelLimitBase') - number('levelLimitTolerance'))} to ${
+                number('levelLimitBase') + number('levelLimitTolerance')
+              }.`}
+              changedFrom={changedNumber('levelLimitTolerance')}
+            >
+              <NumberStepper
+                label="level tolerance"
+                value={number('levelLimitTolerance')}
+                minimum={range('levelLimitTolerance').minimum}
+                maximum={range('levelLimitTolerance').maximum}
+                onChange={(value) => onChange('levelLimitTolerance', value)}
+              />
+            </SettingRow>
+          </>
+        ) : null}
+      </section>
+    </div>
+  );
+}
