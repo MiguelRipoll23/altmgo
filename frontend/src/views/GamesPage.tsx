@@ -3,6 +3,7 @@
 import { ArrowUpDown, Funnel, RefreshCw, Search } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { LoadingBlock, SectionHeading, formatNumber } from '../components/DataDisplay';
+import { DedicatedSettingsDialog, type DedicatedServerList } from '../components/DedicatedSettingsDialog';
 import { GameCard, type Game } from '../components/GameCard';
 import { StatusMessage } from '../components/StatusMessage';
 import { useApiResource } from '../components/useApiResource';
@@ -375,6 +376,26 @@ export function GamesPage() {
     return () => window.clearInterval(timer);
   }, [reload, reloadLobbies]);
 
+  // The dedicated servers whose settings can be edited, by the account each logs
+  // in with. A read that fails only means no card offers the edit: the list of
+  // games stands on its own.
+  const { data: serverList, reload: reloadServers } =
+    useApiResource<DedicatedServerList>('/api/gameplay-servers');
+  const editableServers = useMemo(
+    () => new Map((serverList?.servers ?? []).map((server) => [server.accountName, server])),
+    [serverList],
+  );
+
+  /** The Edit button of a dedicated game whose server's settings can be changed. */
+  function settingsAction(game: Game) {
+    const server =
+      game.dedicated && game.hostAccountName ? editableServers.get(game.hostAccountName) : undefined;
+
+    return server === undefined ? undefined : (
+      <DedicatedSettingsDialog server={server} settings={serverList?.settings ?? []} onSaved={reloadServers} />
+    );
+  }
+
   const [query, setQuery] = useState('');
   const [lobby, setLobby] = useState(AnyValue);
   const [access, setAccess] = useState(AnyValue);
@@ -650,7 +671,7 @@ export function GamesPage() {
               <ul className="flex flex-col gap-3">
                 {group.games.map((game) => (
                   <li key={game.id} className="min-w-0">
-                    <GameCard game={game} />
+                    <GameCard game={game} action={settingsAction(game)} />
                   </li>
                 ))}
               </ul>

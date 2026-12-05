@@ -9,10 +9,9 @@ import type { SidebarSection } from './SidebarNav';
  * who the reader plays as, what the server has said to them, who they play with
  * and where, the two event ladders, and where they stand on the boards.
  *
- * Nearly every option is a read of what the game server already holds; Servers
- * is the one that writes, changing a dedicated server's game settings. Each
- * carries the line the frame's foot reads out while it is selected, as the game
- * describes the option under its cursor.
+ * Every option is a read of what the game server already holds; nothing here
+ * writes. Each carries the line the frame's foot reads out while it is
+ * selected, as the game describes the option under its cursor.
  */
 const sections: SidebarSection[] = [
   {
@@ -48,11 +47,6 @@ const sections: SidebarSection[] = [
     path: '/dashboard/games',
     label: 'Games',
     description: 'Select a game that is up right now to see its rules, its map rotation and both teams.',
-  },
-  {
-    path: '/dashboard/servers',
-    label: 'Servers',
-    description: 'Change the game settings of the dedicated servers; a change applies once the room is empty.',
   },
   {
     path: '/dashboard/survival',

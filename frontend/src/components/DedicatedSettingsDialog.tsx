@@ -1,26 +1,32 @@
 'use client';
 
-import { RotateCcw, Save } from 'lucide-react';
+import { Pencil, RotateCcw, Save } from 'lucide-react';
 import { type FormEvent, useEffect, useState } from 'react';
 import { apiRequest, describeError } from '../api';
-import { LoadingBlock, SectionHeading, formatDate } from '../components/DataDisplay';
-import { StatusMessage } from '../components/StatusMessage';
-import { useApiResource } from '../components/useApiResource';
-import { Badge } from '../components/ui/badge';
-import { Button } from '../components/ui/button';
-import { Input } from '../components/ui/input';
+import { readSessionToken } from '../session';
+import { formatDate } from './DataDisplay';
+import { StatusMessage } from './StatusMessage';
+import { Button } from './ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from './ui/dialog';
+import { Input } from './ui/input';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '../components/ui/select';
-import { Textarea } from '../components/ui/textarea';
-import { readSessionToken } from '../session';
+} from './ui/select';
+import { Textarea } from './ui/textarea';
 
 /** One setting the game server lets the site change. */
-type SettingDescription = {
+export type SettingDescription = {
   name: string;
   kind: 'text' | 'number' | 'flag';
   minimum: number | null;
@@ -28,13 +34,19 @@ type SettingDescription = {
 };
 
 /** One dedicated server and its settings. */
-type DedicatedServer = {
+export type DedicatedServer = {
   accountName: string;
   roomName: string;
   defaults: Record<string, unknown>;
   overrides: Record<string, unknown>;
   revision: number;
   updatedAt: string | null;
+};
+
+/** What `/api/gameplay-servers` answers. */
+export type DedicatedServerList = {
+  settings: SettingDescription[];
+  servers: DedicatedServer[];
 };
 
 /** The answer to a save. */
@@ -70,56 +82,14 @@ const SettingLabels: Record<string, { label: string; hint?: string }> = {
 };
 
 /**
- * The dedicated servers' game settings, which any signed-in player may change.
+ * The Edit button of a dedicated game's card, and the dialog it opens on that
+ * server's game settings. Any signed-in player may change them.
  *
- * A change is saved by the game server, and the dedicated server restarts onto it
- * only once every player has left its room, so no game in progress is cut short.
- * The players in the room are told by a flash news notice that the update is
- * pending; nobody else is.
+ * A saved change is applied once every player has left the room, so no game in
+ * progress is cut short; the players in it are told by a flash news notice that
+ * the update is pending, and nobody else is.
  */
-export function DedicatedServersPage() {
-  const { data, error, loading, reload } = useApiResource<{
-    settings: SettingDescription[];
-    servers: DedicatedServer[];
-  }>('/api/gameplay-servers');
-
-  const servers = data?.servers ?? [];
-
-  return (
-    <div className="space-y-6">
-      <SectionHeading title="Dedicated servers" />
-
-      <p className="text-base text-muted-foreground">
-        Change the game settings of a dedicated server. A saved change is applied once every player has left
-        the room: the server then restarts on the new settings. The players in it are told the update is pending.
-      </p>
-
-      {error === null ? null : <StatusMessage kind="error">{error}</StatusMessage>}
-
-      {servers.length === 0 ? (
-        loading ? (
-          <LoadingBlock centered />
-        ) : error === null ? (
-          <p className="text-base text-muted-foreground">No dedicated server has started yet.</p>
-        ) : null
-      ) : (
-        <div className="space-y-6">
-          {servers.map((server) => (
-            <ServerSettingsForm
-              key={server.accountName}
-              server={server}
-              settings={data?.settings ?? []}
-              onSaved={reload}
-            />
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
-/** One server's settings, as a form that saves the values that differ from its defaults. */
-function ServerSettingsForm({
+export function DedicatedSettingsDialog({
   server,
   settings,
   onSaved,
@@ -128,21 +98,24 @@ function ServerSettingsForm({
   settings: SettingDescription[];
   onSaved: () => void;
 }) {
-  const [draft, setDraft] = useState<Record<string, unknown>>(() => ({
-    ...server.defaults,
-    ...server.overrides,
-  }));
+  const current = { ...server.defaults, ...server.overrides };
+  const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState<Record<string, unknown>>(current);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [outcome, setOutcome] = useState<string | null>(null);
 
+  // The form opens on the server's settings as they stand now, not on what was
+  // typed the last time it was closed without saving.
   useEffect(() => {
-    setDraft({ ...server.defaults, ...server.overrides });
-  }, [server]);
+    if (open) {
+      setDraft({ ...server.defaults, ...server.overrides });
+      setError(null);
+      setOutcome(null);
+    }
+  }, [open, server]);
 
-  const changed = settings.some(
-    (setting) => !sameValue(draft[setting.name], { ...server.defaults, ...server.overrides }[setting.name]),
-  );
+  const changed = settings.some((setting) => !sameValue(draft[setting.name], current[setting.name]));
 
   async function save(event: FormEvent) {
     event.preventDefault();
@@ -183,51 +156,59 @@ function ServerSettingsForm({
   }
 
   return (
-    <form onSubmit={save} className="mgo-panel space-y-4 px-4 py-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <h2 className="text-lg font-extrabold tracking-tight text-foreground">
-          {server.roomName || server.accountName}
-        </h2>
-        <Badge variant="secondary" verbatim>
-          {server.accountName}
-        </Badge>
-        {server.updatedAt === null ? null : (
-          <span className="text-sm text-muted-foreground">Last changed {formatDate(server.updatedAt)}</span>
-        )}
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        {settings.map((setting) => (
-          <SettingField
-            key={setting.name}
-            setting={setting}
-            value={draft[setting.name]}
-            defaultValue={server.defaults[setting.name]}
-            onChange={(value) => setDraft((current) => ({ ...current, [setting.name]: value }))}
-          />
-        ))}
-      </div>
-
-      {error === null ? null : <StatusMessage kind="error">{error}</StatusMessage>}
-      {outcome === null ? null : <StatusMessage kind="success">{outcome}</StatusMessage>}
-
-      <div className="flex flex-wrap gap-2">
-        <Button type="submit" disabled={busy || !changed}>
-          <Save aria-hidden="true" />
-          Save
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button type="button" size="sm" variant="ghost">
+          <Pencil className="size-3.5" aria-hidden="true" />
+          Edit settings
         </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          disabled={busy}
-          onClick={() => setDraft({ ...server.defaults })}
-          title="Put every setting back to the deployment's value"
-        >
-          <RotateCcw aria-hidden="true" />
-          Use the defaults
-        </Button>
-      </div>
-    </form>
+      </DialogTrigger>
+
+      <DialogContent className="sm:max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>{server.roomName || server.accountName} settings</DialogTitle>
+          <DialogDescription>
+            A change is applied once every player has left the room; the server then restarts on it. The players
+            in the room are told the update is pending.
+            {server.updatedAt === null ? null : ` Last changed ${formatDate(server.updatedAt)}.`}
+          </DialogDescription>
+        </DialogHeader>
+
+        <form onSubmit={save} className="space-y-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            {settings.map((setting) => (
+              <SettingField
+                key={setting.name}
+                setting={setting}
+                value={draft[setting.name]}
+                defaultValue={server.defaults[setting.name]}
+                onChange={(value) => setDraft((values) => ({ ...values, [setting.name]: value }))}
+              />
+            ))}
+          </div>
+
+          {error === null ? null : <StatusMessage kind="error">{error}</StatusMessage>}
+          {outcome === null ? null : <StatusMessage kind="success">{outcome}</StatusMessage>}
+
+          <div className="flex flex-wrap gap-2">
+            <Button type="submit" disabled={busy || !changed}>
+              <Save aria-hidden="true" />
+              Save
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={busy}
+              onClick={() => setDraft({ ...server.defaults })}
+              title="Put every setting back to the deployment's value"
+            >
+              <RotateCcw aria-hidden="true" />
+              Use the defaults
+            </Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }
 

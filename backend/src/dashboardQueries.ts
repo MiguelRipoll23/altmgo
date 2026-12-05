@@ -57,6 +57,11 @@ export type GameSummaryRow = {
   name: string;
   comment: string;
   host_name: string | null;
+  /**
+   * Display name of the host's account. A dedicated gameplay server logs in with
+   * the account its settings are stored under, so this is what an edit names.
+   */
+  host_account_name: string | null;
   lobby_name: string | null;
   /** The room's roster as it stands, which counts a dedicated host as a member. */
   members: number;
@@ -393,6 +398,7 @@ async function readGames(identifier?: number): Promise<GameSummary[]> {
       game.name,
       game.comment,
       host.name as host_name,
+      host_account.display_name as host_account_name,
       lobby.name as lobby_name,
       (
         select count(*)::int
@@ -426,6 +432,7 @@ async function readGames(identifier?: number): Promise<GameSummary[]> {
       game.updated_at
     from games game
     left join characters host on host.id = game.host_id
+    left join accounts host_account on host_account.id = host.account_id
     left join lobbies lobby on lobby.id = game.lobby_id
     where game.updated_at >= now() - ${GameStaleSeconds} * interval '1 second'
       and (${identifier === undefined} or game.id = ${identifier ?? 0})
