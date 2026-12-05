@@ -1,4 +1,5 @@
 import { database } from './database.js';
+import { sideOf } from './gameBotsQueries.js';
 
 /** One member of a room as a game card lists it: a name and a side. */
 export type GameMember = {
@@ -17,8 +18,8 @@ export type GameMembersRequest = { id: number; hostIdentifier: number; dedicated
  *
  * Two queries for the whole list rather than two per room. A dedicated host sits in
  * its own roster as a player but is the server rather than somebody playing, so it
- * is left out here, as the detail page leaves it out of the teams. Bots come from
- * `game_bots`; a database that predates that table answers with no bots.
+ * is left out here, as the detail page leaves it out of the teams. Bots are
+ * `game_players` rows marked `is_bot`, each playing as its own `BOT-NN` character.
  */
 export async function listGameMembers(
   games: GameMembersRequest[],
@@ -35,12 +36,19 @@ export async function listGameMembers(
   );
 
   const players = (await database()`
-    select player.game_id, player.character_id, player.team, character.name, character.experience
+    select player.game_id, player.character_id, player.team, player.is_bot, character.name, character.experience
     from game_players player
     join characters character on character.id = player.character_id
     where player.game_id = any(${identifiers})
     order by player.joined_at, character.id
-  `) as { game_id: number; character_id: number; team: number; name: string; experience: number }[];
+  `) as {
+    game_id: number;
+    character_id: number;
+    team: number;
+    is_bot: boolean;
+    name: string;
+    experience: number;
+  }[];
 
   for (const player of players) {
     if (hidden.has(`${player.game_id}:${player.character_id}`)) {
@@ -49,34 +57,11 @@ export async function listGameMembers(
 
     members.get(player.game_id)?.push({
       name: player.name,
-      team: player.team,
-      bot: false,
-      experience: player.experience,
+      team: player.is_bot ? sideOf(player.team) : player.team,
+      bot: player.is_bot,
+      experience: player.is_bot ? 0 : player.experience,
     });
   }
 
-  for (const bot of await readBots(identifiers)) {
-    members.get(bot.game_id)?.push({ name: bot.name, team: bot.team, bot: true, experience: 0 });
-  }
-
   return members;
-}
-
-async function readBots(
-  identifiers: number[],
-): Promise<{ game_id: number; name: string; team: number | null }[]> {
-  try {
-    return (await database()`
-      select bot.game_id, bot.name, bot.team
-      from game_bots bot
-      where bot.game_id = any(${identifiers})
-      order by bot.name
-    `) as { game_id: number; name: string; team: number | null }[];
-  } catch (error) {
-    if ((error as { code?: string }).code === '42P01') {
-      return [];
-    }
-
-    throw error;
-  }
 }

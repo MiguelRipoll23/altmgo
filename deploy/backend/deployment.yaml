@@ -12,6 +12,8 @@
 # The Deployment reads a secret named altmgo-secrets with two keys:
 #   DATABASE_URL  a standard postgresql:// URL (the game's Postgres)
 #   JWT_SECRET    a value of this site's own, e.g. `openssl rand -hex 32`
+#   MGO2_SERVICE_KEY  the game HTTP API's WEB_SERVICE_KEY, which the dedicated
+#                     server settings page needs; optional, the page fails without it
 # Create it before applying, for example:
 #   kubectl -n altmgo create secret generic altmgo-secrets \
 #     --from-literal=DATABASE_URL='postgresql://user:password@mgo2-postgres:5432/mgo2' \
@@ -62,6 +64,12 @@ spec:
                 secretKeyRef:
                   name: altmgo-secrets
                   key: JWT_SECRET
+            - name: MGO2_SERVICE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: altmgo-secrets
+                  key: MGO2_SERVICE_KEY
+                  optional: true
           readinessProbe:
             httpGet:
               path: /health

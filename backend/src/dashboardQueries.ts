@@ -230,7 +230,7 @@ export async function findGameDetails(identifier: number): Promise<GameDetails |
       join characters character on character.id = player.character_id
       left join clans_members membership on membership.character_id = character.id
       left join clans clan on clan.id = membership.clan_id
-      where player.game_id = ${game.id}
+      where player.game_id = ${game.id} and not player.is_bot
       order by
         case when player.character_id = ${game.host_id} then 0 else 1 end,
         player.joined_at,
@@ -397,7 +397,7 @@ async function readGames(identifier?: number): Promise<GameSummary[]> {
       (
         select count(*)::int
         from game_players player
-        where player.game_id = game.id
+        where player.game_id = game.id and not player.is_bot
       ) as members,
       game.max_players as maximum_players,
       (

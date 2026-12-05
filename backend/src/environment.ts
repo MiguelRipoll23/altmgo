@@ -29,3 +29,26 @@ export function readEnvironment(): Environment {
     jwtSecret: readSetting('JWT_SECRET'),
   };
 }
+
+/** Where the game's HTTP API is, and the key its `/web` routes take. */
+export type GameApiSettings = {
+  /** Base URL of the game's HTTP API, without a trailing slash. */
+  readonly url: string;
+
+  /** Key shared with the game's HTTP API (its `WEB_SERVICE_KEY`). */
+  readonly serviceKey: string;
+};
+
+/**
+ * Reads the game API's settings. The URL defaults to the API's in-cluster
+ * Service, since both deployments run on the same k3s node; the key has no
+ * default, so a deployment without one fails only the routes that need it.
+ */
+export function readGameApiSettings(): GameApiSettings {
+  const url = process.env.MGO2_API_URL?.trim() || 'http://mgo2-http.mgo2.svc.cluster.local';
+
+  return {
+    url: url.replace(/\/+$/, ''),
+    serviceKey: readSetting('MGO2_SERVICE_KEY'),
+  };
+}
