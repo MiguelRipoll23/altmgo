@@ -376,20 +376,20 @@ export function GamesPage() {
     return () => window.clearInterval(timer);
   }, [reload, reloadLobbies]);
 
-  // The dedicated servers whose settings can be edited, by the account each logs
-  // in with. A read that fails only means no card offers the edit: the list of
+  // The dedicated servers whose settings can be edited, by the character each
+  // plays as, which is the game's host. A read that fails only means no card offers the edit: the list of
   // games stands on its own.
   const { data: serverList, reload: reloadServers } =
     useApiResource<DedicatedServerList>('/api/gameplay-servers');
   const editableServers = useMemo(
-    () => new Map((serverList?.servers ?? []).map((server) => [server.accountName, server])),
+    () => new Map((serverList?.servers ?? []).map((server) => [server.characterName, server])),
     [serverList],
   );
 
   /** The Edit button of a dedicated game whose server's settings can be changed. */
   function settingsAction(game: Game) {
     const server =
-      game.dedicated && game.hostAccountName ? editableServers.get(game.hostAccountName) : undefined;
+      game.dedicated && game.hostName ? editableServers.get(game.hostName) : undefined;
 
     return server === undefined ? undefined : (
       <DedicatedSettingsDialog server={server} settings={serverList?.settings ?? []} onSaved={reloadServers} />

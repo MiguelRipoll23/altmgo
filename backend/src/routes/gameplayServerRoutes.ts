@@ -52,7 +52,7 @@ gameplayServerRoutes.get('/gameplay-servers', requireAccount, async (context) =>
  * Changes one dedicated server's game settings. The server restarts a few seconds
  * later to apply them, and every lobby is told so first.
  */
-gameplayServerRoutes.put('/gameplay-servers/:accountName/settings', requireAccount, async (context) => {
+gameplayServerRoutes.put('/gameplay-servers/:characterName/settings', requireAccount, async (context) => {
   const body = (await context.req.json().catch(() => undefined)) as { overrides?: unknown } | undefined;
   const overrides = body?.overrides;
 
@@ -61,7 +61,7 @@ gameplayServerRoutes.put('/gameplay-servers/:accountName/settings', requireAccou
   }
 
   const reply = await updateGameplayServerSettings(
-    context.req.param('accountName'),
+    context.req.param('characterName'),
     context.get('accountIdentifier'),
     overrides as Record<string, unknown>,
   );

@@ -10,7 +10,7 @@ export type GameplayServerSettingDescription = {
 
 /** One dedicated server's settings. */
 export type GameplayServerSettings = {
-  readonly accountName: string;
+  readonly characterName: string;
   readonly roomName: string;
   readonly defaults: Record<string, unknown>;
   readonly overrides: Record<string, unknown>;
@@ -71,11 +71,11 @@ export function listGameplayServerSettings(): Promise<GameApiReply> {
  * the restart notice and restarts the server.
  */
 export function updateGameplayServerSettings(
-  accountName: string,
+  characterName: string,
   accountIdentifier: number,
   overrides: Record<string, unknown>,
 ): Promise<GameApiReply> {
-  return callGameApi(`/web/gameplay-servers/${encodeURIComponent(accountName)}/settings`, {
+  return callGameApi(`/web/gameplay-servers/${encodeURIComponent(characterName)}/settings`, {
     method: 'PUT',
     body: JSON.stringify({ accountIdentifier, overrides }),
   });
