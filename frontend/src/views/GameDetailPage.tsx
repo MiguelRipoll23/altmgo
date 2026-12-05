@@ -98,7 +98,7 @@ export function GameDetailView({ game, error }: { game: GameDetails | null; erro
         </dl>
 
         {game.comment.trim() === '' ? null : (
-          <p className="whitespace-pre-wrap border-t border-border/70 px-5 py-4 text-lg text-mgo-teal">
+          <p className="whitespace-pre-wrap border-t border-border/70 px-5 py-4 text-lg text-white">
             {game.comment}
           </p>
         )}
@@ -145,7 +145,7 @@ function Figure({ label, value }: { label: string; value: string }) {
   return (
     <div className="bg-[#111819] px-5 py-3">
       <dt className="mgo-label text-sm">{label}</dt>
-      <dd className="mt-0.5 text-xl font-semibold leading-tight text-white sm:text-2xl">{value}</dd>
+      <dd className="mt-0.5 font-display text-xl font-bold leading-tight text-white sm:text-2xl">{value}</dd>
     </div>
   );
 }
