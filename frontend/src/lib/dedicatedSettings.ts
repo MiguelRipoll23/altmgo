@@ -4,7 +4,7 @@ import { KnownMaps } from './maps';
  * The dedicated servers' game settings as the edit page works with them.
  *
  * The game server stores two of them as text in its own configuration format —
- * the rotation (`TDM@Blood Bath:DREBIN, CAP@Coppertown`) and the seventeen-word
+ * the rotation (`TDM@Blood Bath:DREBIN, CAP@Coppertown Conflict`) and the seventeen-word
  * rule timer bank (`5,2,5,2,…`) — and this module is where that text becomes rows
  * and fields and goes back again, so the page never edits either as a string.
  */
@@ -87,10 +87,19 @@ export function findRule(code: string): RuleDescription | undefined {
   return Rules.find((rule) => rule.code === wanted);
 }
 
+/**
+ * The short names the game server read before it took the full ones, by the map
+ * each stands for, so a rotation saved under them opens on the full name.
+ */
+const ShortMapNames: Record<string, string> = {
+  coppertown: 'Coppertown Conflict',
+  midtown: 'Midtown Maelstrom',
+};
+
 /** The map a name names, matched without case; anything else is kept as written. */
 function canonicalMap(name: string): string {
   const wanted = name.trim().toLowerCase();
-  return Maps.find((map) => map.toLowerCase() === wanted) ?? name.trim();
+  return Maps.find((map) => map.toLowerCase() === wanted) ?? ShortMapNames[wanted] ?? name.trim();
 }
 
 /** Reads a stored rotation into rows; a round that cannot be read is dropped. */
