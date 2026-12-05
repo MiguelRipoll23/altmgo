@@ -86,8 +86,8 @@ function sameSetting(name: string, left: unknown, right: unknown): boolean {
 /**
  * The edit page of a dedicated game's settings, reached from the game's page.
  *
- * The settings are split the way a player thinks about a room: the rounds it
- * plays, what each of its modes is played to, and the room itself. Only the
+ * The settings are split the way a player thinks about a room: the room itself,
+ * the rounds it plays, and what each of its modes is played to. Only the
  * settings of the modes the rotation plays are shown, so a field never sets
  * something no round uses. Any signed-in player may save; the server applies the
  * change once every player has left the room.
@@ -209,12 +209,16 @@ export function GameSettingsPage({ identifier }: { identifier: string }) {
         </p>
       </div>
 
-      <Tabs defaultValue="rotation">
+      <Tabs defaultValue="room">
         <TabsList>
+          <TabsTrigger value="room">Room</TabsTrigger>
           <TabsTrigger value="rotation">Rotation</TabsTrigger>
           <TabsTrigger value="modes">Modes</TabsTrigger>
-          <TabsTrigger value="room">Room</TabsTrigger>
         </TabsList>
+
+        <TabsContent value="room">
+          <RoomSettingsPanel values={draft.values} defaults={server.defaults} ranges={ranges} onChange={setValue} />
+        </TabsContent>
 
         <TabsContent value="rotation" className="space-y-3">
           <RotationEditor rounds={draft.rounds} onChange={(rounds) => setDraft({ ...draft, rounds })} />
@@ -234,10 +238,6 @@ export function GameSettingsPage({ identifier }: { identifier: string }) {
             }
             onValueChange={setValue}
           />
-        </TabsContent>
-
-        <TabsContent value="room">
-          <RoomSettingsPanel values={draft.values} defaults={server.defaults} ranges={ranges} onChange={setValue} />
         </TabsContent>
       </Tabs>
 
