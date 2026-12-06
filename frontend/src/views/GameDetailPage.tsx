@@ -179,9 +179,10 @@ export function GameDetailView({
         </dl>
 
         {game.comment.trim() === '' ? null : (
-          <p className="whitespace-pre-wrap border-t border-border/70 px-5 py-4 text-lg text-white">
-            {game.comment}
-          </p>
+          <div className="border-t border-border/70 px-5 py-3">
+            <p className="mgo-label text-sm">Comment</p>
+            <p className="mt-0.5 whitespace-pre-wrap text-lg text-white">{game.comment}</p>
+          </div>
         )}
       </section>
 
