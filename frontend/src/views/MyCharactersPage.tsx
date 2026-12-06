@@ -62,8 +62,8 @@ type OwnedCharacter = {
  * when it is set apart from the numbers beside it.
  *
  * The clan's name is written out beside the character's own, on the badge the
- * directory's cards use, and the emblem itself is the portrait above it — a list of
- * a player's characters is a list of the clans they belong to, and a clan is
+ * directory's cards use, and the emblem itself is the portrait above them — a list
+ * of a player's characters is a list of the clans they belong to, and a clan is
  * recognised by the square it drew before its name is read.
  *
  * The characters are cards rather than a table, on the same reasoning as the
@@ -138,14 +138,10 @@ export function MyCharactersPage() {
                   )}
 
                   <div className="min-w-0 flex-1">
-                    <h2 className="truncate text-lg font-extrabold tracking-tight text-white">
-                      {character.name}
-                    </h2>
-
-                    <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-                      {/* The animal is the title, so the emblem stands where the
-                          title's word used to. */}
-                      <RankEmblem rank={character.rank} className="size-6" />
+                    <div className="flex min-w-0 items-center gap-2">
+                      <h2 className="min-w-0 truncate text-lg font-extrabold tracking-tight text-white">
+                        {character.name}
+                      </h2>
 
                       {character.clan === null ? null : (
                         /* `verbatim`: a clan names itself, so the badge shows the
@@ -153,11 +149,15 @@ export function MyCharactersPage() {
                             badge's uppercase is right for the states the dashboard
                             words itself and wrong for the one thing on this card a
                             person typed. */
-                        <Badge variant="secondary" verbatim className="max-w-full truncate">
+                        <Badge variant="secondary" verbatim className="min-w-0 truncate">
                           {character.clan.name}
                         </Badge>
                       )}
                     </div>
+
+                    {/* The animal is the title, so the emblem stands where the
+                        title's word used to. */}
+                    <RankEmblem rank={character.rank} className="mt-1.5 size-6" />
                   </div>
 
                   <GradeStamp grade={characterGrade(character.experience)} />

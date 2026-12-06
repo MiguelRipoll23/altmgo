@@ -1,4 +1,4 @@
-import { ChevronLeft, Clock3, Trophy } from 'lucide-react';
+import { Clock3, Trophy } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { CharacterAddressSection } from '../components/CharacterAddressSection';
@@ -68,19 +68,20 @@ function playTime(seconds: number): string {
 
 /**
  * One of the account's characters, drawn as the game's Personal Stats screen and
- * rendered on the server: NAME and CLAN across the top, then GRADE, LEVEL, TOTAL
- * REWARD and TIME, the comment, and the battle record paged by rule.
+ * rendered on the server: NAME with its CLAN beside it across the top, then GRADE,
+ * LEVEL, TOTAL REWARD and TIME, the comment, and the battle record paged by rule.
  *
  * Grade and rank are two different things and are drawn as two: the rampant emblem
- * under the character's own name, and the letter grade on its own in the figures
- * band, with how many points the next letter takes. That is how mgo2pc.com splits
- * them, and the split is what the game means — the animal is the title the character
- * wears and the letter is what its points are worth.
+ * under the character's own name and under the label that names it, and the letter
+ * grade on its own in the figures band, with how many points the next letter takes.
+ * That is how mgo2pc.com splits them, and the split is what the game means — the
+ * animal is the title the character wears and the letter is what its points are
+ * worth.
  *
  * The clan is drawn as the clan, not as a word: its emblem is the character's
  * portrait, the same emblem the directory puts on its card, because a clan is
- * recognised by its emblem before its name is read. The name in the CLAN cell leads
- * to the clan's own record when the answer carries its id.
+ * recognised by its emblem before its name is read, and the name sits beside the
+ * character's own and leads to the clan's own record when the answer carries its id.
  *
  * The external address is the one thing on this page a player can change, and it is
  * here rather than only on the list because a player who has opened a character to
@@ -91,8 +92,8 @@ function playTime(seconds: number): string {
  * control the list uses — this page hears about it through the server render rather
  * than through reading the list again.
  *
- * The kicker above the title is the way back to the list, which is otherwise a link
- * at the foot of a page that can be several screens of battle record tall.
+ * The title names the section the page belongs to, and the way back to the list is
+ * the link at the foot, where a page several screens of battle record tall ends.
  */
 export function CharacterDetailView({
   character,
@@ -108,7 +109,7 @@ export function CharacterDetailView({
   if (character === null) {
     return (
       <div className="space-y-4">
-        <h1 className="mgo-title text-3xl">Personal Stats</h1>
+        <h1 className="mgo-title text-3xl">Characters</h1>
         {error === null ? null : <StatusMessage kind="error">{error}</StatusMessage>}
         <p className="text-lg text-muted-foreground">That character could not be read.</p>
       </div>
@@ -123,18 +124,11 @@ export function CharacterDetailView({
   return (
     <div className="space-y-8">
       <div>
-        <Link
-          href="/dashboard/characters"
-          className="mgo-label inline-flex items-center gap-1 text-sm transition-colors hover:text-white"
-        >
-          <ChevronLeft className="size-3.5" aria-hidden="true" />
-          Characters
-        </Link>
-        <h1 className="mgo-title mt-1 text-3xl sm:text-4xl">Personal Stats</h1>
+        <h1 className="mgo-title text-3xl sm:text-4xl">Characters</h1>
       </div>
 
       <section className="mgo-panel">
-        <div className="grid gap-px bg-border/50 sm:grid-cols-[2fr_1fr]">
+        <div className="grid gap-px bg-border/50">
           <Field label="Name">
             {character.clan === null || character.clan.id === undefined ? null : (
               <ClanEmblem
@@ -145,21 +139,19 @@ export function CharacterDetailView({
               />
             )}
             <span className="ml-3 flex min-w-0 flex-col self-center">
-              <span className="truncate text-3xl font-semibold text-white sm:text-4xl">
-                {character.name}
+              <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+                <span className="min-w-0 truncate text-3xl font-semibold text-white sm:text-4xl">
+                  {character.name}
+                </span>
+                {character.clan === null ? null : <ClanIdentity clan={character.clan} />}
               </span>
               {/* The animal is the title, so the emblem stands where the title's
-                  word used to. */}
-              <RankEmblem rank={character.rank} className="mt-1 size-8" />
+                  word used to, under the label that names the figure. */}
+              <span className="mt-1 flex items-center gap-2">
+                <span className="mgo-label text-sm">Rank</span>
+                <RankEmblem rank={character.rank} className="size-7" />
+              </span>
             </span>
-          </Field>
-
-          <Field label="Clan">
-            {character.clan === null ? (
-              <span className="self-center text-2xl text-muted-foreground">No clan</span>
-            ) : (
-              <ClanIdentity clan={character.clan} />
-            )}
           </Field>
         </div>
 
@@ -279,7 +271,8 @@ export function CharacterDetailView({
 }
 
 /**
- * The clan a character belongs to: its name, which is also the way to its record.
+ * The clan a character belongs to: its name, beside the character's own, which is
+ * also the way to its record.
  *
  * The emblem itself is the character's portrait in the NAME cell, the emblem the
  * directory and the clan's own record put on screen, so a character who is in a clan
