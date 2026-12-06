@@ -68,7 +68,7 @@
 /* One palette: the game has no light mode, and neither does its lobby. */
 :root {
   color-scheme: dark;
-  --background: #080b0c;
+  --background: #000;
   --foreground: #e8eeee;
   --card: rgba(20, 27, 29, 0.88);
   --card-foreground: #e8eeee;
@@ -104,16 +104,6 @@
 
   html {
     background: var(--background);
-  }
-
-  body {
-    @apply bg-background font-sans text-foreground antialiased;
-    background-image:
-      linear-gradient(115deg, transparent 0 38%, rgba(111, 203, 194, 0.035) 38% 52%, transparent 52%),
-      linear-gradient(115deg, transparent 0 62%, rgba(255, 255, 255, 0.02) 62% 70%, transparent 70%),
-      radial-gradient(ellipse at 70% 30%, rgba(63, 127, 122, 0.12), transparent 60%),
-      radial-gradient(ellipse at 10% 100%, rgba(140, 77, 28, 0.12), transparent 55%);
-    background-attachment: fixed;
   }
 
   /* The CRT lines laid over the whole screen, as the game draws them. */
@@ -226,7 +216,6 @@
  */
 .mgo-sidebar {
   background: #000;
-  box-shadow: inset -12px 0 26px rgba(0, 0, 0, 0.24);
 }
 
 /*
