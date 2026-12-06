@@ -49,7 +49,10 @@ export type Clan = {
   createdAt: string | null;
   /** Members connected now; the directory sends it, the clan's record does not. */
   onlineCount?: number;
-  /** Experience of the clan's active members added up; the directory sends it. */
+  /**
+   * Experience of the clan's active members added up. The directory and the clan's
+   * own record both send it, as the same sum, so the card and the page agree.
+   */
   gradePoints?: number;
   /** Whether the clan has drawn an emblem the server can serve as a picture. */
   hasEmblem: boolean;

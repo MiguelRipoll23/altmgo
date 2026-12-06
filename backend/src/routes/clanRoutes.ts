@@ -130,6 +130,7 @@ clanRoutes.get('/clans/:identifier', requireAccount, async (context) => {
       memberCount: detail.clan.member_count,
       applicationCount: detail.clan.application_count,
       createdAt: detail.clan.created_at,
+      gradePoints: Number(detail.clan.grade_points ?? 0),
       hasEmblem: detail.clan.has_emblem,
     },
     members: detail.members.map((member) => ({

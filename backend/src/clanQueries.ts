@@ -204,7 +204,15 @@ export async function searchClans(
   `);
 }
 
-/** Reads one clan with its roster and its pending applications. */
+/**
+ * Reads one clan with its roster and its pending applications.
+ *
+ * The grade points are the same member sum the directory computes, written the same
+ * way, so a clan's own page and its card in the list cannot print two different
+ * totals for one roster. They are summed in a subquery rather than through a join on
+ * the clan for the same reason the counts are: joining the members in would multiply
+ * them by the application count, and every figure on the record would be wrong.
+ */
 export async function findClanDetail(clanIdentifier: number): Promise<ClanDetail | undefined> {
   const clans = await readRows<ClanSummaryRow>(database()`
     select
@@ -226,6 +234,12 @@ export async function findClanDetail(clanIdentifier: number): Promise<ClanDetail
         from clan_applications application
         where application.clan_id = clan.id
       ) as application_count,
+      (
+        select coalesce(sum(character.experience), 0)::bigint
+        from clans_members member
+        join characters character on character.id = member.character_id
+        where member.clan_id = clan.id and character.active
+      ) as grade_points,
       (clan.emblem is not null) as has_emblem
     from clans clan
     left join clans_members leader on leader.id = clan.leader_id

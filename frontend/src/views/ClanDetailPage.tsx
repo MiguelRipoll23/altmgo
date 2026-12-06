@@ -133,6 +133,13 @@ export function ClanDetailPage() {
  * runs to more than a few words. It is shown even when it is empty rather than
  * hidden, so a clan with no notice reads as having none rather than as having no
  * field at all.
+ *
+ * Grade points are here because the directory already prints them: a reader who
+ * sorts the list by grade points and opens the clan that came top should find the
+ * same total on its page, and a record that answered every figure about the clan
+ * except the one the list had just ordered it by would send them back to the list to
+ * check it. It is absent from a backend that predates this, and reads as a dash
+ * rather than as a clan with none.
  */
 function ClanFacts({ clan }: { clan: Clan }) {
   return (
@@ -140,6 +147,10 @@ function ClanFacts({ clan }: { clan: Clan }) {
       <dl className="grid gap-4 sm:grid-cols-2">
         <Detail label="Leader" value={clan.leaderName} />
         <Detail label="Members" value={formatNumber(clan.memberCount)} />
+        <Detail
+          label="Grade points"
+          value={clan.gradePoints === undefined ? null : formatNumber(clan.gradePoints)}
+        />
         <Detail label="Taking applications" value={clan.open ? 'Yes' : 'No'} />
         <Detail label="Notice published" value={formatDate(clan.noticeAt)} />
       </dl>
