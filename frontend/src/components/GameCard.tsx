@@ -34,6 +34,12 @@ export type Game = {
   ping: number;
   /** The room's members and their sides; absent from an older backend. */
   members?: GameMember[];
+  /**
+   * When the host last wrote the room, as the server stored it. The rooms still
+   * inside the staleness window are ordered by this, so it is what tells a reader
+   * which lobby has most recently seen activity; absent from an older backend.
+   */
+  updatedAt?: string;
 };
 
 /**

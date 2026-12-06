@@ -27,6 +27,7 @@ import {
   SelectValue,
 } from '../components/ui/select';
 import { KnownRules, ruleName } from '../lib/gameModes';
+import { sortLobbies } from '../lib/lobbies';
 import { KnownMaps, mapName } from '../lib/maps';
 import { cn } from '../lib/utils';
 
@@ -461,19 +462,12 @@ export function GamesPage() {
       }
     }
 
-    return [...byLobby.entries()]
-      .map(([name, lobbyGames]) => ({
+    return sortLobbies(
+      [...byLobby.entries()].map(([name, lobbyGames]) => ({
         name,
         games: [...lobbyGames].sort((left, right) => compareGames(left, right, order)),
-      }))
-      // The groups themselves are ordered by their busiest game, so the lobby with
-      // something worth joining in it is the one at the top. Ordering them by name
-      // instead would put an alphabetical lobby nobody plays in above a busy one,
-      // which is the opposite of what the grouping is for.
-      .sort(
-        (left, right) =>
-          right.games.length - left.games.length || left.name.localeCompare(right.name),
-      );
+      })),
+    );
   }, [filtered, order]);
 
   // How many of the filters are narrowing the list, which is what the button's

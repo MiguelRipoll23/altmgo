@@ -6,6 +6,7 @@ import { LoadingBlock, SectionHeading, formatNumber } from '../components/DataDi
 import { GameCard, type Game } from '../components/GameCard';
 import { StatusMessage } from '../components/StatusMessage';
 import { useApiResource } from '../components/useApiResource';
+import { sortLobbies } from '../lib/lobbies';
 
 /** The one request this page makes, and everything it draws. */
 type Overview = {
@@ -88,6 +89,10 @@ export function OverviewPage() {
   // table; a game whose lobby the server did not report is filed under a word
   // rather than dropped, since it is still a game somebody can join and "we could
   // not read its lobby" is a different fact from "we are hiding it".
+  //
+  // The groups are then ordered by how many people are playing in each and, where
+  // that ties, by when the lobby last saw activity, so the place with the most to
+  // join right now is the one at the top.
   const groups = new Map<string, Game[]>();
 
   for (const game of games) {
@@ -100,6 +105,10 @@ export function OverviewPage() {
       group.push(game);
     }
   }
+
+  const orderedGroups = sortLobbies(
+    [...groups.entries()].map(([name, lobbyGames]) => ({ name, games: lobbyGames })),
+  );
 
   return (
     <div className="space-y-6">
@@ -148,20 +157,20 @@ export function OverviewPage() {
             </p>
           ) : (
             <div className="space-y-8">
-              {[...groups.entries()].map(([lobby, lobbyGames]) => (
-                <section key={lobby} className="space-y-3">
+              {orderedGroups.map((group) => (
+                <section key={group.name} className="space-y-3">
                   <div className="flex items-baseline gap-2">
                     <h2 className="text-lg font-extrabold tracking-tight text-foreground">
-                      {lobby}
+                      {group.name}
                     </h2>
                     <p className="text-base text-muted-foreground tabular-nums">
-                      {formatNumber(lobbyGames.length)}{' '}
-                      {lobbyGames.length === 1 ? 'game' : 'games'}
+                      {formatNumber(group.games.length)}{' '}
+                      {group.games.length === 1 ? 'game' : 'games'}
                     </p>
                   </div>
 
                   <ul className="flex flex-col gap-3">
-                    {lobbyGames.map((game) => (
+                    {group.games.map((game) => (
                       <li key={game.id} className="min-w-0">
                         <GameCard game={game} />
                       </li>
