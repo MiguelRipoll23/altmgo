@@ -1,15 +1,26 @@
 name: Build and push altmgo-backend image
 
+# Every push to main is also the deploy. The image is built and tagged with the
+# commit's SHA, and then that tag is written into the Deployment and committed,
+# which is the change Argo CD sees. Argo compares manifests and never reads the
+# registry, so a rebuilt `:latest` under an unchanged pod template is invisible
+# to it: the Deployment would keep running the image it started with.
 on:
   push:
     branches:
       - main
 
+# Two pushes in a row must not race each other's manifest commit; a run that
+# waits is the point, so a build is never cancelled halfway through one.
+concurrency:
+  group: altmgo-backend-image
+  cancel-in-progress: false
+
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
       packages: write
     steps:
       - name: Checkout repository
@@ -39,6 +50,53 @@ jobs:
           file: Dockerfile
           push: true
           platforms: linux/amd64,linux/arm64
-          tags: ghcr.io/miguelripoll23/altmgo-backend:latest
+          tags: |
+            ghcr.io/miguelripoll23/altmgo-backend:sha-${{ github.sha }}
+            ghcr.io/miguelripoll23/altmgo-backend:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      # The half of the deploy that reaches the cluster. The manifest is taken
+      # from the latest main rather than from this run's checkout, so a push that
+      # landed while this image was building is not overwritten; a rejected push
+      # is retried against the newer main for the same reason.
+      - name: Point the Deployment at the image this run built
+        env:
+          IMAGE: ghcr.io/miguelripoll23/altmgo-backend:sha-${{ github.sha }}
+        run: |
+          set -euo pipefail
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          for attempt in 1 2 3; do
+            git fetch --depth=1 origin main
+            git checkout -B backend-image origin/main
+
+            sed -i -E "s|^([[:space:]]*image: )ghcr\.io/miguelripoll23/altmgo-backend(:[^[:space:]]*)?[[:space:]]*$|\1${IMAGE}|" \
+              deploy/backend/deployment.yaml
+
+            # A silent miss would leave every run reporting success while the
+            # Deployment kept naming the image it already had.
+            grep -q "image: ${IMAGE}" deploy/backend/deployment.yaml || {
+              echo "deploy/backend/deployment.yaml does not name an altmgo-backend image to rewrite." >&2
+              exit 1
+            }
+
+            if git diff --quiet -- deploy/backend/deployment.yaml; then
+              echo "deployment.yaml already names ${IMAGE}."
+              exit 0
+            fi
+
+            git add deploy/backend/deployment.yaml
+            git commit -m "deploy: run altmgo-backend at sha-${GITHUB_SHA:0:7}"
+
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+
+            echo "Push rejected; retrying against the newer main (attempt ${attempt})."
+            sleep 5
+          done
+
+          exit 1

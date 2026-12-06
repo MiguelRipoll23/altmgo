@@ -93,21 +93,13 @@ The site and the API are deployed separately.
 command and the output directory, and the only rewrite sends every path to `index.html` so a deep
 link like `/dashboard` loads the site. No environment variables are required.
 
-**Backend (k3s).**
-
-1. Build the image from the repository root and load it into the cluster's containerd:
-   ```sh
-   docker build -t mgo2-web-backend:local .
-   docker save mgo2-web-backend:local | sudo k3s ctr images import -
-   ```
-2. Create the `mgo2-web-secrets` secret if it does not exist yet (see the comments in
-   `deploy/backend/kustomization.yaml`).
-3. Apply the Deployment and Service:
-   ```sh
-   sudo kubectl apply -f deploy/backend/kustomization.yaml
-   ```
-   The Service is a `LoadBalancer` on the node's address, port 9090, over plain HTTP. A Tailscale
-   Funnel publishes it on 10000, and the Funnel is the only thing terminating TLS in front of it.
+**Backend (k3s).** Argo CD deploys it from `deploy/`, so a push to `main` is the whole deploy: CI
+builds `ghcr.io/miguelripoll23/altmgo-backend:sha-<commit>` and writes that tag into
+`deploy/backend/deployment.yaml`, and Argo syncs the changed pod template onto the new image. Nothing
+has to be restarted by hand. The secrets it reads, the registry credential, and a no-registry build
+for a cluster that cannot pull are in `deploy/README.md`. The Service is a `LoadBalancer` on the
+node's address, port 9090, over plain HTTP; a Tailscale Funnel publishes it on 10000 and is the only
+thing terminating TLS in front of it.
 
 ## Publishing the address
 

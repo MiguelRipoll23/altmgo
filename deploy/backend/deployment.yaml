@@ -4,10 +4,11 @@
 # https://raspberrypi.tailbb45e2.ts.net:10000 through the Tailscale Funnel, so every call is cross-origin and carries the
 # `/api` prefix the app routes.
 #
-# The image is built from the repository root
-# (`docker build -t altmgo-backend:latest .`) and loaded into k3s's containerd,
-# so it is referenced by a local tag and never pulled. The API listens on the
-# container's port 9090 over plain HTTP.
+# The image is built and pushed by CI on every push to `main`, tagged with that
+# commit's SHA, and the workflow writes that tag into the line below. That commit
+# is what makes Argo CD roll this Deployment: Argo compares manifests and never
+# reads the registry, so a new image under an unchanged pod template would go
+# unnoticed. The API listens on the container's port 9090 over plain HTTP.
 #
 # The Deployment reads a secret named altmgo-secrets with two keys:
 #   DATABASE_URL  a standard postgresql:// URL (the game's Postgres)
@@ -46,7 +47,7 @@ spec:
       containers:
         - name: altmgo-backend
           image: ghcr.io/miguelripoll23/altmgo-backend:latest
-          imagePullPolicy: Always
+          imagePullPolicy: IfNotPresent
           ports:
             - name: http
               containerPort: 9090

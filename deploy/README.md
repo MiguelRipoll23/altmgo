@@ -58,8 +58,15 @@ change.
 
 ## How an image reaches the cluster
 
-`.github/workflows/docker-build-push-backend.yaml` builds the `Dockerfile` and
-pushes `ghcr.io/miguelripoll23/altmgo-backend:latest` on every push to `main`.
+`.github/workflows/docker-build-push-backend.yaml` builds the `Dockerfile` on
+every push to `main` and pushes two tags: `ghcr.io/miguelripoll23/altmgo-backend`
+with that commit's SHA, and `:latest` for anything that wants the newest build.
+It then writes the SHA tag into `deploy/backend/deployment.yaml` and commits it.
+That second commit is what deploys the image: Argo CD compares manifests against
+the cluster and never reads the registry, so a rebuilt `:latest` under an
+unchanged pod template is a change it cannot see, and the Deployment would keep
+running the image it started with until somebody restarted it.
+
 The package is private, so the namespace needs a pull credential for kubelet to
 fetch it:
 
@@ -73,17 +80,21 @@ kubectl -n altmgo create secret docker-registry ghcr-pull \
 and the Deployment names it in `imagePullSecrets`. Without that, the pod stops at
 `ErrImagePull` with `403 Forbidden`.
 
-The Deployment runs with `imagePullPolicy: IfNotPresent`, so a node that already
-holds the tag keeps its copy and `:latest` from CI is not fetched again. Move the
-local copy out of the way, or set the policy to `Always` now that the pull
-credential exists, for a pushed image to be picked up on restart.
+The Deployment names the SHA tag and runs `imagePullPolicy: IfNotPresent`, so a
+new commit's pod pulls that image once and a node keeps the copy it already has.
+Rolling back is reverting the commit that named the tag: the previous image is
+still in the registry under its own SHA, and Argo syncs the reverted manifest.
+The pull credential still has to be in place, because a tag the node has never
+seen is fetched the first time a pod asks for it.
 
 A cluster with no registry access can take the image locally instead, which is
-the same content the workflow publishes:
+the same content the workflow publishes — tagged with the commit the manifest
+names, since that is the tag the Deployment asks for:
 
 ```sh
-docker build -t ghcr.io/miguelripoll23/altmgo-backend:latest .
-docker save ghcr.io/miguelripoll23/altmgo-backend:latest | sudo k3s ctr -n k8s.io images import -
+commit=sha-$(git rev-parse HEAD)
+docker build -t ghcr.io/miguelripoll23/altmgo-backend:"$commit" .
+docker save ghcr.io/miguelripoll23/altmgo-backend:"$commit" | sudo k3s ctr -n k8s.io images import -
 ```
 
 ## Settings
