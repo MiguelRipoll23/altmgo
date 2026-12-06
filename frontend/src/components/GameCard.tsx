@@ -146,19 +146,15 @@ function Field({ label, wide = false, children }: { label: string; wide?: boolea
   );
 }
 
-/**
- * The mean level of everyone in the room, bots included; a dash when it is empty.
- *
- * A bot is seated in the room as a real character and is listed as one, so it is
- * counted like one: the figure is the room's level rather than the level of the
- * people in it.
- */
+/** The mean level of the room's players, bots left out; a dash when none is in. */
 function averageLevel(members: GameMember[]): string {
-  if (members.length === 0) {
+  const players = members.filter((member) => !member.bot);
+
+  if (players.length === 0) {
     return '—';
   }
 
-  const total = members.reduce((sum, member) => sum + characterLevel(member.experience), 0);
+  const total = players.reduce((sum, member) => sum + characterLevel(member.experience), 0);
 
-  return formatNumber(Math.round(total / members.length));
+  return formatNumber(Math.round(total / players.length));
 }

@@ -379,23 +379,6 @@
   --team: var(--color-mgo-steel);
 }
 
-/*
- * The panel one side's members sit in: the side's own colour, held back to a
- * tinted glass so the white names over it stay readable, and a border of the same
- * colour a shade brighter. Red and blue are the two halves of a match, so they
- * fill their panels rather than being a strip on a neutral card.
- */
-.mgo-team-panel {
-  background:
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--team) 18%, transparent),
-      rgba(0, 0, 0, 0.22) 45%,
-      rgba(0, 0, 0, 0.3)
-    );
-  border: 1px solid color-mix(in srgb, var(--team) 45%, transparent);
-}
-
 .mgo-team-header {
   background: linear-gradient(
     90deg,
