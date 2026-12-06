@@ -306,8 +306,6 @@
  * x + y = 8px lies 5.66px from the corner along the diagonal; everything nearer
  * the corner is clipped away, so the line starts right on the cut and runs 2px
  * inward from it, a touch heavier than the straight edges so it reads as one.
- * This is the fallback only: where corner-shape is supported the border draws
- * the cut itself and the gradient is dropped, below.
  */
 .mgo-cut-small.border {
   background-image: linear-gradient(
@@ -325,21 +323,22 @@
  * corner-shape bevels a corner that border-radius has rounded, over the same
  * diagonal the clips above cut: (10px, 0) to (0, 10px) for a selection, (8px, 0)
  * to (0, 8px) for a button. Unlike a clip it reshapes the element itself, so the
- * border, the focus ring and the shadows follow the cut instead of being cut
- * with it — which is what the clip has to work around, with pseudo-element
- * layers and a redrawn cut edge. Chrome and Edge 139+, Safari 27.3; elsewhere the
- * clip-path rules above stand.
+ * focus ring and the shadows follow the cut instead of being cut with it — which
+ * is what the clip has to work around, with pseudo-element layers and a redrawn
+ * cut edge. Chrome and Edge 139+, Safari 27.3; elsewhere the clip-path rules
+ * above stand.
+ *
+ * A bordered shape is left out. A clip cuts its border off at the corner, but a
+ * bevel leaves that edge to the browser to paint, and the diagonal comes out at
+ * a weight the straight 1px edges do not share — visibly so in Safari. The clip
+ * and its redrawn edge are tuned and look the same everywhere, so a shape with a
+ * cut border keeps them in every browser.
  */
 @supports (corner-shape: bevel) {
-  .mgo-cut-small {
+  .mgo-cut-small:not(.border) {
     clip-path: none;
     border-top-left-radius: 8px;
     corner-shape: bevel;
-  }
-
-  /* The cut edge is the border's own now, so the redrawn diagonal goes away. */
-  .mgo-cut-small.border {
-    background-image: none;
   }
 
   .mgo-selected::before,

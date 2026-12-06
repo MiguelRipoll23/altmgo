@@ -64,7 +64,7 @@ export function DashboardShell({
           drawerOpen ? 'translate-x-0' : '-translate-x-full',
         )}
       >
-        <div className="flex items-start justify-between gap-3 pl-9">
+        <div className="flex items-start justify-between gap-3">
           <p className="mgo-title text-2xl">
             <span className="text-mgo-orange">Alt</span>MGO
           </p>
