@@ -94,6 +94,14 @@ const TransparentFlag = 0x40;
  * So: bit 6 set means index 0 is a hole. Bit 6 clear means index 0 is an ordinary
  * colour the clan drew with — the two emblems on the live server are both flag
  * 0x80, and those are shown exactly as stored.
+ *
+ * The picture is the block rotated half a turn. The client's decoder copies the
+ * packed indices into its 32x32 texture in block order with no flip
+ * (`UploadClanEmblemTexturePixels` at 0x00c5df80), and draws that texture with its
+ * first row at the bottom of the plaque and its first column at the right: an
+ * emblem stored top row first, left pixel first, comes out upside down and
+ * mirrored in game. So the stored order is bottom row first and right pixel first,
+ * and the loop below walks both axes in reverse.
  */
 export function decodeEmblem(emblem: Uint8Array): EmblemImage {
   // Copied rather than indexed in place so the reads below are total: the caller
@@ -105,10 +113,12 @@ export function decodeEmblem(emblem: Uint8Array): EmblemImage {
 
   for (let y = 0; y < Height; y++) {
     for (let x = 0; x < Width; x++) {
-      const packed = block.readUInt8(PixelsOffset + y * (Width / 2) + (x >> 1));
+      const row = Height - 1 - y;
+      const storedX = Width - 1 - x;
+      const packed = block.readUInt8(PixelsOffset + row * (Width / 2) + (storedX >> 1));
       const high = packed >> 4;
       const low = packed & 0x0f;
-      const index = (x % 2 === 0) === EmblemLeftNibbleIsHigh ? high : low;
+      const index = (storedX % 2 === 0) === EmblemLeftNibbleIsHigh ? high : low;
 
       const at = PaletteOffset + index * 3;
       const target = (y * Width + x) * 4;

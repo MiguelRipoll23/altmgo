@@ -111,6 +111,11 @@ routes.
   perimeter at 140 rather than 212, and keeps the hand-painted red in the `test name` emblem as one
   connected blob of 124 pixels rather than six pieces. `EmblemLeftNibbleIsHigh` is the one line to
   change if an emblem ever renders mirrored against the game.
+- **The stored picture is rotated half a turn.** The client copies the packed indices into its 32×32
+  texture in block order with no flip and draws that texture with its first row at the bottom of the
+  plaque and its first column at the right, so block row 0 is the bottom row of the picture and the
+  first pixel of a row is that row's rightmost. Decoding walks both axes in reverse; an emblem stored
+  the other way up renders upside down and mirrored in game, which is how this was found.
 - **The emblem is its own route because an `<img>` cannot sign in.** The image a browser fetches by
   URL would carry no `Authorization` header, so the card fetches the PNG as a blob and shows it from
   an object URL. The directory carries only a `hasEmblem` boolean, since inlining ~700 characters of
