@@ -71,7 +71,15 @@ export type ClanSummaryRow = {
 export type ClanMemberRow = {
   character_id: number;
   name: string;
+  /** The member's position in the clan, which is the clan's own ordering. */
   rank: number;
+  /**
+   * The animal rank the character wears, which is a different thing from the
+   * position above: `rank` is where the clan put them, this is the title the game
+   * gave them. It is read so the roster can draw the character's emblem beside
+   * their name, the way a profile does.
+   */
+  character_rank: number;
   is_leader: boolean;
 };
 
@@ -249,6 +257,7 @@ export async function findClanDetail(clanIdentifier: number): Promise<ClanDetail
       character.id as character_id,
       character.name,
       member.rank,
+      character.rank as character_rank,
       (member.id = clan.leader_id) as is_leader
     from clans_members member
     join characters character on character.id = member.character_id

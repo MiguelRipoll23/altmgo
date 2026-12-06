@@ -2,6 +2,7 @@
 
 import { useParams } from 'next/navigation';
 import { ClanEmblem } from '../components/ClanEmblem';
+import { RankEmblem } from '../components/RankEmblem';
 import {
   DataTable,
   LoadingBlock,
@@ -16,6 +17,7 @@ import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
+import { characterTitle } from '../lib/game';
 import type { Clan, ClanMember, ClanProfile } from './ClansPage';
 
 /**
@@ -88,11 +90,25 @@ export function ClanDetailPage() {
             empty="This clan has no members."
             columns={[
               {
+                // Each member is drawn with the emblem of the animal rank they wear,
+                // as mgo2pc.com draws its rosters: the picture is the rank a player
+                // recognises at a glance, and a row of names alone asks a reader to
+                // know every member to see who is who. The animal's name sits under
+                // the character's own, because the emblem is a drawing at 32px and
+                // an animal is a word before it is a picture.
                 header: 'Character',
                 cell: (row: ClanMember) => (
-                  <span className="flex items-center gap-2">
-                    <span className="font-medium text-foreground">{row.name}</span>
-                    {row.isLeader ? <Badge>leader</Badge> : null}
+                  <span className="flex items-center gap-3">
+                    <RankEmblem rank={row.characterRank ?? 0} className="size-8" />
+                    <span className="flex min-w-0 flex-col">
+                      <span className="flex items-center gap-2">
+                        <span className="font-medium text-foreground">{row.name}</span>
+                        {row.isLeader ? <Badge>leader</Badge> : null}
+                      </span>
+                      <span className="text-sm text-muted-foreground">
+                        {characterTitle(row.characterRank ?? 0)}
+                      </span>
+                    </span>
                   </span>
                 ),
               },
