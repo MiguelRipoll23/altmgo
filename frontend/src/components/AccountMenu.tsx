@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronsUpDown, LogOut } from 'lucide-react';
+import { LogOut } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { clearSessionToken } from '../session';
 import {
@@ -23,7 +23,7 @@ export function AccountMenu({ accountName }: { accountName: string | null }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        className="mgo-player-card group flex w-full min-w-0 cursor-pointer items-center gap-3 px-3 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="mgo-player-card flex w-full min-w-0 cursor-pointer items-center gap-3 px-3 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         aria-label={accountName === null ? 'My Account' : `My Account, ${accountName}`}
       >
         <span
@@ -39,11 +39,6 @@ export function AccountMenu({ accountName }: { accountName: string | null }) {
             {accountName ?? 'Guest'}
           </span>
         </span>
-
-        <ChevronsUpDown
-          className="size-4 shrink-0 text-mgo-teal transition-colors group-hover:text-white"
-          aria-hidden="true"
-        />
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end" className="w-56">
