@@ -64,20 +64,29 @@ export function DashboardShell({
           drawerOpen ? 'translate-x-0' : '-translate-x-full',
         )}
       >
-        <div className="flex items-start justify-between gap-3">
-          <p className="mgo-title text-2xl">
-            <span className="text-mgo-orange-bright">Alt</span>MGO
-          </p>
+        <header className="mgo-sidebar-header">
+          <div className="mgo-sidebar-header-bar flex items-center gap-2 px-3 py-1">
+            <span className="mgo-sidebar-header-badge px-2 font-display text-[0.65rem] font-extrabold uppercase tracking-wider">
+              MGO
+            </span>
+            <span className="truncate font-display text-xs font-extrabold uppercase tracking-[0.12em] text-white/90">
+              Lobby
+            </span>
 
-          <button
-            type="button"
-            onClick={() => setDrawerOpen(false)}
-            className="p-1 text-muted-foreground hover:text-foreground lg:hidden"
-            aria-label="Close the menu"
-          >
-            <X className="size-5" />
-          </button>
-        </div>
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(false)}
+              className="ml-auto p-0.5 text-white/70 hover:text-white lg:hidden"
+              aria-label="Close the menu"
+            >
+              <X className="size-5" />
+            </button>
+          </div>
+
+          <p className="mgo-title px-3 py-2 text-2xl">
+            <span className="text-mgo-orange">Alt</span>MGO
+          </p>
+        </header>
 
         <SidebarNav sections={sections} />
 
