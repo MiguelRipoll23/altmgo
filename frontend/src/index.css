@@ -192,22 +192,13 @@
   background: linear-gradient(90deg, rgba(240, 145, 58, 0.85), rgba(140, 77, 28, 0.4));
 }
 
-/* The sidebar's header, in the Online News palette: the channel's slate bar over
-   the card's dark slate body, with the same light badge and border. */
+/* The sidebar's header, in the Online News palette: the card's dark slate body,
+   closed with the news border. */
 .mgo-sidebar-header {
   overflow: hidden;
   background: #2c3537;
   border-bottom: 1px solid rgba(255, 255, 255, 0.15);
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
-}
-
-.mgo-sidebar-header-bar {
-  background: #5d7b80;
-}
-
-.mgo-sidebar-header-badge {
-  background: #86a9ad;
-  color: #0d1416;
 }
 
 /* The player's card at the foot of the menu: a dark plate with a teal edge. */
