@@ -1,16 +1,16 @@
 'use client';
 
-import { Gamepad2, LockKeyhole, Settings2, Users } from 'lucide-react';
+import { LockKeyhole } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ApiError, apiRequest, describeError } from '../api';
 import { formatNumber } from '../components/DataDisplay';
 import { EditSettingsLink } from '../components/EditSettingsLink';
 import { MapPlate } from '../components/MapPlate';
+import { PageTabs } from '../components/PageTabs';
 import { PingIndicator } from '../components/PingIndicator';
 import { StatusMessage } from '../components/StatusMessage';
 import type { Game } from '../components/GameCard';
 import { TeamRoster, type RosterBot, type RosterPlayer } from '../components/game/TeamRoster';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { characterLevel } from '../lib/game';
 import { ruleName } from '../lib/gameModes';
 import { mapName } from '../lib/maps';
@@ -18,6 +18,16 @@ import { cn } from '../lib/utils';
 import { readSessionToken } from '../session';
 
 type GameRound = { rule: number; map: number; flag: number };
+
+/** Which of a game's three views is being read. */
+export type GameArea = 'teams' | 'playlist' | 'settings';
+
+/** What each view is called, as the tab names it. */
+const AreaLabels: Record<GameArea, string> = {
+  teams: 'Teams',
+  playlist: 'Map & rules',
+  settings: 'Settings',
+};
 
 /**
  * How often the page reads the game again while it is open.
@@ -69,13 +79,21 @@ function settingState(value: boolean | undefined): string {
  * The figures band is the game's own Join Game footer: MAP, RULE, DEDICATED,
  * PASSWORD, PLAYER, AVG. LEVEL, PING and HOST, stencilled in teal over each
  * value.
+ *
+ * Teams, Map & rules and Settings are three addresses rather than three panels
+ * under one: each is a view of the same record, and a reader who reloads or
+ * shares the page should come back to the view they were reading. The first is
+ * the bare game path, so the address the games list has always linked to still
+ * opens the room it names.
  */
 export function GameDetailView({
   identifier,
+  area = 'teams',
   game: initialGame,
   error: initialError,
 }: {
   identifier: string;
+  area?: GameArea;
   game: GameDetails | null;
   error: string | null;
 }) {
@@ -150,6 +168,7 @@ export function GameDetailView({
   const rule = currentRound?.rule ?? game.rule;
   const map = currentRound?.map ?? game.map;
   const bots = game.bots ?? [];
+  const gamePath = `/dashboard/games/${encodeURIComponent(identifier)}`;
 
   return (
     <div className="space-y-6">
@@ -194,39 +213,27 @@ export function GameDetailView({
         )}
       </section>
 
-      <Tabs defaultValue="teams">
-        <TabsList>
-          <TabsTrigger value="teams">
-            <Users className="size-4" aria-hidden="true" />
-            Teams
-          </TabsTrigger>
-          <TabsTrigger value="playlist">
-            <Gamepad2 className="size-4" aria-hidden="true" />
-            Map &amp; rules
-          </TabsTrigger>
-          <TabsTrigger value="settings">
-            <Settings2 className="size-4" aria-hidden="true" />
-            Settings
-          </TabsTrigger>
-        </TabsList>
+      <PageTabs
+        label="Sections of this game"
+        tabs={[
+          { to: gamePath, label: AreaLabels.teams },
+          { to: `${gamePath}/playlist`, label: AreaLabels.playlist },
+          { to: `${gamePath}/host-settings`, label: AreaLabels.settings },
+        ]}
+      />
 
-        <TabsContent value="teams">
-          <TeamRoster
-            rule={rule}
-            hostIdentifier={game.hostIdentifier}
-            players={game.roster}
-            bots={bots}
-          />
-        </TabsContent>
+      {area === 'teams' ? (
+        <TeamRoster
+          rule={rule}
+          hostIdentifier={game.hostIdentifier}
+          players={game.roster}
+          bots={bots}
+        />
+      ) : null}
 
-        <TabsContent value="playlist">
-          <Playlist rotation={game.rotation} current={game.currentGame} />
-        </TabsContent>
+      {area === 'playlist' ? <Playlist rotation={game.rotation} current={game.currentGame} /> : null}
 
-        <TabsContent value="settings">
-          <HostSettings game={game} />
-        </TabsContent>
-      </Tabs>
+      {area === 'settings' ? <HostSettings game={game} /> : null}
     </div>
   );
 }
