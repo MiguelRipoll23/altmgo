@@ -11,7 +11,6 @@ import {
   MaximumLevel,
   characterGrade,
   characterLevelProgress,
-  characterTitle,
   nextGrade,
 } from '../lib/game';
 import { ruleName } from '../lib/gameModes';
@@ -73,15 +72,15 @@ function playTime(seconds: number): string {
  * REWARD and TIME, the comment, and the battle record paged by rule.
  *
  * Grade and rank are two different things and are drawn as two: the rampant emblem
- * with the animal's name beside the character's own name, and the letter grade on
- * its own in the figures band, with how many points the next letter takes. That is
- * how mgo2pc.com splits them, and the split is what the game means — the animal is
- * the title the character wears and the letter is what its points are worth.
+ * under the character's own name, and the letter grade on its own in the figures
+ * band, with how many points the next letter takes. That is how mgo2pc.com splits
+ * them, and the split is what the game means — the animal is the title the character
+ * wears and the letter is what its points are worth.
  *
- * The clan is drawn as the clan, not as a word: its emblem beside its name, the same
- * emblem the directory puts on its card, because a clan is recognised by its emblem
- * before its name is read. The name leads to the clan's own record when the answer
- * carries its id.
+ * The clan is drawn as the clan, not as a word: its emblem is the character's
+ * portrait, the same emblem the directory puts on its card, because a clan is
+ * recognised by its emblem before its name is read. The name in the CLAN cell leads
+ * to the clan's own record when the answer carries its id.
  *
  * The external address is the one thing on this page a player can change, and it is
  * here rather than only on the list because a player who has opened a character to
@@ -137,22 +136,21 @@ export function CharacterDetailView({
       <section className="mgo-panel">
         <div className="grid gap-px bg-border/50 sm:grid-cols-[2fr_1fr]">
           <Field label="Name">
-            <RankEmblem rank={character.rank} className="size-20" />
+            {character.clan === null || character.clan.id === undefined ? null : (
+              <ClanEmblem
+                clanId={character.clan.id}
+                name={character.clan.name}
+                hasEmblem={character.clan.hasEmblem === true}
+                size="size-20"
+              />
+            )}
             <span className="ml-3 flex min-w-0 flex-col self-center">
               <span className="truncate text-3xl font-semibold text-white sm:text-4xl">
                 {character.name}
               </span>
-              <span className="mt-1 flex items-baseline gap-2">
-                <span className="mgo-label text-sm">Rank</span>
-                <span
-                  className={cn(
-                    'text-lg',
-                    character.rank === 0 ? 'text-muted-foreground' : 'text-white',
-                  )}
-                >
-                  {characterTitle(character.rank)}
-                </span>
-              </span>
+              {/* The animal is the title, so the emblem stands where the title's
+                  word used to. */}
+              <RankEmblem rank={character.rank} className="mt-1 size-8" />
             </span>
           </Field>
 
@@ -281,15 +279,13 @@ export function CharacterDetailView({
 }
 
 /**
- * The clan a character belongs to: its emblem, and its name over the emblem.
+ * The clan a character belongs to: its name, which is also the way to its record.
  *
- * The emblem is the clan's own drawing, the one the directory and the clan's record
- * put on screen, so a character who is in a clan is identified the same way here as
- * the clan is. It is fetched from the clan's endpoint, which is why the character's
- * read carries the clan's id and not only its name.
- *
- * The row is a link to the clan's record — a reader looking at a character's clan is
- * one click from its roster — and plain text when the answer has no id to link to.
+ * The emblem itself is the character's portrait in the NAME cell, the emblem the
+ * directory and the clan's own record put on screen, so a character who is in a clan
+ * is identified the same way here as the clan is. The row is a link to the clan's
+ * record — a reader looking at a character's clan is one click from its roster — and
+ * plain text when the answer has no id to link to.
  */
 function ClanIdentity({ clan }: { clan: ClanSummary }) {
   const label = <span className="min-w-0 truncate">{clan.name}</span>;
@@ -305,12 +301,6 @@ function ClanIdentity({ clan }: { clan: ClanSummary }) {
       href={`/dashboard/clans/${clan.id}`}
       className="flex min-w-0 items-center gap-3 self-center text-2xl text-white transition-colors hover:text-mgo-orange"
     >
-      <ClanEmblem
-        clanId={clan.id}
-        name={clan.name}
-        hasEmblem={clan.hasEmblem === true}
-        size="size-12"
-      />
       {label}
     </Link>
   );

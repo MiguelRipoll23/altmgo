@@ -10,8 +10,8 @@ import { cn } from '../lib/utils';
  * between the two pages would see the rank change shape.
  *
  * A rank the site publishes no artwork for draws nothing rather than a placeholder.
- * The name is always written beside it — the emblem is the rank's picture, not its
- * only statement — so a missing one leaves a shorter line, not a gap where a face
+ * It stands where the worn title's word used to, under the character's name, and the
+ * animal is the title: a missing one leaves a shorter line, not a gap where a face
  * should be.
  */
 export function RankEmblem({ rank, className }: { rank: number; className?: string }) {

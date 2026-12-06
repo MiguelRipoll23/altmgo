@@ -9,12 +9,7 @@ import { RankEmblem } from '../components/RankEmblem';
 import { StatusMessage } from '../components/StatusMessage';
 import { useApiResource } from '../components/useApiResource';
 import { Badge } from '../components/ui/badge';
-import {
-  MaximumLevel,
-  characterGrade,
-  characterLevelProgress,
-  characterTitle,
-} from '../lib/game';
+import { MaximumLevel, characterGrade, characterLevelProgress } from '../lib/game';
 
 /**
  * One of the caller's own characters, as the game would draw it.
@@ -46,14 +41,17 @@ type OwnedCharacter = {
  * so the page is showing the same character the client would, and the derivations
  * live in one module beside the tables they walk.
  *
- * The rank is drawn as its animal and as the animal's own emblem, and the emblem is
- * the card's portrait rather than a mark in a row of figures. That is how the
- * client's Personal Stats header reads — the badge, the name, and the title under
- * it — and it is what makes a list of characters scannable: the animal is the one
- * thing about a character that is recognised by sight before anything on the card
- * is read, and an emblem 20px across in a metadata line is a detail on a card
- * instead of the card's face. A character with no emblem draws none, as it does on
- * the detail page, rather than a placeholder face.
+ * The clan is drawn as its emblem, and the emblem is the card's portrait rather
+ * than a mark in a row of figures: a character is recognised by the clan they wear
+ * before anything on the card is read, and a square 24px across in a metadata line
+ * is a detail on a card instead of the card's face. A character in no clan draws no
+ * portrait, as a clan that has drawn no emblem draws the flag the directory's cards
+ * draw.
+ *
+ * The rank is drawn as its animal emblem where the worn title used to be written,
+ * under the character's name. The animal is the title, so the picture is the whole
+ * statement and the word beside it was the same fact said twice; a character with
+ * no emblem draws nothing there, leaving a shorter line rather than a gap.
  *
  * The grade is the letter the same points are worth on the ladder the site stamps a
  * character with, which is a coarser ladder than the level: two characters on the
@@ -63,12 +61,10 @@ type OwnedCharacter = {
  * on the card that is a rating rather than a quantity, and a rating reads as one
  * when it is set apart from the numbers beside it.
  *
- * The clan is drawn as its emblem and its name, the emblem the directory's cards and
- * the clan's own page draw. A card is where that emblem earns its place most: a list
- * of a player's characters is a list of the clans they belong to as much as of the
- * animals they wear, and a clan is recognised by the square it drew before its name
- * is read. It is a 24px chip here rather than the card's portrait, because the
- * portrait belongs to the character and the clan is a fact about them.
+ * The clan's name is written out beside the character's own, on the badge the
+ * directory's cards use, and the emblem itself is the portrait above it — a list of
+ * a player's characters is a list of the clans they belong to, and a clan is
+ * recognised by the square it drew before its name is read.
  *
  * The characters are cards rather than a table, on the same reasoning as the
  * Survival teams and the tournament's fixtures: a character is a handful of figures
@@ -130,9 +126,16 @@ export function MyCharactersPage() {
                 className="flex flex-1 flex-col gap-4 px-4 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
               >
                 <div className="flex items-start gap-3">
-                  {/* The animal is the card's face, as it is the badge on the stats
-                      screen. */}
-                  <RankEmblem rank={character.rank} className="size-14" />
+                  {/* The clan is the card's face: a character is recognised by the
+                      square their clan drew before anything is read. */}
+                  {character.clan === null || character.clan.id === undefined ? null : (
+                    <ClanEmblem
+                      clanId={character.clan.id}
+                      name={character.clan.name}
+                      hasEmblem={character.clan.hasEmblem === true}
+                      size="size-14"
+                    />
+                  )}
 
                   <div className="min-w-0 flex-1">
                     <h2 className="truncate text-lg font-extrabold tracking-tight text-white">
@@ -140,36 +143,19 @@ export function MyCharactersPage() {
                     </h2>
 
                     <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <span
-                        className={
-                          character.rank === 0
-                            ? 'font-label text-sm uppercase tracking-[0.14em] text-muted-foreground'
-                            : 'font-label text-sm uppercase tracking-[0.14em] text-mgo-teal'
-                        }
-                      >
-                        {characterTitle(character.rank)}
-                      </span>
+                      {/* The animal is the title, so the emblem stands where the
+                          title's word used to. */}
+                      <RankEmblem rank={character.rank} className="size-6" />
 
                       {character.clan === null ? null : (
-                        <span className="flex min-w-0 items-center gap-2">
-                          {character.clan.id === undefined ? null : (
-                            <ClanEmblem
-                              clanId={character.clan.id}
-                              name={character.clan.name}
-                              hasEmblem={character.clan.hasEmblem === true}
-                              size="size-6"
-                            />
-                          )}
-
-                          {/* `verbatim`: a clan names itself, so the badge shows the
-                              name as its owner wrote it rather than shouting it. The
-                              badge's uppercase is right for the states the dashboard
-                              words itself and wrong for the one thing on this card a
-                              person typed. */}
-                          <Badge variant="secondary" verbatim className="max-w-full truncate">
-                            {character.clan.name}
-                          </Badge>
-                        </span>
+                        /* `verbatim`: a clan names itself, so the badge shows the
+                            name as its owner wrote it rather than shouting it. The
+                            badge's uppercase is right for the states the dashboard
+                            words itself and wrong for the one thing on this card a
+                            person typed. */
+                        <Badge variant="secondary" verbatim className="max-w-full truncate">
+                          {character.clan.name}
+                        </Badge>
                       )}
                     </div>
                   </div>
