@@ -45,8 +45,8 @@ export function SidebarNav({ sections }: { sections: SidebarSection[] }) {
   const selected = currentSection(sections, pathname);
 
   return (
-    <nav aria-label="Main menu" className="flex min-h-0 flex-col gap-1">
-      <div className="flex min-h-0">
+    <nav aria-label="Main menu" className="flex min-h-0 flex-1 flex-col gap-1">
+      <div className="flex min-h-0 flex-1">
         <ul className="mgo-menu flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain pb-2 pr-2">
           {sections.map((section) => {
             const isSelected = section === selected;

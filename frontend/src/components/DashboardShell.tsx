@@ -60,7 +60,7 @@ export function DashboardShell({
       <aside
         id="frame-navigation"
         className={cn(
-          'mgo-sidebar fixed inset-y-0 left-0 z-50 flex w-72 max-w-[88vw] flex-col gap-3 px-4 py-5 transition-transform duration-200 ease-out lg:translate-x-0',
+          'mgo-sidebar fixed inset-y-0 left-0 z-50 flex w-72 max-w-[88vw] flex-col transition-transform duration-200 ease-out lg:translate-x-0',
           drawerOpen ? 'translate-x-0' : '-translate-x-full',
         )}
       >
@@ -88,10 +88,12 @@ export function DashboardShell({
           </p>
         </header>
 
-        <SidebarNav sections={sections} />
+        <div className="flex min-h-0 flex-1 flex-col gap-3 px-4 py-5">
+          <SidebarNav sections={sections} />
 
-        <div className="mt-auto">
-          <AccountMenu accountName={accountName} />
+          <div className="mt-auto">
+            <AccountMenu accountName={accountName} />
+          </div>
         </div>
       </aside>
 
