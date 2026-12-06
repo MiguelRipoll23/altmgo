@@ -59,7 +59,9 @@ export async function listGameMembers(
       name: player.name,
       team: player.is_bot ? sideOf(player.team) : player.team,
       bot: player.is_bot,
-      experience: player.is_bot ? 0 : player.experience,
+      // A bot is a character like any other, so its level is read from the same
+      // column a player's is: the card lists it as a player, level and all.
+      experience: player.experience,
     });
   }
 
