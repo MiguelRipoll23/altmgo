@@ -82,7 +82,11 @@ export function ClanEmblem({
       className={`flex shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-muted/20 ${size} ${className}`}
     >
       {source === null ? (
-        <Flag className="size-8 text-muted-foreground/50" aria-hidden="true" />
+        /* Half the band rather than a fixed size: the emblem is drawn from a 24px
+           chip on a character's card to a 96px square on the clan's own page, and
+           one icon size cannot sit in both — 32px overflows the chip and is lost
+           in the square. */
+        <Flag className="size-1/2 text-muted-foreground/50" aria-hidden="true" />
       ) : (
         <img
           src={source}

@@ -5,6 +5,7 @@ import { type FormEvent, useState } from 'react';
 import { apiRequest, describeError } from '../api';
 import { detectExternalAddress } from '../externalAddress';
 import { readSessionToken } from '../session';
+import { cn } from '../lib/utils';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 
@@ -22,11 +23,18 @@ export function CharacterAddressEditor({
   characterId,
   address,
   onChanged,
+  className,
 }: {
   characterId: number;
   /** `ip:port`, or null when the character has no connection row yet. */
   address: string | null;
   onChanged: () => void;
+  /**
+   * The band's own spacing and fill, for a host whose bands are wider or drawn on a
+   * different surface than a card's. The rule above it stays: it is what separates
+   * the address from the figures it belongs to.
+   */
+  className?: string;
 }) {
   const [ip = '', port = ''] = address === null ? [] : splitAddress(address);
   const [editing, setEditing] = useState(false);
@@ -36,7 +44,12 @@ export function CharacterAddressEditor({
 
   if (address === null) {
     return (
-      <p className="flex items-center gap-2 border-t border-border bg-black/30 px-4 py-3 text-sm text-muted-foreground">
+      <p
+        className={cn(
+          'flex items-center gap-2 border-t border-border bg-black/30 px-4 py-3 text-sm text-muted-foreground',
+          className,
+        )}
+      >
         <Globe className="size-3.5 shrink-0" aria-hidden="true" />
         No connection yet — play a game with this character first.
       </p>
@@ -87,7 +100,7 @@ export function CharacterAddressEditor({
   }
 
   return (
-    <div className="space-y-2 border-t border-border bg-black/30 px-4 py-3">
+    <div className={cn('space-y-2 border-t border-border bg-black/30 px-4 py-3', className)}>
       <p className="mgo-label text-[11px]">External address</p>
 
       {editing ? (

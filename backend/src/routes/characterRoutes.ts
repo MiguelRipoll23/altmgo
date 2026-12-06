@@ -97,10 +97,17 @@ function describe(character: OwnedCharacterRow) {
       character.public_ip && character.public_port
         ? `${character.public_ip}:${character.public_port}`
         : null,
-    // Only the name. A membership row also carries a `rank`, but the game server
-    // never writes it — the column defaults to zero and nothing in `mgo2-server`
-    // reads or sets it — so a character's clan rank is a figure that is always zero
-    // and is left out rather than printed.
-    clan: character.clan_name === null ? null : { name: character.clan_name },
+    // The name and the two things its emblem needs. A membership row also carries a
+    // `rank`, but the game server never writes it — the column defaults to zero and
+    // nothing in `mgo2-server` reads or sets it — so a character's clan rank is a
+    // figure that is always zero and is left out rather than printed.
+    clan:
+      character.clan_id === null || character.clan_name === null
+        ? null
+        : {
+            id: character.clan_id,
+            name: character.clan_name,
+            hasEmblem: character.clan_has_emblem === true,
+          },
   };
 }

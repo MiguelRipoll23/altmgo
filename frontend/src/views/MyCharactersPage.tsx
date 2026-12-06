@@ -4,6 +4,7 @@ import { ChevronRight, Clock3, Trophy } from 'lucide-react';
 import Link from 'next/link';
 import { SectionHeading, formatDate, formatNumber } from '../components/DataDisplay';
 import { CharacterAddressEditor } from '../components/CharacterAddressEditor';
+import { ClanEmblem } from '../components/ClanEmblem';
 import { RankEmblem } from '../components/RankEmblem';
 import { StatusMessage } from '../components/StatusMessage';
 import { useApiResource } from '../components/useApiResource';
@@ -17,6 +18,10 @@ import {
 
 /**
  * One of the caller's own characters, as the game would draw it.
+ *
+ * The clan's id and emblem flag are optional because they are the newer half of this
+ * answer: a backend that predates them sends the name alone, and the card then shows
+ * the name without an emblem to ask for.
  */
 type OwnedCharacter = {
   id: number;
@@ -27,7 +32,7 @@ type OwnedCharacter = {
   comment: string;
   lastSeenAt: string | null;
   publicAddress: string | null;
-  clan: { name: string } | null;
+  clan: { name: string; id?: number; hasEmblem?: boolean } | null;
 };
 
 /**
@@ -57,6 +62,13 @@ type OwnedCharacter = {
  * corner as a stamp — its own block, on its own tint — because it is the one figure
  * on the card that is a rating rather than a quantity, and a rating reads as one
  * when it is set apart from the numbers beside it.
+ *
+ * The clan is drawn as its emblem and its name, the emblem the directory's cards and
+ * the clan's own page draw. A card is where that emblem earns its place most: a list
+ * of a player's characters is a list of the clans they belong to as much as of the
+ * animals they wear, and a clan is recognised by the square it drew before its name
+ * is read. It is a 24px chip here rather than the card's portrait, because the
+ * portrait belongs to the character and the clan is a fact about them.
  *
  * The characters are cards rather than a table, on the same reasoning as the
  * Survival teams and the tournament's fixtures: a character is a handful of figures
@@ -139,13 +151,25 @@ export function MyCharactersPage() {
                       </span>
 
                       {character.clan === null ? null : (
-                        // `verbatim`: a clan names itself, so the badge shows the name
-                        // as its owner wrote it rather than shouting it. The badge's
-                        // uppercase is right for the states the dashboard words itself
-                        // and wrong for the one thing on this card a person typed.
-                        <Badge variant="secondary" verbatim className="max-w-full truncate">
-                          {character.clan.name}
-                        </Badge>
+                        <span className="flex min-w-0 items-center gap-2">
+                          {character.clan.id === undefined ? null : (
+                            <ClanEmblem
+                              clanId={character.clan.id}
+                              name={character.clan.name}
+                              hasEmblem={character.clan.hasEmblem === true}
+                              size="size-6"
+                            />
+                          )}
+
+                          {/* `verbatim`: a clan names itself, so the badge shows the
+                              name as its owner wrote it rather than shouting it. The
+                              badge's uppercase is right for the states the dashboard
+                              words itself and wrong for the one thing on this card a
+                              person typed. */}
+                          <Badge variant="secondary" verbatim className="max-w-full truncate">
+                            {character.clan.name}
+                          </Badge>
+                        </span>
                       )}
                     </div>
                   </div>

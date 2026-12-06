@@ -1,10 +1,12 @@
-import { Clock3, Trophy } from 'lucide-react';
+import { ChevronLeft, Clock3, Trophy } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { CharacterAddressSection } from '../components/CharacterAddressSection';
+import { ClanEmblem } from '../components/ClanEmblem';
 import { formatDate, formatNumber } from '../components/DataDisplay';
+import { RankEmblem } from '../components/RankEmblem';
 import { StatusMessage } from '../components/StatusMessage';
 import { StatsPager, type StatLine } from '../components/profile/StatsPager';
-import { RankEmblem } from '../components/RankEmblem';
 import {
   MaximumLevel,
   characterGrade,
@@ -15,6 +17,20 @@ import {
 import { ruleName } from '../lib/gameModes';
 import { cn } from '../lib/utils';
 
+/**
+ * The clan a character belongs to, as the character's read carries it.
+ *
+ * The id and the emblem flag are optional because they are the newer half of this
+ * answer: an older backend sent the name alone, and a row that cannot name its clan's
+ * record draws the name rather than an emblem nothing can be asked for.
+ */
+type ClanSummary = {
+  name: string;
+  /** The clan's own record, which is what its emblem is fetched from. */
+  id?: number;
+  hasEmblem?: boolean;
+};
+
 /** One of the caller's own characters, as this page reads it. */
 export type OwnedCharacter = {
   id: number;
@@ -24,7 +40,9 @@ export type OwnedCharacter = {
   totalRewards: number;
   comment: string;
   lastSeenAt: string | null;
-  clan: { name: string } | null;
+  /** `ip:port` other players connect to, or null before the game has seen it. */
+  publicAddress: string | null;
+  clan: ClanSummary | null;
 };
 
 /** One finished round, newest first. */
@@ -59,6 +77,23 @@ function playTime(seconds: number): string {
  * its own in the figures band, with how many points the next letter takes. That is
  * how mgo2pc.com splits them, and the split is what the game means — the animal is
  * the title the character wears and the letter is what its points are worth.
+ *
+ * The clan is drawn as the clan, not as a word: its emblem beside its name, the same
+ * emblem the directory puts on its card, because a clan is recognised by its emblem
+ * before its name is read. The name leads to the clan's own record when the answer
+ * carries its id.
+ *
+ * The external address is the one thing on this page a player can change, and it is
+ * here rather than only on the list because a player who has opened a character to
+ * check their figures is a player one control away from the address other people
+ * join them at. It wants the character in front of it for the same reason: the
+ * address belongs to the character, and correcting it from the character's own page
+ * says which of their characters is being corrected. The write itself is the same
+ * control the list uses — this page hears about it through the server render rather
+ * than through reading the list again.
+ *
+ * The kicker above the title is the way back to the list, which is otherwise a link
+ * at the foot of a page that can be several screens of battle record tall.
  */
 export function CharacterDetailView({
   character,
@@ -89,27 +124,44 @@ export function CharacterDetailView({
   return (
     <div className="space-y-8">
       <div>
-        <p className="mgo-label text-sm">Characters</p>
+        <Link
+          href="/dashboard/characters"
+          className="mgo-label inline-flex items-center gap-1 text-sm transition-colors hover:text-white"
+        >
+          <ChevronLeft className="size-3.5" aria-hidden="true" />
+          Characters
+        </Link>
         <h1 className="mgo-title mt-1 text-3xl sm:text-4xl">Personal Stats</h1>
       </div>
 
       <section className="mgo-panel">
         <div className="grid gap-px bg-border/50 sm:grid-cols-[2fr_1fr]">
           <Field label="Name">
-            <RankEmblem rank={character.rank} className="size-16" />
+            <RankEmblem rank={character.rank} className="size-20" />
             <span className="ml-3 flex min-w-0 flex-col self-center">
-              <span className="text-3xl font-semibold text-white sm:text-4xl">{character.name}</span>
+              <span className="truncate text-3xl font-semibold text-white sm:text-4xl">
+                {character.name}
+              </span>
               <span className="mt-1 flex items-baseline gap-2">
                 <span className="mgo-label text-sm">Rank</span>
-                <span className="text-lg text-white">{characterTitle(character.rank)}</span>
+                <span
+                  className={cn(
+                    'text-lg',
+                    character.rank === 0 ? 'text-muted-foreground' : 'text-white',
+                  )}
+                >
+                  {characterTitle(character.rank)}
+                </span>
               </span>
             </span>
           </Field>
+
           <Field label="Clan">
-            {/* The name alone. A membership row also carries a `rank`, and the game
-                server never writes it, so the page used to print `rank 0` beside every
-                clan a character belonged to. */}
-            <span className="text-2xl text-white">{character.clan?.name ?? '—'}</span>
+            {character.clan === null ? (
+              <span className="self-center text-2xl text-muted-foreground">No clan</span>
+            ) : (
+              <ClanIdentity clan={character.clan} />
+            )}
           </Field>
         </div>
 
@@ -163,6 +215,14 @@ export function CharacterDetailView({
             Last seen {formatDate(character.lastSeenAt)}
           </p>
         </div>
+
+        {/* The band is the editor's own, given this page's padding: the same control
+            the character's card carries, drawn at the width of a panel. */}
+        <CharacterAddressSection
+          characterId={character.id}
+          address={character.publicAddress ?? null}
+          className="border-border/60 bg-[#111819] px-5 py-4"
+        />
       </section>
 
       <section className="mgo-panel px-4 py-5 sm:px-6">
@@ -220,11 +280,55 @@ export function CharacterDetailView({
   );
 }
 
+/**
+ * The clan a character belongs to: its emblem, and its name over the emblem.
+ *
+ * The emblem is the clan's own drawing, the one the directory and the clan's record
+ * put on screen, so a character who is in a clan is identified the same way here as
+ * the clan is. It is fetched from the clan's endpoint, which is why the character's
+ * read carries the clan's id and not only its name.
+ *
+ * The row is a link to the clan's record — a reader looking at a character's clan is
+ * one click from its roster — and plain text when the answer has no id to link to.
+ */
+function ClanIdentity({ clan }: { clan: ClanSummary }) {
+  const label = <span className="min-w-0 truncate">{clan.name}</span>;
+
+  if (clan.id === undefined) {
+    return (
+      <span className="flex min-w-0 items-center gap-3 self-center text-2xl text-white">{label}</span>
+    );
+  }
+
+  return (
+    <Link
+      href={`/dashboard/clans/${clan.id}`}
+      className="flex min-w-0 items-center gap-3 self-center text-2xl text-white transition-colors hover:text-mgo-orange"
+    >
+      <ClanEmblem
+        clanId={clan.id}
+        name={clan.name}
+        hasEmblem={clan.hasEmblem === true}
+        size="size-12"
+      />
+      {label}
+    </Link>
+  );
+}
+
+/**
+ * One cell of the character's record, over its stencilled label.
+ *
+ * The cell is a `div` rather than a `p` because one of them holds a block: the clan's
+ * emblem is a square of its own, and a block inside a paragraph is closed out of it by
+ * the HTML parser, which is a row that renders in one order on the server and another
+ * in the browser.
+ */
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="bg-[#111819] px-5 py-3">
       <p className="mgo-label text-sm">{label}</p>
-      <p className="mt-0.5 flex items-baseline">{children}</p>
+      <div className="mt-0.5 flex items-baseline">{children}</div>
     </div>
   );
 }

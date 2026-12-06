@@ -16,7 +16,7 @@ backend reads the caller's public address from that connection.
 | --- | --- |
 | `/` | the front door / — welcome, sign in, and register on one page |
 | `/dashboard` | the server's figures and the caller's published address, whose tile carries the update button |
-| `/dashboard/characters`, `/dashboard/characters/:id` | the caller's own characters, and one as the game's Personal Stats screen: grade, level, reward, play time, the battle record paged by rule, and the latest rounds |
+| `/dashboard/characters`, `/dashboard/characters/:id` | the caller's own characters, and one as the game's Personal Stats screen: grade, level, reward, play time, the clan and its emblem, the battle record paged by rule, the latest rounds, and the address the character is joined at, with the buttons that change or detect it |
 | `/dashboard/news`, `/dashboard/news/:id` | the published news, and one item on a page of its own so it can be linked to |
 | `/dashboard/mail` | redirects to the inbox; the other mailbox is `/dashboard/mail/outbox` |
 | `/dashboard/mail/inbox/:id`, `/dashboard/mail/outbox/:id` | one message, under the mailbox it was opened from |
@@ -90,12 +90,14 @@ npm run typecheck
   since a 32×32 drawing interpolated up is a blur. A clan that drew nothing, and one whose emblem
   fails to load, both show a flag: a broken-image icon would say less about the clan than the icon
   that stands in for every clan the game has no emblem for.
-- **The emblem is one component at two sizes.** `ClanEmblem` draws the square and takes its width as
-  a prop, because the directory wants it as a full-width band and the clan's own page wants it at
-  96px beside the clan's figures — a square the width of that panel would push the roster a long way
-  down the page for a 32px drawing. The same emblem in two places is the point: a clan is recognised
-  by its emblem, so the directory's card and the clan's own page had better agree on what it looks
-  like.
+- **The emblem is one component at every size the site draws it.** `ClanEmblem` draws the square and
+  takes its width as a prop: a full-width band on the directory's cards, 96px beside the clan's
+  figures, 48px beside the clan's name on a character's page, and a 24px chip on the character cards
+  — a square the width of a panel would push a roster a long way down the page for a 32px drawing.
+  The same emblem in all four places is the point: a clan is recognised by its emblem, so every page
+  that names one had better agree on what it looks like. The flag drawn in place of a missing emblem
+  is half the band's width for the same reason, since one icon size cannot sit in both a chip and a
+  96px square.
 - **The emblem is fetched as a blob, not pointed at.** An `<img src>` cannot send the session token,
   so the card calls `apiBlob` — the one response the API serves that is not JSON — and shows the
   result from an object URL, which is revoked when the card goes away rather than left to the

@@ -17,9 +17,17 @@ export type CharacterRow = {
   public_port: number | null;
 };
 
-/** One of those characters with the clan it belongs to, when it belongs to one. */
+/**
+ * One of those characters with the clan it belongs to, when it belongs to one.
+ *
+ * The clan's id and whether it has drawn an emblem travel with the name because the
+ * character's page draws the same emblem the clan's own page does; the bytes are not
+ * sent, only the answer to whether asking for them would find anything.
+ */
 export type OwnedCharacterRow = CharacterRow & {
   clan_name: string | null;
+  clan_id: number | null;
+  clan_has_emblem: boolean | null;
 };
 
 /**
@@ -43,7 +51,9 @@ export async function listCharactersForAccount(accountIdentifier: number): Promi
            character.last_seen_at,
            connection.public_ip,
            connection.public_port,
-           clan.name as clan_name
+           clan.id as clan_id,
+           clan.name as clan_name,
+           (clan.emblem is not null) as clan_has_emblem
     from characters character
     left join character_connections connection on connection.character_id = character.id
     left join clans_members membership on membership.character_id = character.id
@@ -78,7 +88,9 @@ export async function findCharacterForAccount(
            character.last_seen_at,
            connection.public_ip,
            connection.public_port,
-           clan.name as clan_name
+           clan.id as clan_id,
+           clan.name as clan_name,
+           (clan.emblem is not null) as clan_has_emblem
     from characters character
     left join character_connections connection on connection.character_id = character.id
     left join clans_members membership on membership.character_id = character.id
