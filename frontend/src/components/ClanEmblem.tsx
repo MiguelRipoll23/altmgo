@@ -21,9 +21,11 @@ import { readSessionToken } from '../session';
  *
  * `size` is the width the emblem is drawn at, and the band is the same width
  * whichever it is: the emblem is 32x32, so the square is its own shape and any other
- * ratio would crop the picture or letterbox it. It is held to its pixels rather
- * than scaled smoothly, because a 32x32 drawing interpolated up is a blur, and the
- * drawing is the point of it.
+ * ratio would crop the picture or letterbox it. It is scaled smoothly rather than
+ * held to its pixels: a clan's card draws it at twice its 32 pixels and the clan's
+ * own page at three times them, and nearest-neighbour at those sizes turns each
+ * pixel into a hard block, so the emblem reads as noise beside the site's own type.
+ * What that trades away is the grid, not the drawing.
  */
 export function ClanEmblem({
   clanId,
@@ -85,7 +87,7 @@ export function ClanEmblem({
         <img
           src={source}
           alt={`${name}'s emblem`}
-          className="size-full object-contain [image-rendering:pixelated]"
+          className="size-full object-contain"
         />
       )}
     </div>
