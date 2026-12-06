@@ -64,8 +64,8 @@ function settingState(value: boolean | undefined): string {
  * session; from then on the page reads itself again once a minute, so a roster
  * that fills up or a game that ends is reflected without a reload.
  *
- * The figures band under the map is the game's own Join Game footer: MAP, RULE,
- * PLAYER and HOST, stencilled in teal over each value.
+ * The figures band is the game's own Join Game footer: MAP, RULE, PLAYER and
+ * HOST, stencilled in teal over each value.
  */
 export function GameDetailView({
   identifier,
@@ -168,12 +168,6 @@ export function GameDetailView({
       </div>
 
       <section className="mgo-panel overflow-hidden">
-        <div className="relative h-24 bg-black/40 sm:h-28">
-          <MapPlate map={map} className="absolute inset-0" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-          <p className="absolute bottom-2 left-5 mgo-title text-xl sm:text-2xl">{mapName(map)}</p>
-        </div>
-
         <dl className="grid grid-cols-2 gap-px bg-border/60 sm:grid-cols-4">
           <Figure label="Map" value={mapName(map)} />
           <Figure label="Rule" value={ruleName(rule)} />
