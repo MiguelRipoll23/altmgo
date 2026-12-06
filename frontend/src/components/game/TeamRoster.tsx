@@ -24,21 +24,27 @@ type Member =
   | { kind: 'bot'; key: string; side: TeamSide; bot: RosterBot };
 
 /**
- * The room's members split into their sides, red then blue, as the game's own
- * player list draws them: a coloured header per team and one row per member,
- * humans before bots. A free-for-all rule has no sides, so its members are one
- * list.
+ * The room's members split into their sides, red then blue, drawn the way the
+ * games list draws its team columns: a thin rule in the side's colour under the
+ * side's name and its places, then one compact row per member — the level in a
+ * narrow column, the name in white — and a dashed row for each place nobody has
+ * taken. A free-for-all rule has no sides, so its members are one list.
+ *
+ * The rows carry what the list's cannot, because this is the page a member is
+ * opened on: the clan and its emblem, the host's crown and the member's ping.
  */
 export function TeamRoster({
   rule,
   hostIdentifier,
   players,
   bots,
+  maximumPlayers,
 }: {
   rule: number;
   hostIdentifier: number;
   players: RosterPlayer[];
   bots: RosterBot[];
+  maximumPlayers: number;
 }) {
   const members: Member[] = [
     ...players.map((player) => ({
@@ -62,6 +68,7 @@ export function TeamRoster({
         title="Free for all"
         members={members}
         hostIdentifier={hostIdentifier}
+        slots={maximumPlayers}
       />
     );
   }
@@ -71,61 +78,79 @@ export function TeamRoster({
   );
 
   return (
-    <div className="grid gap-5 md:grid-cols-2">
-      {sides.map((side) => (
-        <TeamBlock
-          key={side}
-          side={side}
-          title={TeamLabels[side]}
-          members={members.filter((member) => member.side === side)}
-          hostIdentifier={hostIdentifier}
-        />
-      ))}
+    <div className="grid gap-x-6 gap-y-5 md:grid-cols-2">
+      {sides.map((side) => {
+        const list = members.filter((member) => member.side === side);
+
+        return (
+          <TeamBlock
+            key={side}
+            side={side}
+            title={TeamLabels[side]}
+            members={list}
+            hostIdentifier={hostIdentifier}
+            // The room's places are split evenly between the two sides, as the
+            // games list divides them; a member not yet on a side takes no
+            // team's place.
+            slots={side === 'red' || side === 'blue' ? Math.ceil(maximumPlayers / 2) : list.length}
+          />
+        );
+      })}
     </div>
   );
 }
+
+/** The most open places drawn as rows, so a nearly empty room stays short. */
+const MaxEmptySlots = 8;
 
 function TeamBlock({
   side,
   title,
   members,
   hostIdentifier,
+  slots,
 }: {
   side: TeamSide;
   title: string;
   members: Member[];
   hostIdentifier: number;
+  slots: number;
 }) {
-  return (
-    <section className={cn(`mgo-team-${side}`, 'flex flex-col')} aria-label={title}>
-      <header className="mgo-team-header mgo-cut-small flex items-center justify-between px-4 py-2">
-        <h3 className="font-display text-lg font-bold uppercase tracking-[0.12em] text-white">
-          {title}
-        </h3>
-        <span className="font-label text-base tabular-nums text-white/90">
-          {formatNumber(members.length)}
-        </span>
-      </header>
+  const empty = Math.max(0, Math.min(slots, MaxEmptySlots) - members.length);
 
-      {members.length === 0 ? (
-        <p className="mgo-team-row mt-1 px-4 py-3 text-base text-muted-foreground">
-          Nobody on this side yet.
-        </p>
-      ) : (
-        <ul className="mt-1 flex flex-col gap-1">
-          {members.map((member) =>
-            member.kind === 'player' ? (
-              <PlayerRow
-                key={member.key}
-                player={member.player}
-                isHost={member.player.characterId === hostIdentifier}
-              />
-            ) : (
-              <BotRow key={member.key} bot={member.bot} />
-            ),
-          )}
-        </ul>
-      )}
+  return (
+    <section className={cn(`mgo-team-${side}`, 'min-w-0')} aria-label={title}>
+      <p className="flex items-center justify-between border-b-2 border-[var(--team)] pb-0.5 font-label text-[11px] uppercase tracking-[0.14em] text-[var(--team)]">
+        <span className="truncate">{title}</span>
+        <span className="tabular-nums">
+          {formatNumber(members.length)}
+          {slots > members.length ? `/${formatNumber(slots)}` : ''}
+        </span>
+      </p>
+
+      <ul className="pt-1">
+        {members.map((member) =>
+          member.kind === 'player' ? (
+            <PlayerRow
+              key={member.key}
+              player={member.player}
+              isHost={member.player.characterId === hostIdentifier}
+            />
+          ) : (
+            <BotRow key={member.key} bot={member.bot} />
+          ),
+        )}
+        {Array.from({ length: empty }, (_, index) => (
+          <li
+            key={`empty-${index}`}
+            className="flex h-7 items-center gap-2 text-sm text-white/25"
+            aria-label="Empty slot"
+          >
+            <span className="w-6 shrink-0" />
+            <span className="h-px flex-1 border-t border-dashed border-white/15" />
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
@@ -144,7 +169,7 @@ function PlayerRow({ player, isHost }: { player: RosterPlayer; isHost: boolean }
 
 /**
  * A bot, drawn by the same row a player is: the same emblem box, name and level
- * line. A bot plays a real `BOT-NN` character and so has a level of its own; it
+ * column. A bot plays a real `BOT-NN` character and so has a level of its own; it
  * has no clan and reports no ping, which read as a clanless player's do.
  */
 function BotRow({ bot }: { bot: RosterBot }) {
@@ -174,35 +199,38 @@ function MemberRow({
   isHost: boolean;
 }) {
   return (
-    <li className="mgo-team-row flex min-w-0 items-center gap-3 px-3 py-2">
+    <li className="flex min-w-0 items-center gap-2 leading-7">
+      <span className="w-6 shrink-0 text-right font-label text-xs tabular-nums text-muted-foreground">
+        {characterLevel(experience)}
+      </span>
+
       {clan === null ? (
         <span
-          className="flex size-9 shrink-0 items-center justify-center border border-border bg-black/30 text-muted-foreground/60"
+          className="flex size-7 shrink-0 items-center justify-center border border-border/70 bg-black/30 text-muted-foreground/50"
           title="No clan"
         >
-          <UserRound className="size-4" aria-hidden="true" />
+          <UserRound className="size-3.5" aria-hidden="true" />
         </span>
       ) : (
         <ClanEmblem
           clanId={clan.id}
           name={clan.name}
           hasEmblem={clan.hasEmblem}
-          size="size-9"
+          size="size-7"
         />
       )}
 
-      <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-2">
-          <span className="truncate text-lg font-semibold text-white">{name}</span>
-          {isHost ? (
-            <Crown className="size-4 shrink-0 text-mgo-orange" aria-label="Host" role="img" />
-          ) : null}
+      <span className="min-w-0 flex-1 truncate text-sm font-semibold text-white">{name}</span>
+
+      {isHost ? (
+        <Crown className="size-3.5 shrink-0 text-mgo-orange" aria-label="Host" role="img" />
+      ) : null}
+
+      {clan === null ? null : (
+        <span className="hidden max-w-[8rem] shrink-0 truncate font-label text-[11px] uppercase tracking-[0.12em] text-muted-foreground sm:inline">
+          {clan.name}
         </span>
-        <span className="block truncate font-label text-sm uppercase tracking-[0.12em] text-muted-foreground">
-          Lv {formatNumber(characterLevel(experience))}
-          {clan === null ? '' : ` · ${clan.name}`}
-        </span>
-      </span>
+      )}
 
       {ping === null ? null : <PingIndicator ping={ping} />}
     </li>

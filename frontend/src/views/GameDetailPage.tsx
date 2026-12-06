@@ -228,6 +228,7 @@ export function GameDetailView({
           hostIdentifier={game.hostIdentifier}
           players={game.roster}
           bots={bots}
+          maximumPlayers={game.maximumPlayers}
         />
       ) : null}
 
