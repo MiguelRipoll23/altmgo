@@ -3,14 +3,7 @@
 import { useParams } from 'next/navigation';
 import { ClanEmblem } from '../components/ClanEmblem';
 import { RankEmblem } from '../components/RankEmblem';
-import {
-  DataTable,
-  LoadingBlock,
-  Panel,
-  SectionHeading,
-  formatDate,
-  formatNumber,
-} from '../components/DataDisplay';
+import { LoadingBlock, Panel, SectionHeading, formatDate, formatNumber } from '../components/DataDisplay';
 import { StatusMessage } from '../components/StatusMessage';
 import { useApiResource } from '../components/useApiResource';
 import { Badge } from '../components/ui/badge';
@@ -18,10 +11,17 @@ import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { characterTitle } from '../lib/game';
-import type { Clan, ClanMember, ClanProfile } from './ClansPage';
+import type { Clan, ClanProfile } from './ClansPage';
 
 /**
  * One clan: its record and its roster.
+ *
+ * The roster is a list rather than a table. Its rows are people, and the membership
+ * row's own `rank` — which the table used to be ordered and columned by — is a column
+ * the game server never writes: `mgo2-server` defaults it to zero and no clan service
+ * or handler reads or sets it, so the dashboard was printing a constant. What is real
+ * about a member is the animal rank their character wears, drawn as its emblem the way
+ * mgo2pc.com draws a roster, and whether they lead the clan.
  *
  * It is a page rather than a panel that appeared at the foot of the directory, for
  * the same reason the news and mail details are pages: a clan is something a player
@@ -83,42 +83,31 @@ export function ClanDetailPage() {
       </Panel>
 
       {data === null ? null : (
-        <Panel title="Roster, by rank">
-          <DataTable
-            rows={[...data.members].sort((left, right) => left.rank - right.rank)}
-            rowKey={(row) => row.characterId}
-            empty="This clan has no members."
-            columns={[
-              {
-                // Each member is drawn with the emblem of the animal rank they wear,
-                // as mgo2pc.com draws its rosters: the picture is the rank a player
-                // recognises at a glance, and a row of names alone asks a reader to
-                // know every member to see who is who. The animal's name sits under
-                // the character's own, because the emblem is a drawing at 32px and
-                // an animal is a word before it is a picture.
-                header: 'Character',
-                cell: (row: ClanMember) => (
-                  <span className="flex items-center gap-3">
-                    <RankEmblem rank={row.characterRank ?? 0} className="size-8" />
-                    <span className="flex min-w-0 flex-col">
-                      <span className="flex items-center gap-2">
-                        <span className="font-medium text-foreground">{row.name}</span>
-                        {row.isLeader ? <Badge>leader</Badge> : null}
-                      </span>
-                      <span className="text-sm text-muted-foreground">
-                        {characterTitle(row.characterRank ?? 0)}
-                      </span>
+        <Panel title="Roster">
+          {data.members.length === 0 ? (
+            <p className="text-base text-muted-foreground">This clan has no members.</p>
+          ) : (
+            <ul className="grid gap-2 sm:grid-cols-2">
+              {data.members.map((member) => (
+                <li
+                  key={member.characterId}
+                  className="mgo-strip flex items-center gap-3 px-3 py-2"
+                >
+                  {/* The emblem is the rank a player recognises at a glance, and the
+                      animal's name sits under the character's own because the drawing
+                      is 32px and an animal is a word before it is a picture. */}
+                  <RankEmblem rank={member.characterRank ?? 0} className="size-8" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-medium text-foreground">{member.name}</span>
+                    <span className="block truncate text-sm text-muted-foreground">
+                      {characterTitle(member.characterRank ?? 0)}
                     </span>
                   </span>
-                ),
-              },
-              {
-                header: 'Rank',
-                cell: (row: ClanMember) => row.rank,
-                className: 'text-right tabular-nums',
-              },
-            ]}
-          />
+                  {member.isLeader ? <Badge>leader</Badge> : null}
+                </li>
+              ))}
+            </ul>
+          )}
         </Panel>
       )}
     </div>

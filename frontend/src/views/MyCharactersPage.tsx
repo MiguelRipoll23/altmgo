@@ -27,7 +27,7 @@ type OwnedCharacter = {
   comment: string;
   lastSeenAt: string | null;
   publicAddress: string | null;
-  clan: { name: string; rank: number } | null;
+  clan: { name: string } | null;
 };
 
 /**

@@ -67,18 +67,20 @@ export type ClanSummaryRow = {
   has_emblem: boolean;
 };
 
-/** One member of a clan, as the roster shows it. */
+/**
+ * One member of a clan, as the roster shows it.
+ *
+ * The membership row has a `rank` column, and it is deliberately not read: the game
+ * server never writes it — `mgo2-server` defaults it to zero and nothing in the clan
+ * service or its handlers reads or sets it — so every member holds zero and a column
+ * of zeroes is not a member's position. What the roster does have is the animal rank
+ * on the character, which is a real title the game assigns, and whether the member is
+ * the leader, which `clans.leader_id` states.
+ */
 export type ClanMemberRow = {
   character_id: number;
   name: string;
-  /** The member's position in the clan, which is the clan's own ordering. */
-  rank: number;
-  /**
-   * The animal rank the character wears, which is a different thing from the
-   * position above: `rank` is where the clan put them, this is the title the game
-   * gave them. It is read so the roster can draw the character's emblem beside
-   * their name, the way a profile does.
-   */
+  /** The animal rank the character wears, which the roster draws as its emblem. */
   character_rank: number;
   is_leader: boolean;
 };
@@ -253,11 +255,10 @@ export async function findClanDetail(clanIdentifier: number): Promise<ClanDetail
     return undefined;
   }
 
-  // The roster is ordered by the member's own rank rather than by name, because rank
-  // is the order the clan itself chose and a dashboard that re-sorted it would show a
-  // roster in an order its leader did not set. The leader is pinned to the top
-  // regardless: `clans.leader_id` is authoritative, and a member row whose rank does
-  // not agree with it should not move the clan leader out of first place.
+  // The leader is pinned to the top and the rest follow by name. The membership row's
+  // own `rank` would have been the order to use if the game kept one, but it holds
+  // zero for every member and cannot order anybody; a name is the one thing on the
+  // row that is the same order for every reader.
   //
   // The `clans` row is joined in rather than its leader id passed in from the read
   // above, because the ordering and the `is_leader` flag both name `clan.leader_id`
@@ -270,14 +271,13 @@ export async function findClanDetail(clanIdentifier: number): Promise<ClanDetail
     select
       character.id as character_id,
       character.name,
-      member.rank,
       character.rank as character_rank,
       (member.id = clan.leader_id) as is_leader
     from clans_members member
     join characters character on character.id = member.character_id
     join clans clan on clan.id = member.clan_id
     where member.clan_id = ${clanIdentifier}
-    order by (member.id = clan.leader_id) desc, member.rank, character.name
+    order by (member.id = clan.leader_id) desc, character.name
   `);
 
   // An application is a character waiting to be let in, so the whole queue is read:

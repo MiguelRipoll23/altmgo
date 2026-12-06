@@ -20,7 +20,6 @@ export type CharacterRow = {
 /** One of those characters with the clan it belongs to, when it belongs to one. */
 export type OwnedCharacterRow = CharacterRow & {
   clan_name: string | null;
-  clan_rank: number | null;
 };
 
 /**
@@ -44,8 +43,7 @@ export async function listCharactersForAccount(accountIdentifier: number): Promi
            character.last_seen_at,
            connection.public_ip,
            connection.public_port,
-           clan.name as clan_name,
-           membership.rank as clan_rank
+           clan.name as clan_name
     from characters character
     left join character_connections connection on connection.character_id = character.id
     left join clans_members membership on membership.character_id = character.id
@@ -80,8 +78,7 @@ export async function findCharacterForAccount(
            character.last_seen_at,
            connection.public_ip,
            connection.public_port,
-           clan.name as clan_name,
-           membership.rank as clan_rank
+           clan.name as clan_name
     from characters character
     left join character_connections connection on connection.character_id = character.id
     left join clans_members membership on membership.character_id = character.id

@@ -62,8 +62,6 @@ export type Clan = {
 export type ClanMember = {
   characterId: number;
   name: string;
-  /** The member's position in the clan, not the animal rank they wear. */
-  rank: number;
   /**
    * The animal rank the character wears, which the roster draws as its emblem.
    *

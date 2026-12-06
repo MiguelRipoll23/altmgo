@@ -136,7 +136,6 @@ clanRoutes.get('/clans/:identifier', requireAccount, async (context) => {
     members: detail.members.map((member) => ({
       characterId: member.character_id,
       name: member.name,
-      rank: member.rank,
       characterRank: member.character_rank,
       isLeader: member.is_leader,
     })),

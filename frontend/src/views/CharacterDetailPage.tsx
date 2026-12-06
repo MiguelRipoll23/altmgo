@@ -24,7 +24,7 @@ export type OwnedCharacter = {
   totalRewards: number;
   comment: string;
   lastSeenAt: string | null;
-  clan: { name: string; rank: number } | null;
+  clan: { name: string } | null;
 };
 
 /** One finished round, newest first. */
@@ -106,12 +106,10 @@ export function CharacterDetailView({
             </span>
           </Field>
           <Field label="Clan">
+            {/* The name alone. A membership row also carries a `rank`, and the game
+                server never writes it, so the page used to print `rank 0` beside every
+                clan a character belonged to. */}
             <span className="text-2xl text-white">{character.clan?.name ?? '—'}</span>
-            {character.clan === null ? null : (
-              <span className="ml-2 font-label text-sm text-muted-foreground">
-                rank {formatNumber(character.clan.rank)}
-              </span>
-            )}
           </Field>
         </div>
 
