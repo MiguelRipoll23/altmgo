@@ -1,4 +1,8 @@
+'use client';
+
 import { Gamepad2, LockKeyhole, Settings2, Users } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ApiError, apiRequest, describeError } from '../api';
 import { formatNumber } from '../components/DataDisplay';
 import { EditSettingsLink } from '../components/EditSettingsLink';
 import { MapPlate } from '../components/MapPlate';
@@ -9,8 +13,20 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs'
 import { ruleName } from '../lib/gameModes';
 import { mapName } from '../lib/maps';
 import { cn } from '../lib/utils';
+import { readSessionToken } from '../session';
 
 type GameRound = { rule: number; map: number; flag: number };
+
+/**
+ * How often the page reads the game again while it is open.
+ *
+ * The same minute the games list refreshes at, because it is the same fact
+ * going stale: a game is rewritten by its host on a heartbeat, and its roster,
+ * round and player count all move while it is being played. The list without
+ * this page would show that a game is up and then hand the reader a roster from
+ * whenever they opened it.
+ */
+const RefreshSeconds = 60;
 
 /** One live room in full, as `/api/games/:id` answers it. */
 export type GameDetails = Game & {
@@ -41,13 +57,82 @@ function settingState(value: boolean | undefined): string {
 }
 
 /**
- * A live game, rendered on the server: the map it is on, both teams with every
- * member — bots included — the playlist, and the host's settings.
+ * A live game: the map it is on, both teams with every member — bots included —
+ * the playlist, and the host's settings.
+ *
+ * The first paint comes from the server, which read the game with the reader's
+ * session; from then on the page reads itself again once a minute, so a roster
+ * that fills up or a game that ends is reflected without a reload.
  *
  * The figures band under the map is the game's own Join Game footer: MAP, RULE,
  * PLAYER and HOST, stencilled in teal over each value.
  */
-export function GameDetailView({ game, error }: { game: GameDetails | null; error: string | null }) {
+export function GameDetailView({
+  identifier,
+  game: initialGame,
+  error: initialError,
+}: {
+  identifier: string;
+  game: GameDetails | null;
+  error: string | null;
+}) {
+  const [game, setGame] = useState(initialGame);
+  const [error, setError] = useState(initialError);
+
+  // The page reads itself again while it is open, at the pace the games list
+  // does. A game that has ended answers 404, and the page stops drawing it
+  // rather than leaving the last roster on screen for a game nobody can join;
+  // any other failed read keeps the last known state up beside the error,
+  // because a game that is still being hosted is better shown a minute old than
+  // withdrawn for one bad request.
+  //
+  // A hidden tab is not refreshed, as on the games list: a browser throttles a
+  // timer in one anyway, and the first tick after the tab comes back is a fresh
+  // read. The interval is armed once, since `identifier` is the only thing it
+  // depends on.
+  useEffect(() => {
+    let cancelled = false;
+
+    async function read() {
+      try {
+        const payload = await apiRequest<{ game: GameDetails }>(
+          `/api/games/${encodeURIComponent(identifier)}`,
+          { token: readSessionToken() },
+        );
+
+        if (!cancelled) {
+          setGame(payload.game);
+          setError(null);
+        }
+      } catch (caught: unknown) {
+        // A 401 is the session ending rather than this page failing, so it is
+        // left to the same sign-out the pages read through `useApiResource` get.
+        if (cancelled || (caught instanceof ApiError && caught.status === 401)) {
+          return;
+        }
+
+        if (caught instanceof ApiError && caught.status === 404) {
+          setGame(null);
+          setError(null);
+          return;
+        }
+
+        setError(describeError(caught));
+      }
+    }
+
+    const timer = window.setInterval(() => {
+      if (!document.hidden) {
+        void read();
+      }
+    }, RefreshSeconds * 1000);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, [identifier]);
+
   if (game === null) {
     return (
       <div className="space-y-4">
@@ -65,6 +150,8 @@ export function GameDetailView({ game, error }: { game: GameDetails | null; erro
 
   return (
     <div className="space-y-6">
+      {error === null ? null : <StatusMessage kind="error">{error}</StatusMessage>}
+
       <div>
         <p className="mgo-label text-sm">Games · {game.lobbyName ?? 'Lobby'}</p>
         <div className="mt-1 flex flex-wrap items-center gap-3">
