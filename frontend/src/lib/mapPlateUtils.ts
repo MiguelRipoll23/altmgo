@@ -12,6 +12,18 @@
 export const PlateWidth = 200;
 export const PlateHeight = 100;
 
+/**
+ * The footprint every contour family is scaled to.
+ *
+ * The contours are generated from a seed and their wobble makes some maps come
+ * out flatter than others — Midtown Maelstrom was noticeably smaller inside the
+ * playlist than its neighbours. Fixing the drawn extent rather than leaving it to
+ * the seed keeps every plate the same size on the page while the map's own
+ * harmonics and blocks still tell the drawings apart.
+ */
+const ContourWidth = 160;
+const ContourHeight = 86;
+
 /** What one plate is made of, in sheet coordinates. */
 export type MapPlateShape = {
   /** Closed contour lines, outermost first. */
@@ -70,9 +82,9 @@ export function mapPlateShape(map: number): MapPlateShape {
     weight: 0.08 + random() * 0.14,
   }));
 
-  const contours = Array.from({ length: 6 }, (_, ring) => {
+  const rings = Array.from({ length: 6 }, (_, ring) => {
     const radius = 14 + ring * 13;
-    const points = Array.from({ length: 14 }, (_, step) => {
+    return Array.from({ length: 14 }, (_, step) => {
       const angle = (step / 14) * Math.PI * 2;
       const wobble = harmonics.reduce(
         (sum, harmonic) => sum + harmonic.weight * Math.sin(angle * harmonic.frequency + harmonic.phase),
@@ -84,9 +96,44 @@ export function mapPlateShape(map: number): MapPlateShape {
         y: centre.y + Math.sin(angle) * radius * 0.8 * wobble,
       };
     });
+  });
 
-    return closedCurve(points);
-  }).reverse();
+  // Fit the family to the same footprint on every map, centring it on a point
+  // kept far enough from the edges that the normalized rings stay inside the
+  // sheet. The centre is clamped rather than replaced, so the drawing still sits
+  // off-centre in the direction its seed chose.
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+
+  for (const ring of rings) {
+    for (const point of ring) {
+      minX = Math.min(minX, point.x);
+      maxX = Math.max(maxX, point.x);
+      minY = Math.min(minY, point.y);
+      maxY = Math.max(maxY, point.y);
+    }
+  }
+
+  const source = { x: (minX + maxX) / 2, y: (minY + maxY) / 2 };
+  const target = {
+    x: Math.min(PlateWidth - ContourWidth / 2, Math.max(ContourWidth / 2, centre.x)),
+    y: Math.min(PlateHeight - ContourHeight / 2, Math.max(ContourHeight / 2, centre.y)),
+  };
+  const scaleX = ContourWidth / (maxX - minX);
+  const scaleY = ContourHeight / (maxY - minY);
+
+  const contours = rings
+    .map((ring) =>
+      closedCurve(
+        ring.map((point) => ({
+          x: target.x + (point.x - source.x) * scaleX,
+          y: target.y + (point.y - source.y) * scaleY,
+        })),
+      ),
+    )
+    .reverse();
 
   const blocks = Array.from({ length: 7 + Math.floor(random() * 6) }, () => {
     const width = 6 + random() * 18;
@@ -110,5 +157,5 @@ export function mapPlateShape(map: number): MapPlateShape {
     return `M${start.x} ${start.y.toFixed(1)} Q${bend.x.toFixed(1)} ${bend.y.toFixed(1)} ${end.x} ${end.y.toFixed(1)}`;
   });
 
-  return { contours, blocks, routes, marker: centre };
+  return { contours, blocks, routes, marker: target };
 }
