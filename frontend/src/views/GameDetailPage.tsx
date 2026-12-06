@@ -1,15 +1,17 @@
 'use client';
 
 import { Gamepad2, LockKeyhole, Settings2, Users } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { ApiError, apiRequest, describeError } from '../api';
 import { formatNumber } from '../components/DataDisplay';
 import { EditSettingsLink } from '../components/EditSettingsLink';
 import { MapPlate } from '../components/MapPlate';
+import { PingIndicator } from '../components/PingIndicator';
 import { StatusMessage } from '../components/StatusMessage';
 import type { Game } from '../components/GameCard';
 import { TeamRoster, type RosterBot, type RosterPlayer } from '../components/game/TeamRoster';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
+import { characterLevel } from '../lib/game';
 import { ruleName } from '../lib/gameModes';
 import { mapName } from '../lib/maps';
 import { cn } from '../lib/utils';
@@ -64,8 +66,9 @@ function settingState(value: boolean | undefined): string {
  * session; from then on the page reads itself again once a minute, so a roster
  * that fills up or a game that ends is reflected without a reload.
  *
- * The figures band is the game's own Join Game footer: MAP, RULE, PLAYER and
- * HOST, stencilled in teal over each value.
+ * The figures band is the game's own Join Game footer: MAP, RULE, DEDICATED,
+ * PASSWORD, PLAYER, AVG. LEVEL, PING and HOST, stencilled in teal over each
+ * value.
  */
 export function GameDetailView({
   identifier,
@@ -169,13 +172,18 @@ export function GameDetailView({
 
       <section className="mgo-panel overflow-hidden">
         <dl className="grid grid-cols-2 gap-px bg-border/60 sm:grid-cols-4">
-          <Figure label="Map" value={mapName(map)} />
-          <Figure label="Rule" value={ruleName(rule)} />
-          <Figure
-            label="Player"
-            value={`${formatNumber(game.players)}/${formatNumber(game.maximumPlayers)}`}
-          />
-          <Figure label="Host" value={game.hostName ?? '—'} />
+          <Figure label="Map">{mapName(map)}</Figure>
+          <Figure label="Rule">{ruleName(rule)}</Figure>
+          <Figure label="Dedicated">{game.dedicated ? 'Yes' : 'No'}</Figure>
+          <Figure label="Password">{game.hasPassword ? 'Yes' : 'No'}</Figure>
+          <Figure label="Player">
+            {formatNumber(game.players)}/{formatNumber(game.maximumPlayers)}
+          </Figure>
+          <Figure label="Avg. level">{averageLevel(game.roster)}</Figure>
+          <Figure label="Ping">
+            <PingIndicator ping={game.ping} />
+          </Figure>
+          <Figure label="Host">{game.hostName ?? '—'}</Figure>
         </dl>
 
         {game.comment.trim() === '' ? null : (
@@ -223,13 +231,24 @@ export function GameDetailView({
   );
 }
 
-function Figure({ label, value }: { label: string; value: string }) {
+function Figure({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="bg-[#111819] px-5 py-3">
       <dt className="mgo-label text-sm">{label}</dt>
-      <dd className="mt-0.5 font-display text-xl font-bold leading-tight text-white sm:text-2xl">{value}</dd>
+      <dd className="mt-0.5 font-display text-xl font-bold leading-tight text-white sm:text-2xl">{children}</dd>
     </div>
   );
+}
+
+/** The mean level of the room's players, as the games list reports it. */
+function averageLevel(players: RosterPlayer[]): string {
+  if (players.length === 0) {
+    return '—';
+  }
+
+  const total = players.reduce((sum, player) => sum + characterLevel(player.experience), 0);
+
+  return formatNumber(Math.round(total / players.length));
 }
 
 function Playlist({ rotation, current }: { rotation: GameRound[]; current: number }) {
