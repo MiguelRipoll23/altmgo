@@ -1,8 +1,8 @@
 'use client';
 
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, Clock3, Trophy } from 'lucide-react';
 import Link from 'next/link';
-import { LoadingBlock, SectionHeading, formatNumber } from '../components/DataDisplay';
+import { SectionHeading, formatDate, formatNumber } from '../components/DataDisplay';
 import { CharacterAddressEditor } from '../components/CharacterAddressEditor';
 import { RankEmblem } from '../components/RankEmblem';
 import { StatusMessage } from '../components/StatusMessage';
@@ -41,16 +41,22 @@ type OwnedCharacter = {
  * so the page is showing the same character the client would, and the derivations
  * live in one module beside the tables they walk.
  *
- * The rank is drawn as its animal and as the animal's own emblem. A rank of 12 is
- * a storage identifier; an Owl is what the client shows, and a dashboard that
- * printed the number would be reporting the format rather than the rank. The
- * picture beside it is the one mgo2pc.com publishes for that rank, so the card and
- * the site a player checks agree on what the rank looks like as well as on its name.
+ * The rank is drawn as its animal and as the animal's own emblem, and the emblem is
+ * the card's portrait rather than a mark in a row of figures. That is how the
+ * client's Personal Stats header reads — the badge, the name, and the title under
+ * it — and it is what makes a list of characters scannable: the animal is the one
+ * thing about a character that is recognised by sight before anything on the card
+ * is read, and an emblem 20px across in a metadata line is a detail on a card
+ * instead of the card's face. A character with no emblem draws none, as it does on
+ * the detail page, rather than a placeholder face.
  *
  * The grade is the letter the same points are worth on the ladder the site stamps a
  * character with, which is a coarser ladder than the level: two characters on the
  * same level can hold different letters, and the card shows both rather than
- * letting the level stand in for the grade it does not determine.
+ * letting the level stand in for the grade it does not determine. It sits in the
+ * corner as a stamp — its own block, on its own tint — because it is the one figure
+ * on the card that is a rating rather than a quantity, and a rating reads as one
+ * when it is set apart from the numbers beside it.
  *
  * The characters are cards rather than a table, on the same reasoning as the
  * Survival teams and the tournament's fixtures: a character is a handful of figures
@@ -60,10 +66,19 @@ type OwnedCharacter = {
  * character is something a player pastes, and a card whose link is its name is a
  * card that can only be shared from one small part of itself.
  *
+ * The foot of the card carries the two facts that date a character rather than
+ * describe it — the reward total and when the game last saw it — because "how far
+ * along" and "still played" are the two questions a player asks of their own list.
+ * Last seen is read from the card rather than the detail page for that reason: it
+ * is the only thing here that changes when the character is not being played.
+ *
  * The one write is the external address under each card: the address other
  * players connect to, which the sign-in sets from the browser and a player whose
- * console sits behind a different route can correct here. Everything else about a
- * character is created, renamed and levelled in the client.
+ * console sits behind a different route can correct here. It is drawn as a band
+ * with its own fill so it reads as a control attached to the card rather than as
+ * another line of the character — it sits outside the card's link, so typing in it
+ * never opens the character. Everything else about a character is created,
+ * renamed and levelled in the client.
  */
 export function MyCharactersPage() {
   const { data, error, loading, reload } = useApiResource<{ characters: OwnedCharacter[] }>(
@@ -80,66 +95,109 @@ export function MyCharactersPage() {
 
       {characters.length === 0 ? (
         loading ? (
-          <LoadingBlock centered />
+          // The blocks are the size and grid of the cards they stand in for, so the
+          // page does not reflow under the reader when the characters arrive.
+          <div aria-hidden="true" className="grid gap-4 sm:grid-cols-2">
+            <div className="h-60 animate-pulse rounded-xl bg-muted/30" />
+            <div className="h-60 animate-pulse rounded-xl bg-muted/30" />
+          </div>
         ) : (
           <p className="text-base text-muted-foreground">
             This account has no characters yet. Create one in the client.
           </p>
         )
       ) : (
-        <ul className="grid gap-3 sm:grid-cols-2">
+        <ul className="grid gap-4 sm:grid-cols-2">
           {characters.map((character) => (
             <li
               key={character.id}
-              className="group mgo-news-card flex h-full flex-col gap-3 rounded-xl px-4 py-4"
+              className="group mgo-news-card flex h-full flex-col"
             >
               <Link
                 href={`/dashboard/characters/${character.id}`}
-                className="group flex flex-1 flex-col gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex flex-1 flex-col gap-4 px-4 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
               >
-                <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-base font-extrabold tracking-tight text-foreground">
-                    {character.name}
-                  </h2>
-                  {character.clan === null ? null : (
-                    // `verbatim`: a clan names itself, so the badge shows the name
-                    // as its owner wrote it rather than shouting it. The badge's
-                    // uppercase is right for the states the dashboard words itself
-                    // and wrong for the one thing on this card a person typed.
-                    <Badge variant="secondary" verbatim>
-                      {character.clan.name}
-                    </Badge>
-                  )}
+                <div className="flex items-start gap-3">
+                  {/* The animal is the card's face, as it is the badge on the stats
+                      screen. */}
+                  <RankEmblem rank={character.rank} className="size-14" />
+
+                  <div className="min-w-0 flex-1">
+                    <h2 className="truncate text-lg font-extrabold tracking-tight text-white">
+                      {character.name}
+                    </h2>
+
+                    <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <span
+                        className={
+                          character.rank === 0
+                            ? 'font-label text-sm uppercase tracking-[0.14em] text-muted-foreground'
+                            : 'font-label text-sm uppercase tracking-[0.14em] text-mgo-teal'
+                        }
+                      >
+                        {characterTitle(character.rank)}
+                      </span>
+
+                      {character.clan === null ? null : (
+                        // `verbatim`: a clan names itself, so the badge shows the name
+                        // as its owner wrote it rather than shouting it. The badge's
+                        // uppercase is right for the states the dashboard words itself
+                        // and wrong for the one thing on this card a person typed.
+                        <Badge variant="secondary" verbatim className="max-w-full truncate">
+                          {character.clan.name}
+                        </Badge>
+                      )}
+                    </div>
+                  </div>
+
+                  <GradeStamp grade={characterGrade(character.experience)} />
                 </div>
 
-                <div className="flex items-baseline gap-2">
-                  <p className="text-2xl font-extrabold tracking-tight text-foreground">
-                    Level {formatNumber(characterLevelProgress(character.experience).level)}
-                  </p>
-                  <p className="text-base text-muted-foreground">
-                    {formatNumber(character.experience)} exp
-                  </p>
+                <div>
+                  <div className="flex items-end justify-between gap-2">
+                    <p className="flex items-baseline gap-1.5">
+                      <span className="mgo-label text-xs">Level</span>
+                      <span className="font-display text-2xl font-extrabold leading-none tabular-nums text-white">
+                        {formatNumber(characterLevelProgress(character.experience).level)}
+                      </span>
+                      <span className="text-sm tabular-nums text-muted-foreground">
+                        / {formatNumber(MaximumLevel)}
+                      </span>
+                    </p>
+
+                    <p className="text-sm tabular-nums text-muted-foreground">
+                      {formatNumber(character.experience)} exp
+                    </p>
+                  </div>
+
+                  <div className="mt-2">
+                    <LevelBar experience={character.experience} />
+                  </div>
                 </div>
 
-                <LevelBar experience={character.experience} />
-
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-base">
-                  <CharacterTitleCell rank={character.rank} />
-                  <span className="flex items-baseline gap-1.5">
-                    <span className="mgo-label text-sm">Grade</span>
-                    <span className="font-display text-lg font-bold leading-none text-mgo-orange">
-                      {characterGrade(character.experience)}
+                <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-white/10 pt-3 text-sm text-muted-foreground">
+                  <span className="flex items-center gap-1.5">
+                    <Trophy className="size-3.5 shrink-0 text-mgo-steel" aria-hidden="true" />
+                    <span className="tabular-nums">
+                      {formatNumber(character.totalRewards)} rewards
                     </span>
                   </span>
-                  <span className="text-muted-foreground tabular-nums">
-                    {formatNumber(character.totalRewards)} rewards
+
+                  <span className="flex items-center gap-1.5">
+                    <Clock3 className="size-3.5 shrink-0 text-mgo-steel" aria-hidden="true" />
+                    {character.lastSeenAt === null
+                      ? 'Never seen'
+                      : `Last seen ${formatDate(character.lastSeenAt)}`}
+                  </span>
+
+                  <span className="ml-auto flex items-center gap-1 font-medium text-mgo-teal transition-colors group-hover:text-mgo-orange">
+                    Stats
+                    <ChevronRight
+                      className="size-4 transition-transform group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
                   </span>
                 </div>
-
-                <span className="mt-auto inline-flex items-center gap-1.5 text-base font-medium text-mgo-teal transition-colors group-hover:text-mgo-orange">
-                  See the character
-                  <ChevronRight className="size-4 transition group-hover:translate-x-0.5" />
-                </span>
               </Link>
 
               <CharacterAddressEditor
@@ -151,6 +209,29 @@ export function MyCharactersPage() {
           ))}
         </ul>
       )}
+    </div>
+  );
+}
+
+/**
+ * The grade, stamped in the card's corner.
+ *
+ * It is a block rather than a word in the figures row because the grade is a
+ * rating and the figures beside it are quantities: the tint and the edge are what
+ * say so before the letter is read, and a reader comparing two characters sees the
+ * higher letter move before they compare any numbers. The label above it is the
+ * same stencilled word the details band prints, so the two pages name the same
+ * figure the same way.
+ */
+function GradeStamp({ grade }: { grade: string }) {
+  return (
+    <div className="flex shrink-0 flex-col items-center border border-mgo-orange/40 bg-mgo-orange/10 px-2.5 py-1.5 text-center">
+      <span className="font-label text-[10px] leading-none uppercase tracking-[0.14em] text-mgo-orange/80">
+        Grade
+      </span>
+      <span className="mt-1 font-display text-xl font-extrabold leading-none text-mgo-orange">
+        {grade}
+      </span>
     </div>
   );
 }
@@ -173,32 +254,12 @@ function LevelBar({ experience }: { experience: number }) {
       aria-valuemin={0}
       aria-valuemax={MaximumLevel}
       aria-label="Level"
-      className="h-1.5 w-full overflow-hidden rounded-full bg-black/40"
+      className="h-2 w-full overflow-hidden bg-black/40"
     >
       <div
-        className="h-full rounded-full bg-[#86a9ad] transition-[width,background-color] duration-300 group-hover:bg-mgo-orange"
+        className="h-full bg-[#86a9ad] transition-[width,background-color] duration-300 group-hover:bg-mgo-orange"
         style={{ width: `${Math.round(ratio * 100)}%` }}
       />
     </div>
-  );
-}
-
-/**
- * A character's rank, drawn as its emblem and its animal.
- *
- * The name is always written, even where an emblem is: the emblem is a picture 20px
- * across in a list, and a reader who does not know the set by sight needs the word
- * beside it. A character with no rank says so in the same muted voice a missing
- * figure uses, because having none is a fact about the character rather than a
- * failed read.
- */
-export function CharacterTitleCell({ rank }: { rank: number }) {
-  return (
-    <span className="flex items-center gap-1.5">
-      <RankEmblem rank={rank} className="size-8" />
-      <span className={rank === 0 ? 'text-muted-foreground' : 'text-foreground'}>
-        {characterTitle(rank)}
-      </span>
-    </span>
   );
 }

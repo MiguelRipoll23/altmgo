@@ -36,7 +36,7 @@ export function CharacterAddressEditor({
 
   if (address === null) {
     return (
-      <p className="flex items-center gap-2 text-sm text-muted-foreground">
+      <p className="flex items-center gap-2 border-t border-border bg-black/30 px-4 py-3 text-sm text-muted-foreground">
         <Globe className="size-3.5 shrink-0" aria-hidden="true" />
         No connection yet — play a game with this character first.
       </p>
@@ -87,10 +87,8 @@ export function CharacterAddressEditor({
   }
 
   return (
-    <div className="space-y-2 border-t border-border pt-3">
-      <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/75">
-        External address
-      </p>
+    <div className="space-y-2 border-t border-border bg-black/30 px-4 py-3">
+      <p className="mgo-label text-[11px]">External address</p>
 
       {editing ? (
         <form onSubmit={save} className="flex flex-wrap items-center gap-2">
