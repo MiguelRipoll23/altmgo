@@ -89,7 +89,7 @@ export function DashboardShell({
       </aside>
 
       <div className="flex min-h-screen flex-col lg:pl-72">
-        <header className="sticky top-0 z-30 flex items-stretch border-b border-border/70 bg-background/85 backdrop-blur">
+        <header className="top-0 z-30 flex items-stretch border-b border-border/70 bg-background/85 backdrop-blur">
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
