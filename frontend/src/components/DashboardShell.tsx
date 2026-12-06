@@ -64,7 +64,7 @@ export function DashboardShell({
           drawerOpen ? 'translate-x-0' : '-translate-x-full',
         )}
       >
-        <div className="mgo-sidebar-brand flex items-start justify-between gap-3 px-3 py-2">
+        <div className="flex items-start justify-between gap-3">
           <p className="mgo-title text-2xl">
             <span className="text-mgo-orange-bright">Alt</span>MGO
           </p>
