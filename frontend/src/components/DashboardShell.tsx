@@ -64,7 +64,7 @@ export function DashboardShell({
           drawerOpen ? 'translate-x-0' : '-translate-x-full',
         )}
       >
-        <header className="mgo-sidebar-header relative flex min-h-16 items-center justify-center px-3 py-3">
+        <header className="relative flex min-h-16 items-center justify-center px-3 py-3">
           <p className="mgo-title text-center text-2xl">
             <span className="text-mgo-orange">Alt</span>MGO
           </p>
