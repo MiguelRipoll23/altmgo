@@ -60,13 +60,13 @@ export function DashboardShell({
       <aside
         id="frame-navigation"
         className={cn(
-          'fixed inset-y-0 left-0 z-50 flex w-72 max-w-[88vw] flex-col gap-3 bg-[#0b1011]/95 px-4 py-5 transition-transform duration-200 ease-out lg:translate-x-0 lg:bg-transparent',
+          'mgo-sidebar fixed inset-y-0 left-0 z-50 flex w-72 max-w-[88vw] flex-col gap-3 px-4 py-5 transition-transform duration-200 ease-out lg:translate-x-0',
           drawerOpen ? 'translate-x-0' : '-translate-x-full',
         )}
       >
-        <div className="flex items-start justify-between gap-3">
+        <div className="mgo-sidebar-brand flex items-start justify-between gap-3 px-3 py-2">
           <p className="mgo-title text-2xl">
-            <span className="text-mgo-orange">Alt</span>MGO
+            <span className="text-mgo-orange-bright">Alt</span>MGO
           </p>
 
           <button

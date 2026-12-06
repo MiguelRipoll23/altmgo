@@ -221,12 +221,41 @@
 }
 
 /*
- * The menu: an orange-tinted glass block with a solid orange rail down its left,
- * the way the lobby lists its options.
+ * The rail the menu stands on: the lobby carries its whole sidebar on the same
+ * orange glass the options are drawn in, so the title and the player's bar sit
+ * in the block too, rather than on a separate near-black strip.
+ */
+.mgo-sidebar {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent 24%),
+    linear-gradient(180deg, rgba(150, 84, 30, 0.62), rgba(120, 66, 24, 0.48)),
+    #0b1011;
+  border-right: 1px solid rgba(240, 145, 58, 0.22);
+  box-shadow:
+    inset 3px 0 0 rgba(240, 145, 58, 0.85),
+    inset -12px 0 26px rgba(0, 0, 0, 0.24);
+}
+
+/*
+ * The lobby's name where the menu begins. It keeps a dark plate of its own so the
+ * wordmark holds its contrast against the orange the sidebar is carried on.
+ */
+.mgo-sidebar-brand {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent),
+    rgba(8, 11, 12, 0.78);
+  border: 1px solid rgba(240, 145, 58, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 8px 18px rgba(0, 0, 0, 0.25);
+}
+
+/*
+ * The menu itself has no fill of its own: the sidebar behind it is already the
+ * orange glass the options are listed on.
  */
 .mgo-menu {
   position: relative;
-  background: linear-gradient(90deg, rgba(150, 84, 30, 0.55), rgba(120, 66, 24, 0.4));
 }
 
 /*
