@@ -4,7 +4,14 @@ import type { ReactNode } from 'react';
 import { formatDate, formatNumber } from '../components/DataDisplay';
 import { StatusMessage } from '../components/StatusMessage';
 import { StatsPager, type StatLine } from '../components/profile/StatsPager';
-import { MaximumLevel, characterLevelProgress, characterTitle } from '../lib/game';
+import { RankEmblem } from '../components/RankEmblem';
+import {
+  MaximumLevel,
+  characterGrade,
+  characterLevelProgress,
+  characterTitle,
+  nextGrade,
+} from '../lib/game';
 import { ruleName } from '../lib/gameModes';
 import { cn } from '../lib/utils';
 
@@ -46,6 +53,12 @@ function playTime(seconds: number): string {
  * One of the account's characters, drawn as the game's Personal Stats screen and
  * rendered on the server: NAME and CLAN across the top, then GRADE, LEVEL, TOTAL
  * REWARD and TIME, the comment, and the battle record paged by rule.
+ *
+ * Grade and rank are two different things and are drawn as two: the rampant emblem
+ * with the animal's name beside the character's own name, and the letter grade on
+ * its own in the figures band, with how many points the next letter takes. That is
+ * how mgo2pc.com splits them, and the split is what the game means — the animal is
+ * the title the character wears and the letter is what its points are worth.
  */
 export function CharacterDetailView({
   character,
@@ -70,6 +83,8 @@ export function CharacterDetailView({
 
   const total = stats.find((line) => line.rule === null);
   const { level, ratio, atCeiling } = characterLevelProgress(character.experience);
+  const grade = characterGrade(character.experience);
+  const next = nextGrade(character.experience);
 
   return (
     <div className="space-y-8">
@@ -81,7 +96,14 @@ export function CharacterDetailView({
       <section className="mgo-panel">
         <div className="grid gap-px bg-border/50 sm:grid-cols-[2fr_1fr]">
           <Field label="Name">
-            <span className="text-3xl font-semibold text-white sm:text-4xl">{character.name}</span>
+            <RankEmblem rank={character.rank} className="size-16" />
+            <span className="ml-3 flex min-w-0 flex-col self-center">
+              <span className="text-3xl font-semibold text-white sm:text-4xl">{character.name}</span>
+              <span className="mt-1 flex items-baseline gap-2">
+                <span className="mgo-label text-sm">Rank</span>
+                <span className="text-lg text-white">{characterTitle(character.rank)}</span>
+              </span>
+            </span>
           </Field>
           <Field label="Clan">
             <span className="text-2xl text-white">{character.clan?.name ?? '—'}</span>
@@ -95,9 +117,12 @@ export function CharacterDetailView({
 
         <div className="grid grid-cols-2 gap-px border-t border-border/60 bg-border/50 lg:grid-cols-4">
           <Field label="Grade">
-            <span className="text-2xl uppercase text-white">
-              {characterTitle(character.rank)} ({formatNumber(character.rank)})
-            </span>
+            <span className="font-display text-3xl font-bold leading-none text-mgo-orange">{grade}</span>
+            {next === null ? null : (
+              <span className="ml-2 font-label text-sm text-muted-foreground">
+                {formatNumber(next.minimum - character.experience)} GP to {next.name}
+              </span>
+            )}
           </Field>
           <Field label="Level">
             <span className="text-2xl text-white">{formatNumber(level)}</span>

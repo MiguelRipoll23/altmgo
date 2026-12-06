@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { DataTable, Panel, SectionHeading, formatNumber } from './DataDisplay';
 import { StatusMessage } from './StatusMessage';
 import { useApiResource } from './useApiResource';
+import { characterGrade } from '../lib/game';
 import { Button } from './ui/button';
 import { Label } from './ui/label';
 import {
@@ -56,6 +57,20 @@ const subjects: Record<BoardSubject, { title: string }> = {
 
 /** Rows one page of a board holds. */
 const PageSize = 25;
+
+/**
+ * Whether this board prints the letter a row's grade points are worth.
+ *
+ * Only the grade points board has one, and only for players, because a letter is a
+ * thing a character holds: the board's value there is the experience the letter is
+ * read off, so the two columns are one figure said two ways. No other board is
+ * measured in grade points — a score, a play time and a star rating are not ones —
+ * and a clan's grade points are its members' added together, which is a total no
+ * character ever reaches and so a letter no character ever wears.
+ */
+function showsGrade(subject: BoardSubject, board: string): boolean {
+  return subject === 'players' && board === 'gradePoint';
+}
 
 /** The window, once the rows are in. */
 type Page = { entries: Entry[]; total: number };
@@ -109,6 +124,7 @@ export function RankingsBoard({ subject }: { subject: BoardSubject }) {
   const last = data === null ? 0 : from + data.entries.length;
   const pages = data === null ? 1 : Math.max(1, Math.ceil(data.total / PageSize));
   const page = Math.floor(from / PageSize) + 1;
+  const graded = showsGrade(subject, shown);
 
   return (
     <div className="space-y-6">
@@ -206,6 +222,23 @@ export function RankingsBoard({ subject }: { subject: BoardSubject }) {
               className: 'w-14 text-right tabular-nums text-muted-foreground',
             },
             { header: 'Name', cell: (row) => row.name },
+            ...(graded
+              ? [
+                  {
+                    // The letter sits between the name and the points it is read
+                    // from, as mgo2pc.com orders the same three columns: a reader
+                    // reading across a row has the rank beside the player and the
+                    // figure it means beside that.
+                    header: 'Grade',
+                    cell: (row: Entry) => (
+                      <span className="font-display text-base font-bold text-mgo-orange">
+                        {characterGrade(row.value)}
+                      </span>
+                    ),
+                    className: 'w-16 text-center',
+                  },
+                ]
+              : []),
             {
               header: 'Value',
               cell: (row) => formatNumber(row.value),

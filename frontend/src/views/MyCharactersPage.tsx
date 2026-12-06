@@ -4,14 +4,15 @@ import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { LoadingBlock, SectionHeading, formatNumber } from '../components/DataDisplay';
 import { CharacterAddressEditor } from '../components/CharacterAddressEditor';
+import { RankEmblem } from '../components/RankEmblem';
 import { StatusMessage } from '../components/StatusMessage';
 import { useApiResource } from '../components/useApiResource';
 import { Badge } from '../components/ui/badge';
 import {
   MaximumLevel,
+  characterGrade,
   characterLevelProgress,
   characterTitle,
-  isClientTitle,
 } from '../lib/game';
 
 /**
@@ -40,9 +41,16 @@ type OwnedCharacter = {
  * so the page is showing the same character the client would, and the derivations
  * live in one module beside the tables they walk.
  *
- * The rank is drawn as its animal rather than as a number. A rank of 12 is a
- * storage identifier; an Owl is what the client shows, and a dashboard that
- * printed the number would be reporting the format rather than the rank.
+ * The rank is drawn as its animal and as the animal's own emblem. A rank of 12 is
+ * a storage identifier; an Owl is what the client shows, and a dashboard that
+ * printed the number would be reporting the format rather than the rank. The
+ * picture beside it is the one mgo2pc.com publishes for that rank, so the card and
+ * the site a player checks agree on what the rank looks like as well as on its name.
+ *
+ * The grade is the letter the same points are worth on the ladder the site stamps a
+ * character with, which is a coarser ladder than the level: two characters on the
+ * same level can hold different letters, and the card shows both rather than
+ * letting the level stand in for the grade it does not determine.
  *
  * The characters are cards rather than a table, on the same reasoning as the
  * Survival teams and the tournament's fixtures: a character is a handful of figures
@@ -117,6 +125,12 @@ export function MyCharactersPage() {
 
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-base">
                   <CharacterTitleCell rank={character.rank} />
+                  <span className="flex items-baseline gap-1.5">
+                    <span className="mgo-label text-sm">Grade</span>
+                    <span className="font-display text-lg font-bold leading-none text-mgo-orange">
+                      {characterGrade(character.experience)}
+                    </span>
+                  </span>
                   <span className="text-muted-foreground tabular-nums">
                     {formatNumber(character.totalRewards)} rewards
                   </span>
@@ -170,25 +184,21 @@ function LevelBar({ experience }: { experience: number }) {
 }
 
 /**
- * A character's title, drawn as the animal the client draws.
+ * A character's rank, drawn as its emblem and its animal.
  *
- * A rank past the client's own table is shown as a muted figure beside the name
- * rather than as a badge, because the client has no badge for it: the title is
- * real and it is latched, it is simply one the client cannot draw, and a page that
- * dressed it as a title the game shows would be claiming something the game does
- * not do.
+ * The name is always written, even where an emblem is: the emblem is a picture 20px
+ * across in a list, and a reader who does not know the set by sight needs the word
+ * beside it. A character with no rank says so in the same muted voice a missing
+ * figure uses, because having none is a fact about the character rather than a
+ * failed read.
  */
 export function CharacterTitleCell({ rank }: { rank: number }) {
-  if (rank === 0) {
-    return <span className="text-muted-foreground">No title</span>;
-  }
-
   return (
-    <span className="flex items-center gap-2">
-      <span className={isClientTitle(rank) ? 'text-foreground' : 'text-muted-foreground'}>
+    <span className="flex items-center gap-1.5">
+      <RankEmblem rank={rank} className="size-8" />
+      <span className={rank === 0 ? 'text-muted-foreground' : 'text-foreground'}>
         {characterTitle(rank)}
       </span>
-      {isClientTitle(rank) ? null : <Badge variant="secondary">not drawn by the client</Badge>}
     </span>
   );
 }

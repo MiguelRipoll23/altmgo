@@ -209,11 +209,24 @@ export function GameSettingsPage({ identifier }: { identifier: string }) {
         </p>
       </div>
 
+      {/* The three sections are the row the game's own page draws — Teams, Map &
+          rules and Settings — with the same cut-corner tabs, because this is the
+          same game read another way and a reader arriving here from the game page
+          should not be handed a different-looking set of choices for the same kind
+          of thing. The triggers are sized by their labels rather than stretched to
+          fill the row, which is the one visual difference the tab primitive would
+          otherwise impose. */}
       <Tabs defaultValue="room">
-        <TabsList>
-          <TabsTrigger value="room">Room</TabsTrigger>
-          <TabsTrigger value="rotation">Rotation</TabsTrigger>
-          <TabsTrigger value="modes">Modes</TabsTrigger>
+        <TabsList className="w-auto">
+          <TabsTrigger value="room" className="flex-none">
+            Room
+          </TabsTrigger>
+          <TabsTrigger value="rotation" className="flex-none">
+            Rotation
+          </TabsTrigger>
+          <TabsTrigger value="modes" className="flex-none">
+            Modes
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="room">

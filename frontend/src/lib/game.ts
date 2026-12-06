@@ -115,6 +115,13 @@ export function characterLevelProgress(experience: number): {
  *
  * The gaps are real. The identifiers are the client's, not a sequence, so there is
  * no twenty-fifth animal and nothing here fills one in.
+ *
+ * The names are the ones mgo2pc.com carries in its own bundle, because the rank is
+ * a thing the two sites show about the same character and they are read side by
+ * side: a player who is a Leopard there and a Night Owl here has been told two
+ * different things about one row of the game's table. Only the numbers the server
+ * really holds are named, so identifiers 32 to 39, 50 and 51 are left out rather
+ * than being given an animal to sit in a slot.
  */
 const AnimalRanks: Record<number, string> = {
   1: 'Foxhound',
@@ -141,19 +148,42 @@ const AnimalRanks: Record<number, string> = {
   22: 'Rat',
   23: 'Fighting Fish',
   24: 'Komodo Dragon',
+  25: 'Skua',
   26: 'Killer Whale',
   27: 'Elephant',
   28: 'Cuckoo',
   29: 'Hog',
+  30: 'Big Boss',
+  31: 'The Boss',
   40: 'Octopus',
+  41: 'Gecko',
   42: 'Panda',
   43: 'Puma',
   44: 'Scorpion',
+  45: 'Wolf',
   46: 'Mantis',
-  48: 'Night Owl',
-  50: 'Hawk',
+  47: 'Alien',
+  48: 'Leopard',
+  49: 'Panther',
   52: 'Ocelot',
 };
+
+/**
+ * The ranks mgo2pc.com publishes an emblem for, which are the pictures in
+ * `public/ranks` — one 128px PNG each, downloaded from the site itself rather than
+ * drawn here, because the emblem is the game's own artwork and a redrawn one would
+ * be a different animal wearing the same name.
+ *
+ * A rank can be named without having an emblem (Wolf and Panther are), so the two
+ * tables are kept apart and the picture is shown only where the site publishes one.
+ */
+const EmblemRanks = new Set([
+  1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
+  11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
+  21, 22, 23, 24, 25, 26, 27, 28, 29, 30,
+  31, 40, 41, 42, 43, 44, 46, 47, 48, 50,
+  51, 52,
+]);
 
 /** How many of those the client carries a badge for, and draws as a worn title. */
 export const ClientTitleCount = 22;
@@ -165,6 +195,82 @@ export function characterTitle(rank: number): string {
   }
 
   return AnimalRanks[rank] ?? `Rank ${rank}`;
+}
+
+/**
+ * The file the emblem for this rank is drawn from, or null when there is no
+ * picture for it.
+ *
+ * The path is a public asset rather than an import, so the browser fetches the one
+ * picture a row needs instead of the page carrying all of them: a list of twenty
+ * characters holds a handful of different ranks, and the rest of the set is never
+ * asked for.
+ */
+export function rankEmblem(rank: number): string | null {
+  return AnimalRanks[rank] !== undefined && EmblemRanks.has(rank) ? `/ranks/${rank}.png` : null;
+}
+
+/**
+ * Grade bands: the letter a character's card is stamped with, in the order the
+ * ladder is climbed. Each entry is the grade points at which that grade begins.
+ *
+ * A grade is not a level. The client walks the level table above to print LEVEL,
+ * and the two ladders start together — the first six thresholds are the same — but
+ * they part company above that, and the last grade is reached at 3,275 points while
+ * the level table still has three levels above it. A page that derived one from the
+ * other would print the right letter for a new character and the wrong one for an
+ * old one, which is the half of the table nobody would notice was wrong.
+ *
+ * The bands are mgo2pc.com's, read out of the bundle its site serves. They are the
+ * community's reading of the client's own ladder, and they are used here rather
+ * than re-derived because the grade is a rank a player compares across sites:
+ * disagreeing with the site every player checks would make this the page that is
+ * wrong, whatever the client's internals say.
+ */
+const FirstGrade = { name: 'ROOKIE', minimum: 0 };
+
+const GradeBands: { name: string; minimum: number }[] = [
+  FirstGrade,
+  { name: 'ROOKIE+', minimum: 125 },
+  { name: 'ROOKIE++', minimum: 250 },
+  { name: 'C-', minimum: 375 },
+  { name: 'C', minimum: 500 },
+  { name: 'C+', minimum: 650 },
+  { name: 'B-', minimum: 800 },
+  { name: 'B', minimum: 950 },
+  { name: 'B+', minimum: 1100 },
+  { name: 'BB-', minimum: 1250 },
+  { name: 'BB', minimum: 1400 },
+  { name: 'BB+', minimum: 1550 },
+  { name: 'A-', minimum: 1700 },
+  { name: 'A', minimum: 1850 },
+  { name: 'A+', minimum: 2000 },
+  { name: 'AA-', minimum: 2175 },
+  { name: 'AA', minimum: 2350 },
+  { name: 'AA+', minimum: 2525 },
+  { name: 'S-', minimum: 2725 },
+  { name: 'S', minimum: 2975 },
+  { name: 'S+', minimum: 3275 },
+];
+
+/** The grade a character of these grade points holds, as the site prints it. */
+export function characterGrade(experience: number): string {
+  let grade = FirstGrade.name;
+
+  for (const band of GradeBands) {
+    if (experience < band.minimum) {
+      break;
+    }
+
+    grade = band.name;
+  }
+
+  return grade;
+}
+
+/** The next grade up and the points that reach it, or null at the top of the ladder. */
+export function nextGrade(experience: number): { name: string; minimum: number } | null {
+  return GradeBands.find((band) => band.minimum > experience) ?? null;
 }
 
 /**
