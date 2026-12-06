@@ -97,10 +97,13 @@ routes.
   indices for a 32×32 image. Nothing in a browser can draw that, so `clanEmblem.ts` unpacks it and
   writes a PNG — which is a signature, three chunks and a CRC, about forty lines against a package
   larger than this backend. `node:zlib` does the only part that is not arithmetic.
-- **The emblem is opaque on purpose.** The format has no transparent colour, and index 0 is whatever
-  the clan drew its background as — white in one emblem on the live server and black in another.
-  Treating that one index as transparent would punch a hole in whichever clan used it as a real
-  colour, so the emblem is served exactly as stored.
+- **The emblem is transparent only when its block says so.** The palette itself is opaque — the
+  client's decoders give every entry alpha 0xff — but bit 6 of the flag byte is the client's own
+  record of a transparent background: with it set the client enables its transparent draw state and
+  keys out palette index 0, and its encoder writes that bit straight back out as
+  `((bits >> 0x1e) & 1) << 6 | 0x80`. So index 0 is a hole when bit 6 is set, and an ordinary colour
+  the clan drew with when it is clear — which is why emblems stored with flag `0x80` still render
+  exactly as they were drawn.
 - **Which half of a byte is the left pixel was measured, not guessed.** The client's notes do not say,
   and the two orders are exact horizontal mirrors, so a symmetric emblem cannot tell them apart. The
   reading is settled by what the stored bytes look like drawn: taking the high nibble first keeps the

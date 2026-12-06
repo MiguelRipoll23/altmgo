@@ -72,15 +72,28 @@ const EmblemLeftNibbleIsHigh = true;
 /** The emblem as 32x32 RGBA, ready to be written out. */
 export type EmblemImage = { width: number; height: number; rgba: Buffer };
 
+/** Where the flag byte sits, and the bit that marks a transparent background. */
+const FlagOffset = 4;
+const TransparentFlag = 0x40;
+
 /**
  * Decodes a stored emblem into RGBA pixels.
  *
- * The result is opaque: the format has no transparent colour, and index 0 is
- * whatever the clan drew its background as — white in one emblem on the live
- * server and black in another. Guessing that one index meant "transparent" would
- * punch a hole in whichever clan happened to use it as a real colour, so the
- * block is shown exactly as the game stores it and the card supplies the surface
- * behind it.
+ * The palette itself is opaque: the client's decoders build every entry with
+ * alpha 0xff (`DecodeClanEmblemBlockToPaletteAndIndices` at 0x00c5f160 and
+ * `DecodeClanEmblemBlockIntoTextureAndSetTransparentState` at 0x00c60400). The
+ * transparency is in the flag byte instead. With bit 6 set the client turns on its
+ * transparent draw state (render flag 0x40000000) and swaps two texture alpha
+ * values from 0xff to 1, and
+ * `DecodeClanEmblemBlockToTextureWithTransparentIndex` (0x00c60848) zeroes palette
+ * entry 0 before drawing that way — so index 0 is the keyed-out background.
+ * `EncodeClanEmblemBlockFromTexture` (0x00c61940) writes that bit straight back
+ * out of the client's own state, `((bits >> 0x1e) & 1) << 6 | 0x80`, which is what
+ * makes the bit the client's own record of the choice rather than an inference.
+ *
+ * So: bit 6 set means index 0 is a hole. Bit 6 clear means index 0 is an ordinary
+ * colour the clan drew with — the two emblems on the live server are both flag
+ * 0x80, and those are shown exactly as stored.
  */
 export function decodeEmblem(emblem: Uint8Array): EmblemImage {
   // Copied rather than indexed in place so the reads below are total: the caller
@@ -88,6 +101,7 @@ export function decodeEmblem(emblem: Uint8Array): EmblemImage {
   // defensive length check here would only duplicate `isEmblem`.
   const block = Buffer.from(emblem.buffer, emblem.byteOffset, EmblemBytes);
   const rgba = Buffer.alloc(Width * Height * 4);
+  const transparent = (block.readUInt8(FlagOffset) & TransparentFlag) !== 0;
 
   for (let y = 0; y < Height; y++) {
     for (let x = 0; x < Width; x++) {
@@ -102,7 +116,7 @@ export function decodeEmblem(emblem: Uint8Array): EmblemImage {
       rgba[target] = block.readUInt8(at);
       rgba[target + 1] = block.readUInt8(at + 1);
       rgba[target + 2] = block.readUInt8(at + 2);
-      rgba[target + 3] = 0xff;
+      rgba[target + 3] = transparent && index === 0 ? 0 : 0xff;
     }
   }
 
