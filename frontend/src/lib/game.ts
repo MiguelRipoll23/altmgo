@@ -176,13 +176,17 @@ const AnimalRanks: Record<number, string> = {
  *
  * A rank can be named without having an emblem (Wolf and Panther are), so the two
  * tables are kept apart and the picture is shown only where the site publishes one.
+ *
+ * The set is narrower than the site's artwork: it publishes emblems 50 and 51, but
+ * it gives them no rank name, so a character can never hold one and no picture here
+ * could ever be asked for. They are not kept rather than being kept for a case that
+ * cannot arise.
  */
 const EmblemRanks = new Set([
   1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
   11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
   21, 22, 23, 24, 25, 26, 27, 28, 29, 30,
-  31, 40, 41, 42, 43, 44, 46, 47, 48, 50,
-  51, 52,
+  31, 40, 41, 42, 43, 44, 46, 47, 48, 52,
 ]);
 
 /** How many of those the client carries a badge for, and draws as a worn title. */
@@ -215,11 +219,12 @@ export function rankEmblem(rank: number): string | null {
  * ladder is climbed. Each entry is the grade points at which that grade begins.
  *
  * A grade is not a level. The client walks the level table above to print LEVEL,
- * and the two ladders start together — the first six thresholds are the same — but
- * they part company above that, and the last grade is reached at 3,275 points while
- * the level table still has three levels above it. A page that derived one from the
- * other would print the right letter for a new character and the wrong one for an
- * old one, which is the half of the table nobody would notice was wrong.
+ * and the two ladders start together — the first eight thresholds are the same — but
+ * they part company above that: the last grade begins at 3,275 points, which is
+ * level 18 of the table's 22, so four levels are still to be climbed after the
+ * letter has stopped moving. A page that derived one from the other would print the
+ * right letter for a new character and the wrong one for an old one, which is the
+ * half of the table nobody would notice was wrong.
  *
  * The bands are mgo2pc.com's, read out of the bundle its site serves. They are the
  * community's reading of the client's own ladder, and they are used here rather
