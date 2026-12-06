@@ -18,22 +18,14 @@ import {
  */
 export function AccountMenu({ accountName }: { accountName: string | null }) {
   const router = useRouter();
-  const initial = accountName?.trim().charAt(0).toUpperCase() || '?';
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        className="mgo-player-card flex w-full min-w-0 cursor-pointer items-center gap-3 px-3 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="mgo-player-card w-full min-w-0 cursor-pointer px-3 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         aria-label={accountName === null ? 'My Account' : `My Account, ${accountName}`}
       >
-        <span
-          className="mgo-player-avatar flex size-9 shrink-0 items-center justify-center rounded-full font-display text-base font-bold"
-          aria-hidden="true"
-        >
-          {initial}
-        </span>
-
-        <span className="min-w-0 flex-1">
+        <span className="min-w-0 block">
           <span className="mgo-label block text-[0.6rem] leading-none">Signed in</span>
           <span className="mt-1 block truncate font-display text-sm font-semibold uppercase tracking-[0.08em] text-white">
             {accountName ?? 'Guest'}

@@ -210,8 +210,7 @@
   color: #0d1416;
 }
 
-/* The player's card at the foot of the menu: a dark plate with a teal edge, and
-   the player's initial on a lit disc beside the name. */
+/* The player's card at the foot of the menu: a dark plate with a teal edge. */
 .mgo-player-card {
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.055), transparent 62%),
@@ -227,14 +226,6 @@
 .mgo-player-card[data-state="open"] {
   border-color: rgba(111, 203, 194, 0.7);
   background-color: rgba(8, 11, 12, 0.78);
-}
-
-.mgo-player-avatar {
-  color: #07100f;
-  background: radial-gradient(circle at 35% 25%, #c4f5ef, #6fcbc2 58%, #3f7f7a);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.55),
-    0 0 0 1px rgba(8, 11, 12, 0.45);
 }
 
 /* A row of the stats tables: a dark strip, and a warmer strip for the total. */
