@@ -1,15 +1,14 @@
 import { useId } from 'react';
-import { mapInitials, mapName } from '../lib/maps';
+import { mapName } from '../lib/maps';
 import { PlateHeight, PlateWidth, mapPlateShape } from '../lib/mapPlateUtils';
 import { cn } from '../lib/utils';
 
 /**
  * A map drawn as a tactical sheet: contour lines, cover blocks, routes and a
- * crosshair, with the map's initials stencilled across it the way the lobby's
- * join screen abbreviates a map ("M.M.").
+ * crosshair.
  *
- * It is SVG so it stays sharp at any size — the same drawing is a card's band and
- * the detail page's header. It fills its box; the caller sets the ratio.
+ * It is SVG so it stays sharp at any size, and it fills its box; the caller sets
+ * the ratio.
  */
 export function MapPlate({ map, className }: { map: number; className?: string }) {
   const shape = mapPlateShape(map);
@@ -90,20 +89,6 @@ export function MapPlate({ map, className }: { map: number; className?: string }
           </g>
         </>
       ) : null}
-
-      <text
-        x={PlateWidth - 8}
-        y={PlateHeight - 30}
-        textAnchor="end"
-        style={{ fontFamily: "var(--font-display), sans-serif" }}
-        fontWeight="800"
-        fontSize="30"
-        letterSpacing="1"
-        fill="#e8eeee"
-        fillOpacity="0.1"
-      >
-        {known ? mapInitials(map) : 'N/A'}
-      </text>
 
       {/* Corner ticks, as the lobby frames its panels. */}
       <g stroke="#6fcbc2" strokeOpacity="0.6" strokeWidth="0.6" fill="none">

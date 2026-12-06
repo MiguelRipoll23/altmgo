@@ -75,21 +75,3 @@ export function mapName(map: number): string {
 export const KnownMaps: { map: number; label: string }[] = Object.entries(MapNames)
   .map(([map, label]) => ({ map: Number(map), label }))
   .sort((left, right) => left.map - right.map);
-
-/**
- * The map's initials, as the lobby's join screen abbreviates it under MAP:
- * Midtown Maelstrom is "M.M.". A one-word name keeps its first three letters.
- */
-export function mapInitials(map: number): string {
-  if (map === 0) {
-    return '—';
-  }
-
-  const words = mapName(map).split(/\s+/).filter((word) => word !== '');
-
-  if (words.length === 1) {
-    return words[0]!.slice(0, 3).toUpperCase();
-  }
-
-  return words.map((word) => `${word[0]!.toUpperCase()}.`).join('');
-}
