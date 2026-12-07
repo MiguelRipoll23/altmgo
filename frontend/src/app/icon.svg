@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="AltMGO">
+  <!-- The lobby's plate: near-black, with the cut corner a selected option carries. -->
+  <path d="M12 0H64V64H0V12Z" fill="#0b1012" />
+  <path d="M12 0H64V64H0V12Z" fill="none" stroke="#2a3638" stroke-width="1.5" />
+  <path d="M0 12L12 0H0Z" fill="#f0913a" />
+
+  <!-- The orange "A" that opens the AltMGO wordmark, in the game's stencil weight. -->
+  <g transform="translate(0 2)" fill="none" stroke="#f0913a" stroke-linejoin="miter" stroke-linecap="butt">
+    <path d="M18 50L32 16L46 50" stroke-width="7.5" />
+    <path d="M23.5 38H40.5" stroke-width="6.5" />
+  </g>
+</svg>
