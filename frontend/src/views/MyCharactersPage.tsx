@@ -53,12 +53,12 @@ type OwnedCharacter = {
  * portrait, as a clan that has drawn no emblem draws the flag the directory's cards
  * draw.
  *
- * The rank is stamped in the card's corner, beside the grade and in the same block:
- * a stencilled RANK over the animal's emblem, which is the whole statement of the
- * rank and not a caption beside the character's name. The two ratings sit together
- * at the top of the card because they are the same kind of figure — something the
- * character is, rather than something they have done — and a rank the site publishes
- * no artwork for draws no stamp at all rather than a box holding only its label.
+ * The rank is a line of the card's foot, before the reward total: a RANK label and
+ * the animal's emblem, drawn as plainly as the rewards and the last-seen date beside
+ * it. It is a small mark in a row of facts about the character rather than a stamp in
+ * the corner, because the corner belongs to the grade — the one figure on the card
+ * that is a rating — and a rank the site publishes no artwork for draws no line at
+ * all rather than a label holding nothing.
  *
  * The grade is the letter the same points are worth on the ladder the site stamps a
  * character with, which is a coarser ladder than the level: two characters on the
@@ -163,10 +163,7 @@ export function MyCharactersPage() {
                     </div>
                   </div>
 
-                  <div className="flex shrink-0 items-start gap-1.5">
-                    <RankStamp rank={character.rank} />
-                    <GradeStamp grade={characterGrade(character.experience)} />
-                  </div>
+                  <GradeStamp grade={characterGrade(character.experience)} />
                 </div>
 
                 <div>
@@ -192,6 +189,13 @@ export function MyCharactersPage() {
                 </div>
 
                 <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-white/10 pt-3 text-sm text-muted-foreground">
+                  {rankEmblem(character.rank) === null ? null : (
+                    <span className="flex items-center gap-1.5">
+                      <span className="mgo-label text-xs">Rank</span>
+                      <RankEmblem rank={character.rank} className="size-5" />
+                    </span>
+                  )}
+
                   <span className="flex items-center gap-1.5">
                     <Trophy className="size-3.5 shrink-0 text-mgo-steel" aria-hidden="true" />
                     <span className="tabular-nums">
@@ -225,30 +229,6 @@ export function MyCharactersPage() {
           ))}
         </ul>
       )}
-    </div>
-  );
-}
-
-/**
- * The rank, stamped in the card's corner beside the grade.
- *
- * It is built as the grade is built: a stencilled label over the figure, in a block
- * on its own tint, so the card's two ratings are read as a pair before any of the
- * numbers. The tint is the teal the worn title used to be written in, which is the
- * rank's own colour on this site; the figure is the animal's emblem, and the stamp
- * is not drawn at all when the rank has no emblem to draw.
- */
-function RankStamp({ rank }: { rank: number }) {
-  if (rankEmblem(rank) === null) {
-    return null;
-  }
-
-  return (
-    <div className="flex flex-col items-center border border-mgo-teal/40 bg-mgo-teal/10 px-2.5 py-1.5 text-center">
-      <span className="font-label text-[10px] leading-none uppercase tracking-[0.14em] text-mgo-teal/80">
-        Rank
-      </span>
-      <RankEmblem rank={rank} className="mt-1 size-8" />
     </div>
   );
 }
