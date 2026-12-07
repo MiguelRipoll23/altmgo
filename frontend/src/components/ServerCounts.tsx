@@ -30,7 +30,7 @@ export function ServerCounts() {
   }, [reload]);
 
   return (
-    <div className="flex min-w-0 flex-1 items-stretch bg-[#0b1011]">
+    <div className="flex min-w-0 flex-1 items-stretch">
       <dl className="grid flex-1 grid-cols-2 divide-x divide-white/10">
         <Count label="Players online" value={data?.connectedPlayers} />
         <Count label="Games" value={data?.totalGames} />
