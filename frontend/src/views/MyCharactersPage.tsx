@@ -53,7 +53,7 @@ type OwnedCharacter = {
  * portrait, as a clan that has drawn no emblem draws the flag the directory's cards
  * draw.
  *
- * The rank is stamped in the card's corner, above the grade and in the same block:
+ * The rank is stamped in the card's corner, beside the grade and in the same block:
  * a stencilled RANK over the animal's emblem, which is the whole statement of the
  * rank and not a caption beside the character's name. The two ratings sit together
  * at the top of the card because they are the same kind of figure — something the
@@ -163,7 +163,7 @@ export function MyCharactersPage() {
                     </div>
                   </div>
 
-                  <div className="flex shrink-0 flex-col items-stretch gap-1.5">
+                  <div className="flex shrink-0 items-start gap-1.5">
                     <RankStamp rank={character.rank} />
                     <GradeStamp grade={characterGrade(character.experience)} />
                   </div>
@@ -230,7 +230,7 @@ export function MyCharactersPage() {
 }
 
 /**
- * The rank, stamped in the card's corner above the grade.
+ * The rank, stamped in the card's corner beside the grade.
  *
  * It is built as the grade is built: a stencilled label over the figure, in a block
  * on its own tint, so the card's two ratings are read as a pair before any of the
