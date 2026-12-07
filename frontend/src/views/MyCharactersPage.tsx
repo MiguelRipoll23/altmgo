@@ -9,7 +9,12 @@ import { RankEmblem } from '../components/RankEmblem';
 import { StatusMessage } from '../components/StatusMessage';
 import { useApiResource } from '../components/useApiResource';
 import { Badge } from '../components/ui/badge';
-import { MaximumLevel, characterGrade, characterLevelProgress } from '../lib/game';
+import {
+  MaximumLevel,
+  characterGrade,
+  characterLevelProgress,
+  rankEmblem,
+} from '../lib/game';
 
 /**
  * One of the caller's own characters, as the game would draw it.
@@ -48,11 +53,12 @@ type OwnedCharacter = {
  * portrait, as a clan that has drawn no emblem draws the flag the directory's cards
  * draw.
  *
- * The rank is drawn as its animal emblem where the worn title used to be written,
- * under the character's name and under the label that names the figure. The animal
- * is the title, so the picture is the whole statement and the word beside it was the
- * same fact said twice; a character with no emblem leaves the label standing alone
- * rather than a gap where a face should be.
+ * The rank is stamped in the card's corner, above the grade and in the same block:
+ * a stencilled RANK over the animal's emblem, which is the whole statement of the
+ * rank and not a caption beside the character's name. The two ratings sit together
+ * at the top of the card because they are the same kind of figure — something the
+ * character is, rather than something they have done — and a rank the site publishes
+ * no artwork for draws no stamp at all rather than a box holding only its label.
  *
  * The grade is the letter the same points are worth on the ladder the site stamps a
  * character with, which is a coarser ladder than the level: two characters on the
@@ -144,13 +150,6 @@ export function MyCharactersPage() {
                     </h2>
 
                     <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-                      {/* The animal is the title, so the emblem stands where the
-                          title's word used to, under the label that names it. */}
-                      <span className="flex items-center gap-1.5">
-                        <span className="mgo-label text-xs">Rank</span>
-                        <RankEmblem rank={character.rank} className="size-6" />
-                      </span>
-
                       {character.clan === null ? null : (
                         /* `verbatim`: a clan names itself, so the badge shows the
                             name as its owner wrote it rather than shouting it. The
@@ -164,7 +163,10 @@ export function MyCharactersPage() {
                     </div>
                   </div>
 
-                  <GradeStamp grade={characterGrade(character.experience)} />
+                  <div className="flex shrink-0 flex-col items-stretch gap-1.5">
+                    <RankStamp rank={character.rank} />
+                    <GradeStamp grade={characterGrade(character.experience)} />
+                  </div>
                 </div>
 
                 <div>
@@ -223,6 +225,30 @@ export function MyCharactersPage() {
           ))}
         </ul>
       )}
+    </div>
+  );
+}
+
+/**
+ * The rank, stamped in the card's corner above the grade.
+ *
+ * It is built as the grade is built: a stencilled label over the figure, in a block
+ * on its own tint, so the card's two ratings are read as a pair before any of the
+ * numbers. The tint is the teal the worn title used to be written in, which is the
+ * rank's own colour on this site; the figure is the animal's emblem, and the stamp
+ * is not drawn at all when the rank has no emblem to draw.
+ */
+function RankStamp({ rank }: { rank: number }) {
+  if (rankEmblem(rank) === null) {
+    return null;
+  }
+
+  return (
+    <div className="flex flex-col items-center border border-mgo-teal/40 bg-mgo-teal/10 px-2.5 py-1.5 text-center">
+      <span className="font-label text-[10px] leading-none uppercase tracking-[0.14em] text-mgo-teal/80">
+        Rank
+      </span>
+      <RankEmblem rank={rank} className="mt-1 size-8" />
     </div>
   );
 }
