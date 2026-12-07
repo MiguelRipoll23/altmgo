@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronRight, Clock3, Trophy } from 'lucide-react';
+import { ChevronRight, Clock3, Trophy, Users } from 'lucide-react';
 import Link from 'next/link';
 import { SectionHeading, formatDate, formatNumber } from '../components/DataDisplay';
 import { CharacterAddressEditor } from '../components/CharacterAddressEditor';
@@ -8,7 +8,12 @@ import { ClanEmblem } from '../components/ClanEmblem';
 import { RankEmblem } from '../components/RankEmblem';
 import { StatusMessage } from '../components/StatusMessage';
 import { useApiResource } from '../components/useApiResource';
-import { MaximumLevel, characterGrade, characterLevelProgress } from '../lib/game';
+import {
+  MaximumLevel,
+  characterGrade,
+  characterLevelProgress,
+  rankEmblem,
+} from '../lib/game';
 
 /**
  * One of the caller's own characters, as the game would draw it.
@@ -47,11 +52,12 @@ type OwnedCharacter = {
  * portrait, as a clan that has drawn no emblem draws the flag the directory's cards
  * draw.
  *
- * The rank is drawn in the level row, beside the experience total: a RANK label
- * followed by the animal's emblem, which is the whole statement of the rank, set with
- * the other figures a character is rather than in the corner the grade keeps. A rank
- * the site publishes no artwork for leaves the label standing rather than a gap where
- * a face should be.
+ * The rank is stamped in the card's corner, beside the grade and in the same block:
+ * a stencilled RANK over the animal's emblem, which is the whole statement of the
+ * rank and not a caption beside the character's name. The two ratings sit together
+ * at the top of the card because they are the same kind of figure — something the
+ * character is, rather than something they have done — and a rank the site publishes
+ * no artwork for draws no stamp at all rather than a box holding only its label.
  *
  * The grade is the letter the same points are worth on the ladder the site stamps a
  * character with, which is a coarser ladder than the level: two characters on the
@@ -64,7 +70,8 @@ type OwnedCharacter = {
  * The clan's name is written out on the line under the character's own as plain text,
  * in the casing the clan typed, and its emblem is the portrait beside it — a list of
  * a player's characters is a list of the clans they belong to, and a clan is
- * recognised by the square it drew before its name is read.
+ * recognised by the square it drew before its name is read. A character in no clan
+ * keeps the portrait square as a placeholder, so every card has the same shape.
  *
  * The characters are cards rather than a table, on the same reasoning as the
  * Survival teams and the tournament's fixtures: a character is a handful of figures
@@ -127,8 +134,17 @@ export function MyCharactersPage() {
               >
                 <div className="flex items-start gap-3">
                   {/* The clan is the card's face: a character is recognised by the
-                      square their clan drew before anything is read. */}
-                  {character.clan === null || character.clan.id === undefined ? null : (
+                      square their clan drew before anything is read. A character in
+                      no clan keeps the square, drawn as the placeholder the site's
+                      missing pictures use, so the cards keep one shape. */}
+                  {character.clan === null || character.clan.id === undefined ? (
+                    <div
+                      aria-hidden="true"
+                      className="flex size-14 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/20"
+                    >
+                      <Users className="size-6 text-muted-foreground/50" />
+                    </div>
+                  ) : (
                     <ClanEmblem
                       clanId={character.clan.id}
                       name={character.clan.name}
@@ -153,7 +169,10 @@ export function MyCharactersPage() {
                     )}
                   </div>
 
-                  <GradeStamp grade={characterGrade(character.experience)} />
+                  <div className="flex shrink-0 items-start gap-1.5">
+                    <RankStamp rank={character.rank} />
+                    <GradeStamp grade={characterGrade(character.experience)} />
+                  </div>
                 </div>
 
                 <div>
@@ -168,18 +187,9 @@ export function MyCharactersPage() {
                       </span>
                     </p>
 
-                    <span className="flex items-center gap-3">
-                      {/* The animal is the title, so the emblem stands where the
-                          title's word used to, under the label that names it. */}
-                      <span className="flex items-center gap-1.5">
-                        <span className="mgo-label text-xs">Rank</span>
-                        <RankEmblem rank={character.rank} className="size-5" />
-                      </span>
-
-                      <span className="text-sm tabular-nums text-muted-foreground">
-                        {formatNumber(character.experience)} exp
-                      </span>
-                    </span>
+                    <p className="text-sm tabular-nums text-muted-foreground">
+                      {formatNumber(character.experience)} exp
+                    </p>
                   </div>
 
                   <div className="mt-2">
@@ -221,6 +231,30 @@ export function MyCharactersPage() {
           ))}
         </ul>
       )}
+    </div>
+  );
+}
+
+/**
+ * The rank, stamped in the card's corner beside the grade.
+ *
+ * It is built as the grade is built: a stencilled label over the figure, in a block
+ * on its own tint, so the card's two ratings are read as a pair before any of the
+ * numbers. The tint is the teal the worn title used to be written in, which is the
+ * rank's own colour on this site; the figure is the animal's emblem, and the stamp
+ * is not drawn at all when the rank has no emblem to draw.
+ */
+function RankStamp({ rank }: { rank: number }) {
+  if (rankEmblem(rank) === null) {
+    return null;
+  }
+
+  return (
+    <div className="flex flex-col items-center border border-mgo-teal/40 bg-mgo-teal/10 px-2.5 py-1.5 text-center">
+      <span className="font-label text-[10px] leading-none uppercase tracking-[0.14em] text-mgo-teal/80">
+        Rank
+      </span>
+      <RankEmblem rank={rank} className="mt-1 size-8" />
     </div>
   );
 }
