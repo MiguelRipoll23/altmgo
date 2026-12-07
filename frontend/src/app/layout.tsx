@@ -16,9 +16,26 @@ const body = Titillium_Web({
   variable: '--font-titillium',
 });
 
+/*
+ * The icons are files in `public/`, named and declared here rather than left to the
+ * app-directory conventions, so each one is served at a plain fixed URL. Safari keeps
+ * its Favorites and Start Page icons in a per-site cache keyed by URL, and looks for
+ * /apple-touch-icon.png at the site root when nothing tells it otherwise, so both the
+ * stable paths and that default name are part of the setup.
+ */
 export const metadata: Metadata = {
   title: { default: 'AltMGO', template: '%s · AltMGO' },
   description: 'An alternative server for playing Metal Gear Online 2.',
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: '16x16 32x32 48x48', type: 'image/x-icon' },
+      { url: '/icon.svg', sizes: 'any', type: 'image/svg+xml' },
+    ],
+    apple: [
+      { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
+      { url: '/apple-touch-icon-precomposed.png', sizes: '180x180', type: 'image/png' },
+    ],
+  },
 };
 
 export const viewport: Viewport = {
