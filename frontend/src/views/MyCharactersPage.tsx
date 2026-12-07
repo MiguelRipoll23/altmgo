@@ -8,13 +8,7 @@ import { ClanEmblem } from '../components/ClanEmblem';
 import { RankEmblem } from '../components/RankEmblem';
 import { StatusMessage } from '../components/StatusMessage';
 import { useApiResource } from '../components/useApiResource';
-import { Badge } from '../components/ui/badge';
-import {
-  MaximumLevel,
-  characterGrade,
-  characterLevelProgress,
-  rankEmblem,
-} from '../lib/game';
+import { MaximumLevel, characterGrade, characterLevelProgress } from '../lib/game';
 
 /**
  * One of the caller's own characters, as the game would draw it.
@@ -53,12 +47,10 @@ type OwnedCharacter = {
  * portrait, as a clan that has drawn no emblem draws the flag the directory's cards
  * draw.
  *
- * The rank is a line of the card's foot, before the reward total: a RANK label and
- * the animal's emblem, drawn as plainly as the rewards and the last-seen date beside
- * it. It is a small mark in a row of facts about the character rather than a stamp in
- * the corner, because the corner belongs to the grade — the one figure on the card
- * that is a rating — and a rank the site publishes no artwork for draws no line at
- * all rather than a label holding nothing.
+ * The rank is drawn under the character's name, a RANK label followed by the animal's
+ * emblem, which is the whole statement of the rank. The corner belongs to the grade —
+ * the one figure on the card that is a rating — and a rank the site publishes no
+ * artwork for leaves the label standing rather than a gap where a face should be.
  *
  * The grade is the letter the same points are worth on the ladder the site stamps a
  * character with, which is a coarser ladder than the level: two characters on the
@@ -68,9 +60,9 @@ type OwnedCharacter = {
  * on the card that is a rating rather than a quantity, and a rating reads as one
  * when it is set apart from the numbers beside it.
  *
- * The clan's name is written out under the character's own, on the badge the
- * directory's cards use, and the emblem itself is the portrait above them — a list
- * of a player's characters is a list of the clans they belong to, and a clan is
+ * The clan's name is written out under the character's own as plain text, in the
+ * casing the clan typed, and its emblem is the portrait above it — a list of a
+ * player's characters is a list of the clans they belong to, and a clan is
  * recognised by the square it drew before its name is read.
  *
  * The characters are cards rather than a table, on the same reasoning as the
@@ -150,15 +142,21 @@ export function MyCharactersPage() {
                     </h2>
 
                     <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+                      {/* The animal is the title, so the emblem stands where the
+                          title's word used to, under the label that names it. */}
+                      <span className="flex items-center gap-1.5">
+                        <span className="mgo-label text-xs">Rank</span>
+                        <RankEmblem rank={character.rank} className="size-6" />
+                      </span>
+
+                      {/* `verbatim`: a clan names itself, so the name is set in its
+                          owner's casing. The card's stencilled uppercase is right for
+                          the labels the dashboard words itself and wrong for the one
+                          thing on this card a person typed. */}
                       {character.clan === null ? null : (
-                        /* `verbatim`: a clan names itself, so the badge shows the
-                            name as its owner wrote it rather than shouting it. The
-                            badge's uppercase is right for the states the dashboard
-                            words itself and wrong for the one thing on this card a
-                            person typed. */
-                        <Badge variant="secondary" verbatim className="max-w-full truncate">
+                        <span className="max-w-full truncate text-sm text-muted-foreground">
                           {character.clan.name}
-                        </Badge>
+                        </span>
                       )}
                     </div>
                   </div>
@@ -189,13 +187,6 @@ export function MyCharactersPage() {
                 </div>
 
                 <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-white/10 pt-3 text-sm text-muted-foreground">
-                  {rankEmblem(character.rank) === null ? null : (
-                    <span className="flex items-center gap-1.5">
-                      <span className="mgo-label text-xs">Rank</span>
-                      <RankEmblem rank={character.rank} className="size-5" />
-                    </span>
-                  )}
-
                   <span className="flex items-center gap-1.5">
                     <Trophy className="size-3.5 shrink-0 text-mgo-steel" aria-hidden="true" />
                     <span className="tabular-nums">
