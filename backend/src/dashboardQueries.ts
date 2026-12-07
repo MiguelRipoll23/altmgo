@@ -160,6 +160,7 @@ export type GameDetails = GameSummary & {
   createdAt: Date | null;
   rotation: { rule: number; map: number; flag: number }[];
   hostSettings: GameHostSettings | null;
+  /** The room's players, without a dedicated host's own seat. */
   roster: {
     characterId: number;
     name: string;
@@ -215,6 +216,10 @@ export async function findGameDetails(identifier: number): Promise<GameDetails |
   }
 
   const [rows, settingsRows] = await Promise.all([
+    // A dedicated host holds a seat in its own roster because the game server keeps
+    // it there for the joining client, which reads the host character id out of
+    // that list. It is the server rather than somebody playing, so it is left out
+    // of the teams here, as the games list leaves it out of its cards.
     database()`
       select
         character.id as character_id,
@@ -230,7 +235,9 @@ export async function findGameDetails(identifier: number): Promise<GameDetails |
       join characters character on character.id = player.character_id
       left join clans_members membership on membership.character_id = character.id
       left join clans clan on clan.id = membership.clan_id
-      where player.game_id = ${game.id} and not player.is_bot
+      where player.game_id = ${game.id}
+        and not player.is_bot
+        and (not ${game.dedicated} or player.character_id <> ${game.host_id})
       order by
         case when player.character_id = ${game.host_id} then 0 else 1 end,
         player.joined_at,
