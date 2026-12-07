@@ -47,10 +47,11 @@ type OwnedCharacter = {
  * portrait, as a clan that has drawn no emblem draws the flag the directory's cards
  * draw.
  *
- * The rank is drawn under the character's name, a RANK label followed by the animal's
- * emblem, which is the whole statement of the rank. The corner belongs to the grade —
- * the one figure on the card that is a rating — and a rank the site publishes no
- * artwork for leaves the label standing rather than a gap where a face should be.
+ * The rank is drawn in the level row, beside the experience total: a RANK label
+ * followed by the animal's emblem, which is the whole statement of the rank, set with
+ * the other figures a character is rather than in the corner the grade keeps. A rank
+ * the site publishes no artwork for leaves the label standing rather than a gap where
+ * a face should be.
  *
  * The grade is the letter the same points are worth on the ladder the site stamps a
  * character with, which is a coarser ladder than the level: two characters on the
@@ -60,9 +61,9 @@ type OwnedCharacter = {
  * on the card that is a rating rather than a quantity, and a rating reads as one
  * when it is set apart from the numbers beside it.
  *
- * The clan's name is written out under the character's own as plain text, in the
- * casing the clan typed, and its emblem is the portrait above it — a list of a
- * player's characters is a list of the clans they belong to, and a clan is
+ * The clan's name is written out on the line under the character's own as plain text,
+ * in the casing the clan typed, and its emblem is the portrait beside it — a list of
+ * a player's characters is a list of the clans they belong to, and a clan is
  * recognised by the square it drew before its name is read.
  *
  * The characters are cards rather than a table, on the same reasoning as the
@@ -141,24 +142,15 @@ export function MyCharactersPage() {
                       {character.name}
                     </h2>
 
-                    <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-                      {/* The animal is the title, so the emblem stands where the
-                          title's word used to, under the label that names it. */}
-                      <span className="flex items-center gap-1.5">
-                        <span className="mgo-label text-xs">Rank</span>
-                        <RankEmblem rank={character.rank} className="size-6" />
-                      </span>
-
-                      {/* `verbatim`: a clan names itself, so the name is set in its
-                          owner's casing. The card's stencilled uppercase is right for
-                          the labels the dashboard words itself and wrong for the one
-                          thing on this card a person typed. */}
-                      {character.clan === null ? null : (
-                        <span className="max-w-full truncate text-sm text-muted-foreground">
-                          {character.clan.name}
-                        </span>
-                      )}
-                    </div>
+                    {/* `verbatim`: a clan names itself, so the name is set in its
+                        owner's casing. The card's stencilled uppercase is right for
+                        the labels the dashboard words itself and wrong for the one
+                        thing on this card a person typed. */}
+                    {character.clan === null ? null : (
+                      <p className="mt-1 max-w-full truncate text-sm text-muted-foreground">
+                        {character.clan.name}
+                      </p>
+                    )}
                   </div>
 
                   <GradeStamp grade={characterGrade(character.experience)} />
@@ -176,9 +168,18 @@ export function MyCharactersPage() {
                       </span>
                     </p>
 
-                    <p className="text-sm tabular-nums text-muted-foreground">
-                      {formatNumber(character.experience)} exp
-                    </p>
+                    <span className="flex items-center gap-3">
+                      {/* The animal is the title, so the emblem stands where the
+                          title's word used to, under the label that names it. */}
+                      <span className="flex items-center gap-1.5">
+                        <span className="mgo-label text-xs">Rank</span>
+                        <RankEmblem rank={character.rank} className="size-5" />
+                      </span>
+
+                      <span className="text-sm tabular-nums text-muted-foreground">
+                        {formatNumber(character.experience)} exp
+                      </span>
+                    </span>
                   </div>
 
                   <div className="mt-2">
