@@ -306,17 +306,21 @@
 
 /*
  * The clip cuts a bordered shape's border off at the corner, so the cut edge is
- * drawn back in along the diagonal, in the border's own colour. The cut
- * x + y = 8px lies 5.66px from the corner along the diagonal; everything nearer
- * the corner is clipped away, so the line starts right on the cut and runs 2px
- * inward from it, a touch heavier than the straight edges so it reads as one.
+ * drawn back in along the diagonal, in the border's own colour. The line is the
+ * corner of the border itself, at the border's own weight, rather than a stroke
+ * laid over the cut: the cut x + y = 8px sits 5.66px from the corner measured
+ * across the diagonal, and the inner edge of a 1px border runs parallel to it at
+ * 6.66px, so the band between the two is exactly the width of the straight edges
+ * it meets at (8px, 0) and (0, 8px), where it runs on into them as one outline.
+ * A wider band is a wedge thicker than the edges it joins, and one that starts
+ * short of 5.66px leaves a notch where the border was cut away.
  */
 .mgo-cut-small.border {
   background-image: linear-gradient(
     135deg,
-    transparent 5.4px,
-    var(--cut-edge, color-mix(in srgb, var(--color-mgo-teal) 40%, transparent)) 5.4px 7.6px,
-    transparent 7.6px
+    transparent 5.66px,
+    var(--cut-edge, color-mix(in srgb, var(--color-mgo-teal) 40%, transparent)) 5.66px 6.66px,
+    transparent 6.66px
   );
   background-size: 12px 12px;
   background-repeat: no-repeat;
