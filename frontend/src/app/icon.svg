@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="AltMGO">
-  <!-- The orange "A" that opens the AltMGO wordmark, in the game's stencil weight. -->
-  <g transform="translate(0 2)" fill="none" stroke="#f0913a" stroke-linejoin="miter" stroke-linecap="butt">
-    <path d="M19 52L32 16L45 52" stroke-width="7.5" />
-    <path d="M24.3 40H39.7" stroke-width="6.5" />
-  </g>
+  <!--
+    The "A" that opens the AltMGO wordmark: Orbitron at weight 800, the weight
+    .mgo-title sets the logo in, outlined to a path so a favicon needs no webfont.
+  -->
+  <path d="M6 58.0V16.39Q6 13.54 7.4 11.17Q8.8 8.8 11.17 7.4Q13.54 6 16.39 6H47.55Q50.39 6 52.77 7.4Q55.14 8.8 56.57 11.17Q58.0 13.54 58.0 16.39V58.0H47.48V40.91H16.4V58.0H6ZM16.4 30.45H47.48V16.88Q47.48 16.71 47.35 16.59Q47.23 16.46 47.06 16.46H16.82Q16.65 16.46 16.52 16.59Q16.4 16.71 16.4 16.88V30.45Z" fill="#f0913a" />
 </svg>
