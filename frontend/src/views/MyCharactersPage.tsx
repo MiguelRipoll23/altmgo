@@ -254,7 +254,9 @@ function RankStamp({ rank }: { rank: number }) {
       <span className="font-label text-[10px] leading-none uppercase tracking-[0.14em] text-mgo-teal/80">
         Rank
       </span>
-      <RankEmblem rank={rank} className="mt-1 size-8" />
+      {/* The emblem is the height of the grade letter beside it — 20px — so the two
+          stamps sit on one line and share a top and bottom edge. */}
+      <RankEmblem rank={rank} className="mt-1 size-5" />
     </div>
   );
 }
