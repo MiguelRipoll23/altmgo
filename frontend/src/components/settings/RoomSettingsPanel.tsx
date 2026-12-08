@@ -9,6 +9,14 @@ import { ChoiceField, NumberStepper, SettingRow, SliderField, SwitchField } from
 const MaximumNameLength = 16;
 const MaximumDescriptionLength = 128;
 
+/** The longest room password: the game's password field holds sixteen characters. */
+const MaximumPasswordLength = 16;
+
+const BotModes = [
+  { value: 'FILL', label: 'Fill empty seats' },
+  { value: 'PERMANENT', label: 'Keep a fixed number' },
+];
+
 /**
  * The settings of the room itself rather than of a mode: what it is called, who
  * it admits, how long it briefs, and the rules of conduct every round shares. The level band is only
@@ -32,10 +40,13 @@ export function RoomSettingsPanel({
   const changedFlag = (name: string) =>
     typeof defaults[name] === 'boolean' && defaults[name] !== values[name] ? (defaults[name] ? 'On' : 'Off') : null;
 
+  const asText = (value: unknown) => (typeof value === 'string' ? value : '');
   const text = (name: string) => (typeof values[name] === 'string' ? (values[name] as string) : '');
   const changedText = (name: string) =>
     typeof defaults[name] === 'string' && defaults[name] !== values[name] ? (defaults[name] as string) : null;
 
+  const passwordDefault = asText(defaults.roomPassword) === '' ? 'No password' : asText(defaults.roomPassword);
+  const botMode = values.botsPermanent === true ? 'PERMANENT' : 'FILL';
   const stance = HostStances.find((option) => option.value === defaults.hostStance)?.label ?? null;
 
   return (
@@ -63,7 +74,22 @@ export function RoomSettingsPanel({
           />
         </SettingRow>
 
-        <SettingRow label="Maximum players" hint="Seats in the room, the host's own among them." changedFrom={changedNumber('maxPlayers')}>
+        <SettingRow
+          label="Password"
+          hint="Players are asked for it when they join. Leave empty for an open room."
+          changedFrom={defaults.roomPassword !== values.roomPassword ? passwordDefault : null}
+        >
+          <Input
+            aria-label="Room password"
+            value={text('roomPassword')}
+            maxLength={MaximumPasswordLength}
+            autoComplete="off"
+            className="w-full sm:w-64"
+            onChange={(event) => onChange('roomPassword', event.target.value)}
+          />
+        </SettingRow>
+
+        <SettingRow label="Maximum players" hint="Seats for players in the room." changedFrom={changedNumber('maxPlayers')}>
           <SliderField
             label="Maximum players"
             value={number('maxPlayers')}
@@ -85,17 +111,21 @@ export function RoomSettingsPanel({
         </SettingRow>
 
         <SettingRow
-          label="Minute limit"
-          hint="The whole-minute limit the room states."
-          changedFrom={changedNumber('minuteLimitMinutes', ' min')}
+          label="Idle kick"
+          hint={
+            number('idleKickMinutes') === 0
+              ? 'Off: idle players are never removed.'
+              : 'Minutes a player may sit idle before being removed.'
+          }
+          changedFrom={changedNumber('idleKickMinutes', ' min')}
         >
           <NumberStepper
-            label="minute limit"
+            label="idle kick minutes"
             unit="min"
-            value={number('minuteLimitMinutes')}
-            minimum={range('minuteLimitMinutes').minimum}
-            maximum={range('minuteLimitMinutes').maximum}
-            onChange={(value) => onChange('minuteLimitMinutes', value)}
+            value={number('idleKickMinutes')}
+            minimum={range('idleKickMinutes').minimum}
+            maximum={range('idleKickMinutes').maximum}
+            onChange={(value) => onChange('idleKickMinutes', value)}
           />
         </SettingRow>
 
@@ -182,6 +212,62 @@ export function RoomSettingsPanel({
                 minimum={range('levelLimitTolerance').minimum}
                 maximum={range('levelLimitTolerance').maximum}
                 onChange={(value) => onChange('levelLimitTolerance', value)}
+              />
+            </SettingRow>
+          </>
+        ) : null}
+      </section>
+
+      <section className="mgo-panel px-4 py-2">
+        <h3 className="py-2 font-label text-sm uppercase tracking-[0.14em] text-mgo-teal">Bots</h3>
+
+        <SettingRow label="Bots" hint="Computer players that hold seats in the room." changedFrom={changedFlag('botsEnabled')}>
+          <SwitchField
+            label="Bots"
+            checked={values.botsEnabled === true}
+            onChange={(checked) => onChange('botsEnabled', checked)}
+          />
+        </SettingRow>
+
+        {values.botsEnabled === true ? (
+          <>
+            <SettingRow
+              label="Mode"
+              hint={
+                botMode === 'FILL'
+                  ? 'A player who joins takes a bot’s seat.'
+                  : 'Bots stay in the room whoever joins.'
+              }
+              changedFrom={
+                defaults.botsPermanent !== values.botsPermanent
+                  ? (BotModes.find((option) => option.value === (defaults.botsPermanent === true ? 'PERMANENT' : 'FILL'))
+                      ?.label ?? null)
+                  : null
+              }
+            >
+              <ChoiceField
+                label="Bot mode"
+                value={botMode}
+                options={BotModes}
+                onChange={(value) => onChange('botsPermanent', value === 'PERMANENT')}
+              />
+            </SettingRow>
+
+            <SettingRow
+              label="Count"
+              hint={
+                number('botCount') === 0 && botMode === 'FILL'
+                  ? 'Zero fills every seat the players are not in.'
+                  : 'How many bots the room holds.'
+              }
+              changedFrom={changedNumber('botCount')}
+            >
+              <NumberStepper
+                label="bot count"
+                value={number('botCount')}
+                minimum={range('botCount').minimum}
+                maximum={range('botCount').maximum}
+                onChange={(value) => onChange('botCount', value)}
               />
             </SettingRow>
           </>
