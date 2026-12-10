@@ -589,7 +589,28 @@ export type EventTeamRow = {
   members: { slot: number; character_id: number; name: string; state: number }[];
 };
 
-/** Reads the teams of one event mode, newest first. */
+/**
+ * How long a member's presence row counts as connected, the game server's own
+ * `CharacterPresenceService.StaleAfter`, as the stats and clan queries read it.
+ */
+const PresenceFreshSeconds = 60;
+
+/** Prefix of the bot teams the game server forms for Survival, as `BOTS-01`. */
+const BotTeamNamePrefix = 'BOTS-';
+
+/** Match states that are still live: paired, then assigned to a room. */
+const LiveMatchStates = [1, 2];
+
+/**
+ * Reads the teams of one event mode, newest first.
+ *
+ * A Survival team is formed here and now and is only removed when its members
+ * disconnect from a lobby that is still running, so a lobby that crashed leaves
+ * its teams in the table. Only the live ones are listed: a team with a member
+ * whose presence is fresh, or a bot team whose live match is against one. The
+ * Tournament modes keep every team, because a registration outlives a session
+ * by design.
+ */
 export async function listEventTeams(mode: EventMode): Promise<EventTeamRow[]> {
   const rows = await database()`
     select
@@ -620,6 +641,32 @@ export async function listEventTeams(mode: EventMode): Promise<EventTeamRow[]> {
     from event_teams team
     left join lobbies lobby on lobby.id = team.lobby_id
     where team.match_type = ${mode}
+      and (
+        ${mode !== SurvivalMode}::boolean
+        or exists (
+          select 1
+          from event_team_members member
+          join character_presence presence on presence.character_id = member.character_id
+          where member.team_id = team.id
+            and presence.last_seen >= now() - ${PresenceFreshSeconds} * interval '1 second'
+        )
+        or (
+          starts_with(team.name, ${BotTeamNamePrefix})
+          and exists (
+            select 1
+            from event_matches live_match
+            join event_team_members opponent
+              on opponent.team_id = case
+                when live_match.first_team_id = team.id then live_match.second_team_id
+                else live_match.first_team_id
+              end
+            join character_presence presence on presence.character_id = opponent.character_id
+            where team.id in (live_match.first_team_id, live_match.second_team_id)
+              and live_match.state = any(${LiveMatchStates})
+              and presence.last_seen >= now() - ${PresenceFreshSeconds} * interval '1 second'
+          )
+        )
+      )
     order by team.created_at desc
   `;
 
