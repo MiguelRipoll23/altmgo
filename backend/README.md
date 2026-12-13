@@ -124,7 +124,7 @@ routes.
 ## Commands
 
 ```sh
-npm install          # once, at the repository root — this is an npm workspace
-npm run typecheck    # tsc --noEmit
-npm run dev          # from this folder: build and serve on http://localhost:9090
+pnpm install         # once, at the repository root — this is a pnpm workspace
+pnpm run typecheck   # tsc --noEmit
+pnpm run dev         # from this folder: build and serve on http://localhost:9090
 ```

@@ -12,10 +12,14 @@ FROM node:26-alpine AS build
 
 WORKDIR /app
 
-COPY package.json package-lock.json ./
+RUN npm install -g pnpm@12
+
+# node-linker=hoisted gives Next.js the flat node_modules it traces for the
+# standalone output.
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY backend/package.json backend/
 COPY frontend/package.json frontend/
-RUN npm ci
+RUN pnpm install --frozen-lockfile --config.node-linker=hoisted
 
 COPY frontend frontend
 
@@ -23,7 +27,7 @@ ARG NEXT_PUBLIC_API_BASE_URL
 ENV NEXT_PUBLIC_API_BASE_URL=${NEXT_PUBLIC_API_BASE_URL} \
     NEXT_TELEMETRY_DISABLED=1
 
-RUN npm run build --workspace frontend
+RUN pnpm --dir frontend run build
 
 FROM node:26-alpine
 

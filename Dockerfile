@@ -17,19 +17,23 @@ FROM node:26-alpine AS build
 
 WORKDIR /app
 
+RUN npm install -g pnpm@12
+
 # The workspace manifests first, so a source-only change does not reinstall.
-COPY package.json package-lock.json ./
+# node-linker=hoisted keeps the flat node_modules layout that this image copies
+# to the runtime stage.
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY backend/package.json backend/
 COPY frontend/package.json frontend/
-RUN npm ci
+RUN pnpm install --frozen-lockfile --config.node-linker=hoisted
 
 COPY tsconfig.json ./
 COPY backend backend
 
-RUN npm run build --workspace backend
+RUN pnpm --dir backend run build
 
 # Keep only what the server imports at runtime.
-RUN npm prune --omit=dev
+RUN pnpm install --frozen-lockfile --prod --config.node-linker=hoisted
 
 FROM node:26-alpine
 
