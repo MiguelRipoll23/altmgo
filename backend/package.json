@@ -9,7 +9,7 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
-    "dev": "npm run build && node --env-file-if-exists=.env dist/server.js",
+    "dev": "pnpm run build && node --env-file-if-exists=.env dist/server.js",
     "start": "node --env-file-if-exists=.env dist/server.js",
     "typecheck": "tsc --noEmit"
   },

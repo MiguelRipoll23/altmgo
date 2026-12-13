@@ -70,15 +70,15 @@ the repository.
 ## Local development
 
 ```sh
-npm install                   # once, at the root — this is an npm workspaces repo
+pnpm install                  # once, at the root — this is a pnpm workspace
 
 cd backend && cp .env.example .env    # DATABASE_URL, JWT_SECRET
 cd frontend && cp .env.example .env.local   # NEXT_PUBLIC_API_BASE_URL=http://localhost:9090
 
-npm run dev                   # next dev, on http://localhost:3000
+pnpm run dev                  # next dev, on http://localhost:3000
 
 # the API, in another shell
-npm run dev --workspace backend      # builds and serves on http://localhost:9090
+pnpm --filter backend run dev        # builds and serves on http://localhost:9090
 ```
 
 Locally the backend runs without TLS, so the frontend's `NEXT_PUBLIC_API_BASE_URL` is

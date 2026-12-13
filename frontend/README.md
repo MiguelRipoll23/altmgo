@@ -52,10 +52,10 @@ border at its own weight rather than the straight edges'.
 ## Commands
 
 ```sh
-npm install          # once, at the repository root — this is an npm workspace
-npm run dev          # next dev, on http://localhost:3000
-npm run build        # next build (type-checked with the project's TypeScript)
-npm run typecheck
+pnpm install         # once, at the repository root — this is a pnpm workspace
+pnpm run dev         # next dev, on http://localhost:3000
+pnpm run build       # next build (type-checked with the project's TypeScript)
+pnpm run typecheck
 ```
 
 ## Notes worth keeping
