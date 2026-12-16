@@ -9,6 +9,7 @@ import { StatusMessage } from '../components/StatusMessage';
 import { ModeSettingsPanel, type SettingRange } from '../components/settings/ModeSettingsPanel';
 import { RoomSettingsPanel } from '../components/settings/RoomSettingsPanel';
 import { RotationEditor } from '../components/settings/RotationEditor';
+import { WeaponRestrictionsPanel } from '../components/settings/WeaponRestrictionsPanel';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
@@ -23,6 +24,7 @@ import {
   TimerBankLength,
   type RotationRound,
 } from '../lib/dedicatedSettings';
+import { formatWeaponRestrictions, parseWeaponRestrictions } from '../lib/weaponRestrictions';
 import { readSessionToken } from '../session';
 
 /** One setting the game server lets the site change. */
@@ -78,6 +80,10 @@ function sameSetting(name: string, left: unknown, right: unknown): boolean {
 
   if (name === 'ruleTimers' && typeof left === 'string' && typeof right === 'string') {
     return (parseTimerBank(left) ?? []).join(',') === (parseTimerBank(right) ?? []).join(',');
+  }
+
+  if (name === 'weaponRestrictions') {
+    return formatWeaponRestrictions(parseWeaponRestrictions(left)) === formatWeaponRestrictions(parseWeaponRestrictions(right));
   }
 
   return left === right;
@@ -148,6 +154,8 @@ export function GameSettingsPage({ identifier }: { identifier: string }) {
   const problem = rotationProblem(draft.rounds);
   const rules = rulesInRotation(draft.rounds);
   const defaultBank = parseTimerBank(String(server.defaults.ruleTimers ?? ''));
+  // A game server that predates the setting does not offer it, and would not keep it.
+  const offersWeapons = (list.data?.settings ?? []).some((setting) => setting.name === 'weaponRestrictions');
 
   const setValue = (name: string, value: unknown) =>
     setDraft((current) => (current === null ? current : { ...current, values: { ...current.values, [name]: value } }));
@@ -227,6 +235,11 @@ export function GameSettingsPage({ identifier }: { identifier: string }) {
           <TabsTrigger value="modes" className="flex-none">
             Modes
           </TabsTrigger>
+          {offersWeapons ? (
+            <TabsTrigger value="weapons" className="flex-none">
+              Weapons
+            </TabsTrigger>
+          ) : null}
         </TabsList>
 
         <TabsContent value="room">
@@ -252,6 +265,16 @@ export function GameSettingsPage({ identifier }: { identifier: string }) {
             onValueChange={setValue}
           />
         </TabsContent>
+
+        {offersWeapons ? (
+          <TabsContent value="weapons">
+            <WeaponRestrictionsPanel
+              value={draft.values.weaponRestrictions}
+              defaultValue={server.defaults.weaponRestrictions}
+              onChange={(value) => setValue('weaponRestrictions', value)}
+            />
+          </TabsContent>
+        ) : null}
       </Tabs>
 
       {error === null ? null : <StatusMessage kind="error">{error}</StatusMessage>}
