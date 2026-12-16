@@ -192,7 +192,7 @@ export function GameSettingsPage({ identifier }: { identifier: string }) {
             ? 'Saved. The room is empty, so the server restarts in a few seconds to apply the settings.'
             : `Saved. The settings are applied once the ${reply.playersWaitedFor} ${
                 reply.playersWaitedFor === 1 ? 'player' : 'players'
-              } in the room leave; they have been told.`,
+              } in the room leave.`,
       );
       list.reload();
     } catch (caught) {
@@ -211,8 +211,7 @@ export function GameSettingsPage({ identifier }: { identifier: string }) {
           <Badge variant="secondary">Dedicated server</Badge>
         </div>
         <p className="text-base text-muted-foreground">
-          Changes are applied once every player has left the room; the server then restarts on them. Players in the
-          room are told the update is pending.
+          Changes are applied once every player has left the room; the server then restarts on them.
           {server.updatedAt === null ? null : ` Last changed ${formatDate(server.updatedAt)}.`}
         </p>
       </div>
