@@ -61,6 +61,15 @@ async function callGameApi(path: string, init: RequestInit = {}): Promise<GameAp
   return { status: response.status, body };
 }
 
+/**
+ * A room with bots records no stats, as on the reference server: bots would hand out
+ * kills and experience nobody earned against a player. A change that turns bots on
+ * turns the room's stats off with it, whatever else it says.
+ */
+export function withStatsOffForBots(overrides: Record<string, unknown>): Record<string, unknown> {
+  return overrides.botsEnabled === true ? { ...overrides, recordStats: false } : overrides;
+}
+
 /** Lists the dedicated servers and the settings the web may change. */
 export function listGameplayServerSettings(): Promise<GameApiReply> {
   return callGameApi('/web/gameplay-servers/');

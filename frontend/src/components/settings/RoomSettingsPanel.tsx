@@ -146,6 +146,25 @@ export function RoomSettingsPanel({
       <section className="mgo-panel px-4 py-2">
         <h3 className="py-2 font-label text-sm uppercase tracking-[0.14em] text-mgo-teal">Rules of play</h3>
 
+        {typeof values.recordStats === 'boolean' ? (
+          <SettingRow
+            label="Record stats"
+            hint={
+              values.botsEnabled === true
+                ? 'Not available in rooms with bots.'
+                : "Rounds count toward players' stats, rankings and experience."
+            }
+            changedFrom={changedFlag('recordStats')}
+          >
+            <SwitchField
+              label="Record stats"
+              checked={values.recordStats === true && values.botsEnabled !== true}
+              disabled={values.botsEnabled === true}
+              onChange={(checked) => onChange('recordStats', checked)}
+            />
+          </SettingRow>
+        ) : null}
+
         <SettingRow label="Friendly fire" hint="Teammates can hurt one another." changedFrom={changedFlag('friendlyFire')}>
           <SwitchField
             label="Friendly fire"
@@ -225,7 +244,13 @@ export function RoomSettingsPanel({
           <SwitchField
             label="Bots"
             checked={values.botsEnabled === true}
-            onChange={(checked) => onChange('botsEnabled', checked)}
+            onChange={(checked) => {
+              onChange('botsEnabled', checked);
+              // A room with bots records no stats, as on the reference server.
+              if (checked) {
+                onChange('recordStats', false);
+              }
+            }}
           />
         </SettingRow>
 

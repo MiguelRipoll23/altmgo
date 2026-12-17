@@ -173,6 +173,11 @@ export function GameSettingsPage({ identifier }: { identifier: string }) {
     // put back to its default stops being one.
     const overrides: Record<string, unknown> = {};
     const next = settingsOf(draft);
+    // A room with bots records no stats, whether bots were turned on here or by the
+    // deployment's defaults; the backend holds a change that turns them on to the same.
+    if (next.botsEnabled === true && typeof next.recordStats === 'boolean') {
+      next.recordStats = false;
+    }
     for (const setting of list.data?.settings ?? []) {
       const value = next[setting.name];
       if (value !== undefined && !sameSetting(setting.name, value, server.defaults[setting.name])) {

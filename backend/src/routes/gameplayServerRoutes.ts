@@ -5,6 +5,7 @@ import { requireAccount } from '../authentication.js';
 import {
   listGameplayServerSettings,
   updateGameplayServerSettings,
+  withStatsOffForBots,
   type GameApiReply,
 } from '../gameplayServerSettings.js';
 
@@ -63,7 +64,7 @@ gameplayServerRoutes.put('/gameplay-servers/:characterName/settings', requireAcc
   const reply = await updateGameplayServerSettings(
     context.req.param('characterName'),
     context.get('accountIdentifier'),
-    overrides as Record<string, unknown>,
+    withStatsOffForBots(overrides as Record<string, unknown>),
   );
 
   return relay(context, reply);

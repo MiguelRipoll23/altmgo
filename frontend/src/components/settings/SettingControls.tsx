@@ -138,10 +138,12 @@ export function SliderField({
 export function SwitchField({
   checked,
   label,
+  disabled = false,
   onChange,
 }: {
   checked: boolean;
   label: string;
+  disabled?: boolean;
   onChange: (checked: boolean) => void;
 }) {
   return (
@@ -150,9 +152,10 @@ export function SwitchField({
       role="switch"
       aria-checked={checked}
       aria-label={label}
+      disabled={disabled}
       onClick={() => onChange(!checked)}
       className={cn(
-        'relative inline-flex h-7 w-12 cursor-pointer items-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        'relative inline-flex h-7 w-12 cursor-pointer items-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50',
         checked ? 'border-mgo-orange bg-mgo-orange/80' : 'border-border bg-white/10',
       )}
     >
