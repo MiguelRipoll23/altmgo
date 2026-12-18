@@ -16,7 +16,6 @@ const ModeSettingLabels: Record<string, { label: string; hint?: string; unit?: s
   sneakingDogTags: { label: 'Dog tags', hint: 'Dog tags Snake has to collect.' },
   snakeDefeats: { label: 'Snake defeats', hint: 'Times Snake has to be defeated for Red and Blue to win.' },
   captureExtraTime: { label: 'Extra time', hint: 'Extend the round until a team wins.' },
-  uniqueCharacters: { label: 'Unique characters', hint: 'Assign Snake and Metal Gear Mk. II each round.' },
 };
 
 /** The range of a time, in minutes, and of a mode's rounds and tickets in the bank. */

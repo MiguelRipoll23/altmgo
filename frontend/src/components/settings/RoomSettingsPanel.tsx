@@ -17,6 +17,15 @@ const BotModes = [
   { value: 'PERMANENT', label: 'Keep a fixed number' },
 ];
 
+/** The room's on/off switches, named as the game's own Create Game screen names them. */
+const RoomToggles: { name: string; label: string; hint: string }[] = [
+  { name: 'autoAim', label: 'Lock On (auto aim)', hint: 'Players can lock on to a target while aiming.' },
+  { name: 'enemyNametags', label: 'Enemy nametag display', hint: 'Show the name tags of enemy players.' },
+  { name: 'ghosts', label: 'Ghost pranks', hint: 'Eliminated players may haunt the living.' },
+  { name: 'silentMode', label: 'Silent mode', hint: 'Run the room in silent mode.' },
+  { name: 'uniqueCharacters', label: 'Unique characters', hint: 'Assign Snake and Metal Gear Mk. II in Sneaking rounds.' },
+];
+
 /**
  * The settings of the room itself rather than of a mode: what it is called, who
  * it admits, how long it briefs, and the rules of conduct every round shares. The level band is only
@@ -172,6 +181,14 @@ export function RoomSettingsPanel({
             onChange={(checked) => onChange('friendlyFire', checked)}
           />
         </SettingRow>
+
+        {RoomToggles.map(({ name, label, hint }) =>
+          typeof values[name] === 'boolean' ? (
+            <SettingRow key={name} label={label} hint={hint} changedFrom={changedFlag(name)}>
+              <SwitchField label={label} checked={values[name] === true} onChange={(checked) => onChange(name, checked)} />
+            </SettingRow>
+          ) : null,
+        )}
 
         <SettingRow
           label="Assign teams automatically"
