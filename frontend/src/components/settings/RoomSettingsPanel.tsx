@@ -59,8 +59,8 @@ export function RoomSettingsPanel({
   const stance = HostStances.find((option) => option.value === defaults.hostStance)?.label ?? null;
 
   return (
-    <div className="grid items-stretch gap-4 lg:grid-cols-2">
-      <section className="mgo-panel h-full px-4 py-2">
+    <div className="grid items-start gap-4 lg:grid-cols-2">
+      <section className="mgo-panel px-4 py-2">
         <h3 className="py-2 font-label text-sm uppercase tracking-[0.14em] text-mgo-teal">General</h3>
 
         <SettingRow label="Name" hint="How the room is listed in the game list." changedFrom={changedText('gameName')}>
@@ -152,7 +152,7 @@ export function RoomSettingsPanel({
         </SettingRow>
       </section>
 
-      <section className="mgo-panel h-full px-4 py-2">
+      <section className="mgo-panel px-4 py-2">
         <h3 className="py-2 font-label text-sm uppercase tracking-[0.14em] text-mgo-teal">Rules of play</h3>
 
         {typeof values.recordStats === 'boolean' ? (
@@ -254,7 +254,7 @@ export function RoomSettingsPanel({
         ) : null}
       </section>
 
-      <section className="mgo-panel h-full px-4 py-2">
+      <section className="mgo-panel px-4 py-2">
         <h3 className="py-2 font-label text-sm uppercase tracking-[0.14em] text-mgo-teal">Bots</h3>
 
         <SettingRow label="Bots" hint="Computer players that hold seats in the room." changedFrom={changedFlag('botsEnabled')}>
