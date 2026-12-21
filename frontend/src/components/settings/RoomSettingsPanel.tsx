@@ -59,7 +59,10 @@ export function RoomSettingsPanel({
   const stance = HostStances.find((option) => option.value === defaults.hostStance)?.label ?? null;
 
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-2">
+    <div className="grid gap-4 lg:grid-cols-2">
+      {/* General and Bots share the left column; Rules of play stands on its own
+          in the right one, so a tall Rules of play leaves no gap under General. */}
+      <div className="contents lg:flex lg:flex-col lg:gap-4">
       <section className="mgo-panel px-4 py-2">
         <h3 className="py-2 font-label text-sm uppercase tracking-[0.14em] text-mgo-teal">General</h3>
 
@@ -152,6 +155,70 @@ export function RoomSettingsPanel({
         </SettingRow>
       </section>
 
+      <section className="mgo-panel px-4 py-2">
+        <h3 className="py-2 font-label text-sm uppercase tracking-[0.14em] text-mgo-teal">Bots</h3>
+
+        <SettingRow label="Bots" hint="Computer players that hold seats in the room." changedFrom={changedFlag('botsEnabled')}>
+          <SwitchField
+            label="Bots"
+            checked={values.botsEnabled === true}
+            onChange={(checked) => {
+              onChange('botsEnabled', checked);
+              // A room with bots records no stats, as on the reference server.
+              if (checked) {
+                onChange('recordStats', false);
+              }
+            }}
+          />
+        </SettingRow>
+
+        {values.botsEnabled === true ? (
+          <>
+            <SettingRow
+              label="Mode"
+              hint={
+                botMode === 'FILL'
+                  ? 'A player who joins takes a bot’s seat.'
+                  : 'Bots stay in the room whoever joins.'
+              }
+              changedFrom={
+                defaults.botsPermanent !== values.botsPermanent
+                  ? (BotModes.find((option) => option.value === (defaults.botsPermanent === true ? 'PERMANENT' : 'FILL'))
+                      ?.label ?? null)
+                  : null
+              }
+            >
+              <ChoiceField
+                label="Bot mode"
+                value={botMode}
+                options={BotModes}
+                onChange={(value) => onChange('botsPermanent', value === 'PERMANENT')}
+              />
+            </SettingRow>
+
+            <SettingRow
+              label="Count"
+              hint={
+                number('botCount') === 0 && botMode === 'FILL'
+                  ? 'Zero fills every seat the players are not in.'
+                  : 'How many bots the room holds.'
+              }
+              changedFrom={changedNumber('botCount')}
+            >
+              <NumberStepper
+                label="bot count"
+                value={number('botCount')}
+                minimum={range('botCount').minimum}
+                maximum={range('botCount').maximum}
+                onChange={(value) => onChange('botCount', value)}
+              />
+            </SettingRow>
+          </>
+        ) : null}
+      </section>
+      </div>
+
+      <div className="contents lg:flex lg:flex-col">
       <section className="mgo-panel px-4 py-2">
         <h3 className="py-2 font-label text-sm uppercase tracking-[0.14em] text-mgo-teal">Rules of play</h3>
 
@@ -253,68 +320,7 @@ export function RoomSettingsPanel({
           </>
         ) : null}
       </section>
-
-      <section className="mgo-panel px-4 py-2">
-        <h3 className="py-2 font-label text-sm uppercase tracking-[0.14em] text-mgo-teal">Bots</h3>
-
-        <SettingRow label="Bots" hint="Computer players that hold seats in the room." changedFrom={changedFlag('botsEnabled')}>
-          <SwitchField
-            label="Bots"
-            checked={values.botsEnabled === true}
-            onChange={(checked) => {
-              onChange('botsEnabled', checked);
-              // A room with bots records no stats, as on the reference server.
-              if (checked) {
-                onChange('recordStats', false);
-              }
-            }}
-          />
-        </SettingRow>
-
-        {values.botsEnabled === true ? (
-          <>
-            <SettingRow
-              label="Mode"
-              hint={
-                botMode === 'FILL'
-                  ? 'A player who joins takes a bot’s seat.'
-                  : 'Bots stay in the room whoever joins.'
-              }
-              changedFrom={
-                defaults.botsPermanent !== values.botsPermanent
-                  ? (BotModes.find((option) => option.value === (defaults.botsPermanent === true ? 'PERMANENT' : 'FILL'))
-                      ?.label ?? null)
-                  : null
-              }
-            >
-              <ChoiceField
-                label="Bot mode"
-                value={botMode}
-                options={BotModes}
-                onChange={(value) => onChange('botsPermanent', value === 'PERMANENT')}
-              />
-            </SettingRow>
-
-            <SettingRow
-              label="Count"
-              hint={
-                number('botCount') === 0 && botMode === 'FILL'
-                  ? 'Zero fills every seat the players are not in.'
-                  : 'How many bots the room holds.'
-              }
-              changedFrom={changedNumber('botCount')}
-            >
-              <NumberStepper
-                label="bot count"
-                value={number('botCount')}
-                minimum={range('botCount').minimum}
-                maximum={range('botCount').maximum}
-                onChange={(value) => onChange('botCount', value)}
-              />
-            </SettingRow>
-          </>
-        ) : null}
-      </section>
+      </div>
     </div>
   );
 }
