@@ -23,6 +23,7 @@ const RoomToggles: { name: string; label: string; hint: string }[] = [
   { name: 'enemyNametags', label: 'Enemy nametag display', hint: 'Show the name tags of enemy players.' },
   { name: 'ghosts', label: 'Ghost pranks', hint: 'Eliminated players may haunt the living.' },
   { name: 'silentMode', label: 'Silent mode', hint: 'Run the room in silent mode.' },
+  { name: 'teamsSwitchPositions', label: 'Swap sides between rounds', hint: 'Teams trade spawn sides and objectives after every round of a game.' },
   { name: 'uniqueCharacters', label: 'Unique characters', hint: 'Assign Snake and Metal Gear Mk. II in Sneaking rounds.' },
 ];
 
