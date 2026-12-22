@@ -316,7 +316,7 @@ function HostSettings({ game }: { game: GameDetails }) {
     ['Enemy nametag display', settingState(settings?.enemyNametags)],
     ['Silent mode', settingState(settings?.silentMode)],
     ['Auto-assign teams', settingState(settings?.autoAssign)],
-    ['Team switching', settingState(settings?.teamsSwitch)],
+    ['Swap sides between rounds', settingState(settings?.teamsSwitch)],
     ['Ghost pranks', settingState(settings?.ghosts)],
     ['Voice chat', settingState(settings?.voiceChat)],
     ['Unique characters', settingState(settings?.uniquesEnabled)],
