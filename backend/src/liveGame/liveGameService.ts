@@ -43,7 +43,7 @@ export class LiveGameService {
   private readonly chat: LiveEvent[] = [];
   private readonly feed: LiveEvent[] = [];
   private readonly versions = new Map<Section, { version: number; text: string; value: unknown }>();
-  private readonly profiles = new Map<number, CharacterProfile>();
+  private readonly profiles = new Map<string, CharacterProfile>();
   private readonly room = new LiveRoomService((event) => this.noteEvent(event));
   private readonly connection: SpectatorConnectionService;
   private readonly timer: NodeJS.Timeout;
@@ -178,7 +178,7 @@ export class LiveGameService {
 
   /** The level and the emblem are the database's: the game's records carry neither. */
   private withProfile(player: LiveSections['players'][number]) {
-    const profile = this.profiles.get(player.characterId);
+    const profile = this.profiles.get(player.name);
 
     return {
       ...player,
@@ -189,8 +189,8 @@ export class LiveGameService {
 
   private askProfiles(sections: LiveSections, now: number): void {
     const unknown = sections.players
-      .map((player) => player.characterId)
-      .filter((characterId) => !this.profiles.has(characterId));
+      .map((player) => player.name)
+      .filter((name) => !this.profiles.has(name));
 
     if (unknown.length === 0 || now - this.profilesAskedAt < ProfileRetryMilliseconds) {
       return;
@@ -199,7 +199,7 @@ export class LiveGameService {
     this.profilesAskedAt = now;
     readCharacterProfiles(unknown)
       .then((profiles) => {
-        profiles.forEach((profile, characterId) => this.profiles.set(characterId, profile));
+        profiles.forEach((profile, name) => this.profiles.set(name, profile));
         // Everybody who has a row was found, so somebody new need not wait.
         this.profilesAskedAt = profiles.size === unknown.length ? 0 : now;
       })

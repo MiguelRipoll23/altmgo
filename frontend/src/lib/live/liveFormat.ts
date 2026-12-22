@@ -54,11 +54,23 @@ export function roundNumber({ phase, roundsWon: [blue, red], roundCount }: LiveR
   return Math.max(1, roundCount === null ? next : Math.min(next, roundCount));
 }
 
-/** Roles of the third side in Sneaking. */
-const RoleNames: Record<number, string> = { 0: 'Snake', 1: 'Mk. II' };
+type UniqueCharacter = { name: string; initials: string };
 
-export function roleName(player: LivePlayer): string | null {
-  return player.role === null ? null : (RoleNames[player.role] ?? 'Unique');
+/** The characters of the game that are no soldier, by the role the room gives their player. */
+const UniqueCharacters: Record<number, UniqueCharacter> = {
+  0: { name: 'Old Snake', initials: 'OS' },
+  1: { name: 'Metal Gear Mk. II', initials: 'MK2' },
+  2: { name: 'Meryl Silverburgh', initials: 'MS' },
+  3: { name: 'Johnny Akiba', initials: 'JA' },
+  4: { name: 'Liquid Ocelot', initials: 'LO' },
+  5: { name: 'Mei Ling', initials: 'ML' },
+  6: { name: 'Raiden', initials: 'R' },
+  9: { name: 'Vamp', initials: 'V' },
+};
+
+/** The unique character a player is in this round, `null` for a soldier. */
+export function uniqueCharacter({ role }: LivePlayer): UniqueCharacter | null {
+  return role === null ? null : (UniqueCharacters[role] ?? null);
 }
 
 /**

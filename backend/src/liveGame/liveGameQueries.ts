@@ -57,15 +57,20 @@ export async function findLiveGame(gameId: number): Promise<LiveGameAddress | un
   };
 }
 
-/** Levels and clans of the characters named. */
-export async function readCharacterProfiles(characterIds: number[]): Promise<Map<number, CharacterProfile>> {
-  if (characterIds.length === 0) {
+/**
+ * Levels and clans of the characters named, by name.
+ *
+ * Names are unique and the only thing a bot's entry has in common with its character:
+ * the identifier in it is made up from the slot, for the client's sake.
+ */
+export async function readCharacterProfiles(names: string[]): Promise<Map<string, CharacterProfile>> {
+  if (names.length === 0) {
     return new Map();
   }
 
   const rows = (await database()`
     select
-      character.id,
+      character.name,
       character.experience,
       clan.id as clan_id,
       clan.name as clan_name,
@@ -73,9 +78,9 @@ export async function readCharacterProfiles(characterIds: number[]): Promise<Map
     from characters character
     left join clans_members membership on membership.character_id = character.id
     left join clans clan on clan.id = membership.clan_id
-    where character.id = any(${characterIds})
+    where character.name = any(${names})
   `) as {
-    id: number;
+    name: string;
     experience: number;
     clan_id: number | null;
     clan_name: string | null;
@@ -84,7 +89,7 @@ export async function readCharacterProfiles(characterIds: number[]): Promise<Map
 
   return new Map(
     rows.map((row) => [
-      row.id,
+      row.name,
       {
         experience: row.experience,
         clan:
