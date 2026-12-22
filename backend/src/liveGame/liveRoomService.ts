@@ -45,6 +45,8 @@ const RadioConfirmed = 2;
 /** The channel of a typed line, as the digit the client puts before it. */
 const TeamChannel = 0x31;
 const RosterKind = 0;
+/** Where a briefing's count carries the players who are ready, one bit a slot. */
+const ReadySetOffset = 3;
 const VacatedBodyBytes = 9;
 
 /**
@@ -219,8 +221,8 @@ export class LiveRoomService {
         }
         break;
       case Operation.countdown:
-        if (body.length >= 4) {
-          this.players.setReadySet(body.readUInt16LE(2));
+        if (body.length >= ReadySetOffset + 4) {
+          this.players.setReadySet(body.readUInt32LE(ReadySetOffset));
           this.state.setClock(body.readUInt8(1), now);
         }
         break;

@@ -2,7 +2,7 @@ import { Bot, Plug } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { characterLevel } from '../../lib/game';
 import { playerColor } from '../../lib/live/liveColors';
-import { linkQualityPing, roleName } from '../../lib/live/liveFormat';
+import { linkQualityPing, uniqueCharacter } from '../../lib/live/liveFormat';
 import type { LivePlayer } from '../../lib/live/liveGameTypes';
 import { cn } from '../../lib/utils';
 import { ClanEmblem } from '../ClanEmblem';
@@ -19,8 +19,8 @@ export type PlayerColumn = {
 
 /**
  * The list of players the game shows at the briefing and behind the select button: the
- * connection, the name in the colour of its side, the level and the clan's emblem, with no
- * headings between the sides.
+ * connection, the name in the colour of its side, the clan's emblem, the level and the
+ * initials of a unique character, with no headings between the sides.
  */
 export function LivePlayerTable({
   players,
@@ -40,9 +40,12 @@ export function LivePlayerTable({
               <span className="sr-only">Connection</span>
             </th>
             <th className="px-2 text-left font-normal">Player name</th>
-            <th className="w-0 px-1 font-normal sm:px-2">Level</th>
             <th className="hidden w-0 sm:table-cell">
               <span className="sr-only">Clan</span>
+            </th>
+            <th className="w-0 px-1 font-normal sm:px-2">Level</th>
+            <th className="w-0">
+              <span className="sr-only">Unique character</span>
             </th>
             {columns.map(({ label, heading, className }) => (
               <th key={label} className={cn('px-1 font-normal sm:px-2', className)}>
@@ -60,9 +63,6 @@ export function LivePlayerTable({
               <td className="max-w-0 px-2">
                 <PlayerName player={player} rule={rule} />
               </td>
-              <td className="px-1 text-center tabular-nums text-[#ffd257]">
-                {player.experience === null ? '–' : characterLevel(player.experience)}
-              </td>
               <td className="hidden px-6 sm:table-cell">
                 {player.clan === null ? null : (
                   <ClanEmblem
@@ -73,6 +73,12 @@ export function LivePlayerTable({
                     size="size-6"
                   />
                 )}
+              </td>
+              <td className="px-1 text-center tabular-nums text-[#ffd257]">
+                {player.experience === null ? '–' : characterLevel(player.experience)}
+              </td>
+              <td className="px-1 text-center sm:px-2">
+                <CharacterInitials player={player} />
               </td>
               {columns.map(({ label, className, cell }) => (
                 <td key={label} className={cn('whitespace-nowrap px-1 sm:px-2', className)}>
@@ -99,17 +105,25 @@ function Connection({ player }: { player: LivePlayer }) {
 }
 
 function PlayerName({ player, rule }: { player: LivePlayer; rule: number | null }) {
-  const role = roleName(player);
-
   return (
     <span className="flex min-w-0 items-center gap-2">
       <span className="min-w-0 truncate" style={{ color: playerColor(player, rule) }}>
         {player.name}
       </span>
       {player.isBot ? <Bot className="size-3.5 shrink-0 text-muted-foreground" role="img" aria-label="Bot" /> : null}
-      {role === null ? null : (
-        <span className="shrink-0 border border-border px-1 font-label text-[11px] text-muted-foreground">{role}</span>
-      )}
     </span>
+  );
+}
+
+function CharacterInitials({ player }: { player: LivePlayer }) {
+  const character = uniqueCharacter(player);
+
+  return character === null ? null : (
+    <abbr
+      title={character.name}
+      className="border border-border px-1 font-label text-[11px] text-muted-foreground no-underline"
+    >
+      {character.initials}
+    </abbr>
   );
 }

@@ -13,8 +13,12 @@ const LastTeam = 2;
 const OrdinaryRole = 0x07;
 const EmptyRole = 0x7f;
 
-/** Entry flag of a player the clients open no session to, which is a bot. */
+/**
+ * How an entry says it is a bot's: the flag of a player the clients open no session to,
+ * and the family of the identifiers the server makes up for bots from their slot.
+ */
 const BotFlag = 0x20000;
+const BotIdentifierFamily = 0x7f;
 
 /** Bytes the two endpoints take in an entry that carries them. */
 const EndpointBytes = 12;
@@ -147,7 +151,7 @@ export class LivePlayersService {
       characterId,
       name,
       clan: clanName === undefined ? null : { id: clanId, name: clanName },
-      isBot: (body.readUInt32LE(0x0c) & BotFlag) !== 0,
+      isBot: characterId >>> 24 === BotIdentifierFamily || (body.readUInt32LE(0x0c) & BotFlag) !== 0,
     });
   }
 

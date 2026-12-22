@@ -13,8 +13,8 @@ const MaximumDescriptionLength = 128;
 const MaximumPasswordLength = 16;
 
 const BotModes = [
-  { value: 'FILL', label: 'Fill empty seats' },
-  { value: 'PERMANENT', label: 'Keep a fixed number' },
+  { value: 'BOTH', label: 'Fill both teams' },
+  { value: 'ENEMY', label: 'Fill enemy team' },
 ];
 
 /** The room's on/off switches, named as the game's own Create Game screen names them. */
@@ -56,7 +56,7 @@ export function RoomSettingsPanel({
     typeof defaults[name] === 'string' && defaults[name] !== values[name] ? (defaults[name] as string) : null;
 
   const passwordDefault = asText(defaults.roomPassword) === '' ? 'No password' : asText(defaults.roomPassword);
-  const botMode = values.botsPermanent === true ? 'PERMANENT' : 'FILL';
+  const botMode = values.botsEnemyTeamOnly === true ? 'ENEMY' : 'BOTH';
   const stance = HostStances.find((option) => option.value === defaults.hostStance)?.label ?? null;
 
   return (
@@ -178,13 +178,13 @@ export function RoomSettingsPanel({
             <SettingRow
               label="Mode"
               hint={
-                botMode === 'FILL'
-                  ? 'A player who joins takes a bot’s seat.'
-                  : 'Bots stay in the room whoever joins.'
+                botMode === 'ENEMY'
+                  ? 'Players versus bots: bots only join the team the players are not on.'
+                  : 'Bots play on both teams, beside the players and against them.'
               }
               changedFrom={
-                defaults.botsPermanent !== values.botsPermanent
-                  ? (BotModes.find((option) => option.value === (defaults.botsPermanent === true ? 'PERMANENT' : 'FILL'))
+                defaults.botsEnemyTeamOnly !== values.botsEnemyTeamOnly
+                  ? (BotModes.find((option) => option.value === (defaults.botsEnemyTeamOnly === true ? 'ENEMY' : 'BOTH'))
                       ?.label ?? null)
                   : null
               }
@@ -193,16 +193,18 @@ export function RoomSettingsPanel({
                 label="Bot mode"
                 value={botMode}
                 options={BotModes}
-                onChange={(value) => onChange('botsPermanent', value === 'PERMANENT')}
+                onChange={(value) => onChange('botsEnemyTeamOnly', value === 'ENEMY')}
               />
             </SettingRow>
 
             <SettingRow
               label="Count"
               hint={
-                number('botCount') === 0 && botMode === 'FILL'
-                  ? 'Zero fills every seat the players are not in.'
-                  : 'How many bots the room holds.'
+                number('botCount') > 0
+                  ? 'How many bots the room holds. A player who joins a full room takes a bot’s seat.'
+                  : botMode === 'ENEMY'
+                    ? 'Zero fills the whole enemy team.'
+                    : 'Zero fills every seat the players are not in.'
               }
               changedFrom={changedNumber('botCount')}
             >
