@@ -4,7 +4,7 @@ import { LockKeyhole } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ApiError, apiRequest, describeError } from '../api';
 import { formatNumber } from '../components/DataDisplay';
-import { EditSettingsLink } from '../components/EditSettingsLink';
+import { DedicatedGameLinks } from '../components/DedicatedGameLinks';
 import { MapPlate } from '../components/MapPlate';
 import { PageTabs } from '../components/PageTabs';
 import { PingIndicator } from '../components/PingIndicator';
@@ -183,7 +183,7 @@ export function GameDetailView({
           ) : null}
           {game.dedicated ? (
             <div className="ml-auto">
-              <EditSettingsLink gameIdentifier={game.id} hostName={game.hostName} />
+              <DedicatedGameLinks gameIdentifier={game.id} hostName={game.hostName} />
             </div>
           ) : null}
         </div>
