@@ -402,3 +402,50 @@
     rgba(255, 255, 255, 0.015)
   );
 }
+
+/*
+ * What the overhead map is drawn on: the client tiles its dark cell over a black that
+ * lets a little of the stage through, and here there is no stage behind it.
+ */
+.mgo-map-cells {
+  background:
+    linear-gradient(rgba(50, 20, 5, 0.74) 1px, transparent 1px) 0 0 / 12px 12px,
+    linear-gradient(90deg, rgba(50, 20, 5, 0.74) 1px, transparent 1px) 0 0 / 12px 12px,
+    #050302;
+}
+
+/*
+ * The game's own screens, which the live view is laid out like: a dark brown glass
+ * between two pale rules, ruled off at each side by a thin orange line.
+ */
+.mgo-game-table {
+  background:
+    linear-gradient(90deg, transparent 0.75rem, rgba(240, 145, 58, 0.45) 0.75rem calc(0.75rem + 1px), transparent calc(0.75rem + 1px)),
+    linear-gradient(270deg, transparent 0.75rem, rgba(240, 145, 58, 0.45) 0.75rem calc(0.75rem + 1px), transparent calc(0.75rem + 1px)),
+    linear-gradient(180deg, rgba(20, 9, 4, 0.92), rgba(30, 14, 8, 0.86));
+  border-block: 2px solid rgba(214, 178, 140, 0.55);
+  padding: 0.25rem 0.75rem;
+}
+
+.mgo-game-table tbody tr:nth-child(odd) {
+  background: rgba(255, 150, 90, 0.045);
+}
+
+.mgo-game-table tbody tr:hover {
+  background: rgba(240, 145, 58, 0.22);
+}
+
+.mgo-game-box {
+  background: linear-gradient(180deg, rgba(70, 36, 12, 0.92), rgba(28, 13, 5, 0.92));
+  border: 1px solid rgba(240, 145, 58, 0.4);
+  border-top: 3px solid rgba(190, 180, 170, 0.6);
+}
+
+.mgo-game-heading {
+  background: linear-gradient(90deg, #fff6d0, #ffd257 45%, rgba(240, 145, 58, 0.5) 78%, transparent);
+}
+
+/* The icons are drawn in white, and the game heads its columns with them in orange. */
+.mgo-game-icon {
+  filter: brightness(0) saturate(100%) invert(71%) sepia(62%) saturate(900%) hue-rotate(343deg) brightness(101%);
+}

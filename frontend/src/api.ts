@@ -145,3 +145,54 @@ export async function apiBlob(path: string, options: RequestOptions = {}): Promi
 
   return response.blob();
 }
+
+/**
+ * Follows a stream of messages the backend writes, until it ends or `signal` stops it.
+ *
+ * The body is server-sent events, read by hand rather than by an `EventSource`: that one
+ * cannot send the session token, for the same reason an `<img>` cannot.
+ */
+export async function apiStream(
+  path: string,
+  options: { token?: string; signal: AbortSignal; onMessage: (data: string) => void },
+): Promise<void> {
+  const headers: Record<string, string> = { Accept: 'text/event-stream' };
+
+  if (options.token) {
+    headers.Authorization = `Bearer ${options.token}`;
+  }
+
+  let response: Response;
+  try {
+    response = await fetch(`${apiBaseUrl}${path}`, { headers, cache: 'no-store', signal: options.signal });
+  } catch {
+    throw new ApiError('Could not reach the server. Is it running?', 0);
+  }
+
+  if (!response.ok || response.body === null) {
+    const payload = (await response.json().catch(() => undefined)) as { error?: string } | undefined;
+
+    throw new ApiError(payload?.error ?? `The server answered ${response.status}.`, response.status);
+  }
+
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  let waiting = '';
+
+  for (;;) {
+    const { done, value } = await reader.read();
+
+    if (done) {
+      return;
+    }
+
+    const parts = (waiting + value).split('\n\n');
+    waiting = parts.pop() ?? '';
+
+    for (const part of parts) {
+      // A line of its own that is not data is the heartbeat.
+      if (part.startsWith('data: ')) {
+        options.onMessage(part.slice('data: '.length));
+      }
+    }
+  }
+}
