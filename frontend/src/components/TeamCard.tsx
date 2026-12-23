@@ -1,106 +1,126 @@
+import { Bot, Check, Crown, Flame, Hourglass, Lock, Swords } from 'lucide-react';
+import Link from 'next/link';
+import { cn } from '../lib/utils';
+import { isOpenTo, TeamStatusBadges, type EventTeam, type TeamMember } from '../lib/eventTeams';
+import { formatNumber } from './DataDisplay';
 import { Badge } from './ui/badge';
 
-/** One member of a roster. */
-export type Member = { slot: number; character_id: number; name: string; state: number };
+/** One seat of a roster: who is in it and whether they are ready. */
+function MemberRow({ member }: { member: TeamMember }) {
+  return (
+    <li className="flex items-center gap-2 bg-black/25 px-3 py-1.5">
+      {member.is_ready ? (
+        <Check className="size-4 shrink-0 text-success" aria-hidden="true" />
+      ) : (
+        <Hourglass className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+      )}
+      <span
+        className={cn(
+          'min-w-0 truncate',
+          member.is_ready ? 'text-foreground' : 'text-muted-foreground',
+        )}
+      >
+        {member.name}
+      </span>
+      <span className="sr-only">{member.is_ready ? 'ready' : 'not ready yet'}</span>
+      {member.is_leader ? (
+        <span className="ml-auto shrink-0 text-mgo-orange" title="Leader">
+          <Crown className="size-4" aria-hidden="true" />
+          <span className="sr-only">leader</span>
+        </span>
+      ) : null}
+    </li>
+  );
+}
 
-/** One team, with everything its card has to show. */
-export type Team = {
-  id: number;
-  name: string;
-  comment: string;
-  state: number;
-  match_type: number;
-  lobby_name: string | null;
-  consecutive_wins: number;
-  paid_reward: number;
-  created_at: string;
-  members: Member[];
-};
-
-/** The team state as the numbers it is stored as, for showing what a row holds. */
-const teamStateNames: Record<number, string> = { 1: 'Joinable', 9: 'Queued' };
-
-/** The member state as the numbers it is stored as, for showing what a row holds. */
-const memberStateNames: Record<number, string> = { 1: 'Pending', 2: 'Ready' };
-
-/**
- * The roster, as a grid of cards rather than a table.
- *
- * A team is four or five people, and the table asked a reader to hold three
- * columns in their head to answer the only question the roster is asked — who is
- * on it, and are they ready — while the surrounding team card is already a card,
- * so a table inside it was a table inside a card inside a panel. The tournament
- * pages draw their entries and their fixtures as small bordered tiles for exactly
- * the same reason, and a roster is closer to one of those than to a column of
- * figures: it is a handful of people, read one at a time.
- *
- * The slot is on the tile rather than in a column because it is the one thing
- * about a member that is not about the member: it is the order the team put them
- * in, and a reader scanning a roster wants the name first.
- */
-function Roster({ team }: { team: Team }) {
-  if (team.members.length === 0) {
-    return <p className="text-base text-muted-foreground">This team has nobody on it.</p>;
+/** Who a team is up against, and the way to the game when there is one to look at. */
+function MatchLine({ team }: { team: EventTeam }) {
+  if (team.status !== 'playing' && team.status !== 'matched') {
+    return null;
   }
 
   return (
-    <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-      {team.members.map((member) => (
-        <li
-          key={member.slot}
-          className="flex flex-col gap-2 rounded-lg border border-border bg-background/40 px-3 py-2.5"
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-y border-white/10 bg-black/30 px-4 py-2 text-base">
+      <Swords className="size-4 shrink-0 text-mgo-orange" aria-hidden="true" />
+      <span className="min-w-0 truncate text-foreground">
+        against {team.opponent_name ?? 'a team that has left'}
+      </span>
+      {team.game_id === null ? null : (
+        <Link
+          href={`/dashboard/games/${team.game_id}`}
+          className="ml-auto font-medium text-mgo-teal hover:text-mgo-orange"
         >
-          <div className="flex items-center gap-2">
-            <span className="w-4 shrink-0 text-right text-base tabular-nums text-muted-foreground">
-              {member.slot}
-            </span>
-            <span className="min-w-0 flex-1 truncate font-medium text-foreground">
-              {member.name}
-            </span>
-            {member.name.startsWith('server-') ? <Badge variant="secondary">server</Badge> : null}
-          </div>
-
-          <div className="flex items-center justify-between gap-2 pl-6">
-            <Badge variant={member.state === 2 ? 'success' : 'secondary'}>
-              {memberStateNames[member.state] ?? `State ${member.state}`}
-            </Badge>
-          </div>
-        </li>
-      ))}
-    </ul>
+          See the game
+        </Link>
+      )}
+    </div>
   );
 }
 
 /**
- * One team and its roster.
+ * One team: what it is doing, who it is playing, what it has won and who is on it.
  *
- * It draws no controls, and that is a decision rather than an oversight. The team
- * state, each member's state, the roster itself and the team's own name and comment
- * are all written by the event subsystem and by the players in the client, and a
- * dashboard that could move them would be a second place to keep them correct: one
- * whose writes the client knows nothing about, and whose next read contradicts.
- *
- * The numbers are therefore read the way the client will draw them — a state as the
- * word the client uses for it, a dedicated match character marked as one — rather
- * than as the integers they are stored as.
+ * It draws no controls. A team is formed, entered and changed in the client, and a page
+ * that could move one would be a second place to keep it right.
  */
-export function TeamCard({ team }: { team: Team }) {
-  return (
-    <div className="mgo-news-card rounded-xl p-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <p className="font-semibold text-foreground">{team.name}</p>
-          <p className="mt-0.5 text-base text-muted-foreground">
-            {teamStateNames[team.state] ?? `State ${team.state}`} · {team.members.length} member
-            {team.members.length === 1 ? '' : 's'} · {team.consecutive_wins} win
-            {team.consecutive_wins === 1 ? '' : 's'}
-          </p>
-        </div>
-      </div>
+export function TeamCard({ team }: { team: EventTeam }) {
+  const status = TeamStatusBadges[team.status];
+  const free = isOpenTo(team) ? team.member_limit - team.members.length : 0;
 
-      <div className="mt-4">
-        <Roster team={team} />
-      </div>
-    </div>
+  return (
+    <article className="mgo-news-card flex flex-col">
+      <header className="flex items-start justify-between gap-3 px-4 pt-4">
+        <div className="min-w-0">
+          <h3 className="flex items-center gap-2 text-lg font-semibold text-foreground">
+            <span className="truncate">{team.name}</span>
+            {team.has_password ? (
+              <span className="shrink-0 text-muted-foreground" title="Password protected">
+                <Lock className="size-4" aria-hidden="true" />
+                <span className="sr-only">password protected</span>
+              </span>
+            ) : null}
+            {team.is_bot_team ? (
+              <span className="shrink-0 text-mgo-teal" title="Team of bots">
+                <Bot className="size-4" aria-hidden="true" />
+                <span className="sr-only">team of bots</span>
+              </span>
+            ) : null}
+          </h3>
+          {team.comment === '' ? null : (
+            <p className="break-words text-base text-muted-foreground">{team.comment}</p>
+          )}
+        </div>
+        <Badge variant={status.variant} className="shrink-0">
+          {status.label}
+        </Badge>
+      </header>
+
+      <p className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 pb-3 pt-1 text-base text-muted-foreground">
+        <span className="tabular-nums">
+          {team.members.length}/{team.member_limit} players
+        </span>
+        {team.consecutive_wins === 0 ? null : (
+          <span className="flex items-center gap-1 text-mgo-orange">
+            <Flame className="size-4" aria-hidden="true" />
+            {formatNumber(team.consecutive_wins)} {team.consecutive_wins === 1 ? 'win' : 'wins'} in a row
+          </span>
+        )}
+        {team.paid_reward === 0 ? null : <span>{formatNumber(team.paid_reward)} reward points</span>}
+        {team.lobby_name === null ? null : <span>{team.lobby_name}</span>}
+      </p>
+
+      <MatchLine team={team} />
+
+      <ul className="grid gap-1 p-4 sm:grid-cols-2">
+        {team.members.map((member) => (
+          <MemberRow key={member.slot} member={member} />
+        ))}
+        {free === 0 ? null : (
+          <li className="border border-dashed border-white/15 px-3 py-1.5 text-muted-foreground">
+            {free} {free === 1 ? 'place' : 'places'} free
+          </li>
+        )}
+      </ul>
+    </article>
   );
 }

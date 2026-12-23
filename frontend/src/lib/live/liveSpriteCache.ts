@@ -75,7 +75,7 @@ export function drawIcon(context: CanvasRenderingContext2D, icon: string, placem
 
   const scale = size / Math.max(sprite.width, sprite.height);
   context.save();
-  context.globalAlpha = alpha;
+  context.globalAlpha *= alpha;
   context.translate(x, y);
   context.rotate(rotation);
   context.scale(scale, scale);

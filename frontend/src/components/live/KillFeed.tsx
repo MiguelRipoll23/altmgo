@@ -1,4 +1,5 @@
 import type { LiveBlow, LiveGame, LiveKill, LivePerson } from '../../lib/live/liveGameTypes';
+import { isTeamRule } from '../../lib/teams';
 import { weaponName, weaponPicture } from '../../lib/live/liveWeapons';
 import type { Logged } from '../../lib/live/useLiveGame';
 import { LivePersonName } from './LivePersonName';
@@ -37,6 +38,9 @@ function KillLine({ kill, game }: { kill: LiveKill; game: LiveGame }) {
   const weapon = weaponName(kill.weapon);
   const picture = weaponPicture(kill.weapon);
   const isDown = kill.outcome !== 'kill';
+  const { rule } = game.room;
+  const isFriendlyFire =
+    rule !== null && isTeamRule(rule) && kill.victim.team !== null && kill.attacker?.team === kill.victim.team;
 
   return (
     <>
@@ -56,6 +60,9 @@ function KillLine({ kill, game }: { kill: LiveKill; game: LiveGame }) {
         />
       ) : null}
       <Person person={kill.victim} game={game} />
+      {isFriendlyFire ? (
+        <span className="shrink-0 font-label text-[11px] uppercase text-[#ff5944]">Friendly fire</span>
+      ) : null}
     </>
   );
 }

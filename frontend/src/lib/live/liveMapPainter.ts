@@ -5,6 +5,8 @@ import {
   FramesPerMillisecond,
   paintAnimal,
   paintCarried,
+  paintDogTag,
+  paintLink,
   paintName,
   paintNameplate,
   paintRing,
@@ -39,6 +41,9 @@ const FiringFrames = [
 /** Items of the client's table that lie on the map as an animal's face. */
 const Kerotan = 71;
 const Gako = 72;
+
+/** Somebody who has just come into play is transparent in the game until they can be hurt. */
+const ProtectedAlpha = 0.4;
 
 const CaptureRule = 3;
 const RescueRule = 2;
@@ -75,6 +80,13 @@ export class LiveMapPainter {
       this.paintObjective(context, objective, game, placeOf(sheet, view, objective.x, objective.z), unit);
     }
 
+    for (const { team, x, z } of game.dogTags) {
+      const place = placeOf(sheet, view, x, z);
+      paintDogTag(context, place.x, place.y, teamColor(team), unit);
+    }
+
+    this.paintLinks(context, sheet, view, unit, scene);
+
     // The dead lie under the living, and the player followed is over everybody.
     const order = [...game.actors].sort(
       (left, right) => rank(left, scene) - rank(right, scene) || left.slot - right.slot,
@@ -82,6 +94,34 @@ export class LiveMapPainter {
 
     for (const actor of order) {
       this.paintActor(context, actor, sheet, view, unit, scene);
+    }
+  }
+
+  /** Joins the players of each SOP link one to the next. */
+  private paintLinks(
+    context: CanvasRenderingContext2D,
+    sheet: MapSheet,
+    view: MapView,
+    unit: number,
+    { game, now }: MapScene,
+  ): void {
+    const last = new Map<number, { x: number; y: number }>();
+
+    for (const { slot, sopLink } of game.actors) {
+      const pose = this.motion.poseOf(slot, now);
+
+      if (sopLink === null || pose === null) {
+        continue;
+      }
+
+      const place = placeOf(sheet, view, pose.x, pose.z);
+      const from = last.get(sopLink);
+      const team = game.players.find((player) => player.slot === slot)?.team ?? null;
+      last.set(sopLink, place);
+
+      if (from !== undefined) {
+        paintLink(context, from, place, teamColor(team), unit);
+      }
     }
   }
 
@@ -212,6 +252,8 @@ export class LiveMapPainter {
     }
 
     const rotation = headingRotation(pose.heading);
+    context.save();
+    context.globalAlpha = actor.isProtected ? ProtectedAlpha : 1;
     drawIcon(context, 'arrow-fill', {
       x,
       y,
@@ -227,6 +269,7 @@ export class LiveMapPainter {
       color,
       rotation,
     });
+    context.restore();
 
     const carried = game.objectives.find(({ holder }) => holder === actor.slot);
 

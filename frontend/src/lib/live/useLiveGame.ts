@@ -1,8 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ApiError, apiStream, describeError } from '../../api';
-import { readSessionToken } from '../../session';
+import { ApiError, apiRequest, apiStream, describeError } from '../../api';
 import type { LiveChatLine, LiveGame, LiveKill, LiveMessage, LiveNotice } from './liveGameTypes';
 
 /** How long a line stays in the kill feed, and how many are shown at once. */
@@ -51,12 +50,14 @@ const EmptyGame: LiveGame = {
     tickets: [null, null],
     roundsWon: [0, 0],
     captureClocks: [null, null],
+    dogTags: null,
   },
   clock: null,
   players: [],
   actors: [],
   objectives: [],
   items: [],
+  dogTags: [],
 };
 
 const EmptyState: LiveGameState = { game: EmptyGame, feed: [], notices: [], chat: [], error: null, isOver: false };
@@ -105,8 +106,10 @@ export function useLiveGame(identifier: string): LiveGameState {
       try {
         // The backend sends a new viewer its recent chat again, so what was here goes.
         setState((current) => ({ ...current, feed: [], notices: [], chat: [] }));
-        await apiStream(`/api/games/${encodeURIComponent(identifier)}/live`, {
-          token: readSessionToken(),
+        const path = `/api/games/${encodeURIComponent(identifier)}/live`;
+        const { ticket } = await apiRequest<{ ticket: string }>(`${path}/ticket`, { method: 'POST' });
+        await apiStream(path, {
+          ticket,
           signal: controller.signal,
           onMessage: take,
         });

@@ -18,7 +18,9 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: '/dashboard/mail', destination: '/dashboard/mail/inbox', permanent: false },
-      { source: '/dashboard/survival', destination: '/dashboard/survival/events', permanent: false },
+      { source: '/dashboard/survival/:page(events|teams)/:rest*', destination: '/dashboard/survival', permanent: false },
+      { source: '/dashboard/tournament/:event(\\d+)', destination: '/dashboard/tournament', permanent: false },
+      { source: '/dashboard/tournament/:event(\\d+)/:area', destination: '/dashboard/tournament/:area', permanent: false },
       { source: '/dashboard/rankings', destination: '/dashboard/rankings/players', permanent: false },
     ];
   },

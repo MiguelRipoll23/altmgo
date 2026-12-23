@@ -1,5 +1,6 @@
 import { LiveActorsService } from './liveActorsService.js';
 import { LiveCombatService } from './liveCombatService.js';
+import { LiveDogTagsService } from './liveDogTagsService.js';
 import { LiveItemsService } from './liveItemsService.js';
 import { LiveObjectivesService, StageRecordKind } from './liveObjectivesService.js';
 import { HostSlot, LivePlayersService, SlotCount } from './livePlayersService.js';
@@ -8,11 +9,13 @@ import { LiveRoomStateService } from './liveRoomStateService.js';
 import { objectiveEvent, radioPhrase } from './radioPhraseUtils.js';
 import { familyOf, isSequenced, streamOf, type GameplayRecord } from './recordCodecUtils.js';
 import { readRoomFields } from './roomSettingsUtils.js';
+import { readSopLinks } from './sopLinkUtils.js';
 import { SpectatorChatOperation, SpectatorResetOperation, SpectatorType } from './spectatorConnectionService.js';
 
 /** Record families, with everything but what they are taken off. */
 const Family = {
   linkQuality: 0x0002,
+  sopLinks: 0x0261,
   room: 0x1001,
   worldObject: 0x1250,
   operations: 0x1254,
@@ -22,6 +25,7 @@ const Family = {
   device: 0x125a,
   firstGauge: 0x1267,
   lastGauge: 0x126b,
+  dogTags: 0x12e1,
 } as const;
 
 /** The operations of the stream every round shares. */
@@ -39,6 +43,11 @@ const Operation = {
 const FirstHolder = 0x28;
 const FirstCaptureClock = 0x2a;
 const NoCaptureClock = 0xff;
+
+/** Sneaking, whose third side is Snake's and wins with as many tags as every stage asks for. */
+const SneakingRule = 4;
+const SnakeTeam = 2;
+const DogTagsNeeded = 3;
 
 const ClockUnitMilliseconds = 125;
 const RadioConfirmed = 2;
@@ -70,6 +79,10 @@ export class LiveRoomService {
   private readonly actors = new LiveActorsService(this.combat);
   private readonly objectives = new LiveObjectivesService((slot) => this.actors.positionOf(slot));
   private readonly items = new LiveItemsService();
+  private readonly dogTags = new LiveDogTagsService(
+    (slot) => this.players.teamOf(slot),
+    (slot) => this.actors.positionOf(slot),
+  );
   private readonly state = new LiveRoomStateService();
 
   constructor(private readonly publish: (event: LiveEvent) => void) {}
@@ -86,7 +99,11 @@ export class LiveRoomService {
     const { room } = this.state;
 
     return {
-      room,
+      room: {
+        ...room,
+        dogTags:
+          room.rule === SneakingRule ? { collected: this.dogTags.totalOf(SnakeTeam), needed: DogTagsNeeded } : null,
+      },
       clock: this.state.readClock(now),
       players: this.players.list(),
       actors:
@@ -95,6 +112,7 @@ export class LiveRoomService {
           : this.actors.list((slot) => this.players.has(slot), now),
       objectives: this.objectives.list(),
       items: this.items.list(Family.device),
+      dogTags: this.dogTags.list(),
     };
   }
 
@@ -114,6 +132,10 @@ export class LiveRoomService {
 
     if (family === Family.linkQuality) {
       this.players.noteLinkQuality(record.ordinal - 1, body);
+    } else if (family === Family.sopLinks) {
+      if (record.ordinal === 0) {
+        this.actors.setSopLinks(readSopLinks(body));
+      }
     } else if (!isSequenced(type)) {
       this.actors.note(record, now);
     } else if (body.length > 0) {
@@ -136,6 +158,9 @@ export class LiveRoomService {
       case Family.firstTarget:
       case Family.secondTarget:
         this.objectives.noteTarget(family - Family.firstTarget, body);
+        return;
+      case Family.dogTags:
+        this.noteDogTag(body, now);
         return;
       case Family.radio:
         this.noteRadio(body, now);
@@ -268,6 +293,14 @@ export class LiveRoomService {
     }
   }
 
+  private noteDogTag(body: Buffer, now: number): void {
+    const collector = this.dogTags.note(body);
+
+    if (collector !== null) {
+      this.publish({ type: 'notice', at: now, person: this.personAt(collector), text: 'has collected a dog tag!' });
+    }
+  }
+
   private noteRadio(body: Buffer, now: number): void {
     const slot = body[1] ?? 0;
     const macro = body[2] ?? 0;
@@ -314,5 +347,6 @@ export class LiveRoomService {
   private clearRound(): void {
     this.combat.clear();
     this.items.clear();
+    this.dogTags.clear();
   }
 }

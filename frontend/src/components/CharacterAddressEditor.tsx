@@ -4,7 +4,6 @@ import { Globe, LocateFixed, Pencil } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { apiRequest, describeError } from '../api';
 import { detectExternalAddress } from '../externalAddress';
-import { readSessionToken } from '../session';
 import { cn } from '../lib/utils';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
@@ -77,7 +76,6 @@ export function CharacterAddressEditor({
       apiRequest(`/api/account/characters/${characterId}/address`, {
         method: 'PUT',
         body: { address: draft.trim() },
-        token: readSessionToken(),
       }),
     );
   }
@@ -93,7 +91,6 @@ export function CharacterAddressEditor({
         apiRequest(`/api/account/characters/${characterId}/address/detect`, {
           method: 'POST',
           body: { address },
-          token: readSessionToken(),
         }),
       ),
     );

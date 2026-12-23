@@ -15,7 +15,6 @@ import { characterLevel } from '../lib/game';
 import { ruleName } from '../lib/gameModes';
 import { mapName } from '../lib/maps';
 import { cn } from '../lib/utils';
-import { readSessionToken } from '../session';
 
 type GameRound = { rule: number; map: number; flag: number };
 
@@ -118,7 +117,6 @@ export function GameDetailView({
       try {
         const payload = await apiRequest<{ game: GameDetails }>(
           `/api/games/${encodeURIComponent(identifier)}`,
-          { token: readSessionToken() },
         );
 
         if (!cancelled) {

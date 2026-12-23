@@ -3,19 +3,20 @@ import { listGameBots, type GameBotSeat } from '../gameBotsQueries.js';
 import type { AppBindings } from '../authentication.js';
 import { requireAccount } from '../authentication.js';
 import {
-  listEventSchedules,
-  listEventTeams,
   listGames,
   listLobbies,
   listTournamentEntries,
   listTournamentFixtures,
   findTournamentBracket,
   findGameDetails,
-  isEventMode,
-  SurvivalMode,
   type GameDetails,
   type GameSummary,
 } from '../dashboardQueries.js';
+import {
+  findCurrentTournament,
+  listSurvivalTeams,
+  listTournamentTeams,
+} from '../eventTeamQueries.js';
 import { listNews, findNews, type NewsRow } from '../newsQueries.js';
 import { findAccountMail, isMailBox, listAccountMail } from '../mailQueries.js';
 import { findAccountById } from '../accounts.js';
@@ -225,56 +226,31 @@ dashboardRoutes.get('/lobbies', requireAccount, async (context) => {
   return context.json({ lobbies: await listLobbies() });
 });
 
-/** The Survival teams and the events they are played in. */
+/** The teams on Survival. The event is always open, so its teams are all there is to it. */
 dashboardRoutes.get('/survival', requireAccount, async (context) => {
-  const teams = await listEventTeams(SurvivalMode);
-  const schedules = await listEventSchedules(SurvivalMode);
-
-  return context.json({ teams, schedules });
-});
-
-/** One Tournament event: who registered, how the bracket was drawn, what was played. */
-dashboardRoutes.get('/tournament', requireAccount, async (context) => {
-  const eventIdentifier = Number(context.req.query('event'));
-  if (!Number.isInteger(eventIdentifier) || eventIdentifier <= 0) {
-    return context.json({ error: 'A tournament event must be named.' }, 400);
-  }
-
-  return context.json({
-    event: eventIdentifier,
-    entries: await listTournamentEntries(eventIdentifier),
-    bracket: (await findTournamentBracket(eventIdentifier)) ?? null,
-    fixtures: await listTournamentFixtures(eventIdentifier),
-  });
+  return context.json({ teams: await listSurvivalTeams() });
 });
 
 /**
- * The teams of any event mode.
- *
- * Survival and Tournament each have a section that reads the same rows, but both
- * need the ladder of a mode the page is not about — a bracket draws every entrant,
- * not only the ones on a named tournament — so the mode is part of the address
- * rather than chosen by a selector on the page.
+ * The Tournament that is on: the teams entered in it, the players still waiting for a
+ * team, how the bracket was drawn and what was played. The caller names no event, since
+ * there is one open at a time.
  */
-dashboardRoutes.get('/events/:mode/teams', requireAccount, async (context) => {
-  const mode = Number(context.req.param('mode'));
-
-  if (!isEventMode(mode)) {
-    return context.json({ error: 'That lobby mode does not hold events.' }, 400);
+dashboardRoutes.get('/tournament', requireAccount, async (context) => {
+  const tournament = await findCurrentTournament();
+  if (tournament === undefined) {
+    return context.json({ tournament: null, teams: [], waiting: [], bracket: null, fixtures: [] });
   }
 
-  return context.json({ teams: await listEventTeams(mode) });
-});
+  const entries = await listTournamentEntries(tournament.id);
 
-/** The schedules of any event mode, for the sections that list them. */
-dashboardRoutes.get('/events/:mode/schedules', requireAccount, async (context) => {
-  const mode = Number(context.req.param('mode'));
-
-  if (!isEventMode(mode)) {
-    return context.json({ error: 'That lobby mode does not hold events.' }, 400);
-  }
-
-  return context.json({ schedules: await listEventSchedules(mode) });
+  return context.json({
+    tournament,
+    teams: await listTournamentTeams(tournament.id),
+    waiting: entries.filter((entry) => entry.team_name === null),
+    bracket: (await findTournamentBracket(tournament.id)) ?? null,
+    fixtures: await listTournamentFixtures(tournament.id),
+  });
 });
 
 /**

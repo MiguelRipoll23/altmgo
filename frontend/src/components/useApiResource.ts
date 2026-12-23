@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { ApiError, apiRequest, describeError } from '../api';
-import { readSessionToken } from '../session';
 
 /** What a page that loads something needs to know about it. */
 export type Resource<T> = {
@@ -16,12 +15,13 @@ export type Resource<T> = {
 /**
  * Loads one resource from the API and tracks its state.
  *
- * A token the backend no longer accepts is not an error to report here: it is
- * the end of a session, and the sign-in page is where sessions end. The hook
- * answers that by loading nothing and leaving `data` null, and the page's own
- * guard sends the browser to sign in.
+ * A session the backend no longer accepts is not an error to report here: the
+ * browser is sent to sign out, which clears the cookie and ends at the front door.
+ *
+ * @param refreshMilliseconds How often to read it again while the page is on screen, or
+ * nothing to read it once.
  */
-export function useApiResource<T>(path: string | null): Resource<T> {
+export function useApiResource<T>(path: string | null, refreshMilliseconds?: number): Resource<T> {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(path !== null);
@@ -39,7 +39,7 @@ export function useApiResource<T>(path: string | null): Resource<T> {
     setLoading(true);
     setError(null);
 
-    void apiRequest<T>(path, { token: readSessionToken() })
+    void apiRequest<T>(path)
       .then((payload) => {
         if (!cancelled) {
           setData(payload);
@@ -50,11 +50,13 @@ export function useApiResource<T>(path: string | null): Resource<T> {
           return;
         }
 
-        // A 401 is the session ending rather than a page with nothing to show,
-        // so it is not rendered as a failure — the page redirects instead.
-        if (!(caught instanceof ApiError && caught.status === 401)) {
-          setError(describeError(caught));
+        // A 401 is the session ending rather than a page with nothing to show.
+        if (caught instanceof ApiError && caught.status === 401) {
+          window.location.assign('/signout');
+          return;
         }
+
+        setError(describeError(caught));
       })
       .finally(() => {
         if (!cancelled) {
@@ -66,6 +68,20 @@ export function useApiResource<T>(path: string | null): Resource<T> {
       cancelled = true;
     };
   }, [path, nonce]);
+
+  useEffect(() => {
+    if (refreshMilliseconds === undefined) {
+      return;
+    }
+
+    const timer = window.setInterval(() => {
+      if (!document.hidden) {
+        reload();
+      }
+    }, refreshMilliseconds);
+
+    return () => window.clearInterval(timer);
+  }, [refreshMilliseconds, reload]);
 
   return { data, error, loading, reload };
 }

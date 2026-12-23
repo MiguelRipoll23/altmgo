@@ -60,6 +60,13 @@ function readCredentials(body: Record<string, unknown> | undefined): Credentials
   return { displayName, password };
 }
 
+/** Whether a body says where its caller is, even if only to say that it does not know. */
+function declaresAddress(
+  body: Record<string, unknown> | undefined,
+): body is Record<string, unknown> & { address: unknown } {
+  return body !== undefined && 'address' in body;
+}
+
 /**
  * Creates an account. It is the same row the game logs in against: the password
  * is stored as the digest the client sends, so signing in here and signing in in
@@ -112,14 +119,18 @@ authenticationRoutes.post('/auth/login', async (context) => {
    * The address is the one the browser detected from outside the network when the
    * body carries one — a request that arrives over the tailnet would otherwise
    * publish the tailnet address, which no console outside it can reach — and the
-   * characters are the account's own, so the token is the whole permission. An
+   * characters are the account's own, so the token is the whole permission. The site
+   * always sends the field, empty when it could not tell, because the request it makes
+   * arrives from its own server and that address is nobody's to publish. An
    * IPv6 visitor has nowhere to publish — the game stores the address in a
    * sixteen-byte field — and that is not worth refusing a sign-in over: they are
    * signed in either way, and the tile will offer them the button rather than claim
    * a game is discoverable when it is not.
    */
   const token = await issueSessionToken(account.id, account.display_name);
-  const address = parseDeclaredAddress(body?.address) ?? readClientAddress(context);
+  const address = declaresAddress(body)
+    ? parseDeclaredAddress(body.address)
+    : readClientAddress(context);
 
   if (!address) {
     return context.json({ token, discoverable: false });

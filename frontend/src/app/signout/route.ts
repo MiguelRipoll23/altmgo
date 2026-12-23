@@ -1,14 +1,22 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { SessionCookieName } from '@/lib/sessionCookie';
+import {
+  RetiredSessionCookieName,
+  SessionCookieName,
+  SessionCookieOptions,
+} from '@/lib/sessionCookie';
 
 /**
- * Ends a session the backend has stopped accepting. A server render that is
- * refused its token comes here, because a page cannot clear a cookie and the
- * browser would otherwise be sent round in a circle by the token it still holds.
+ * Ends a session: the reader's own sign-out, and one the backend has stopped accepting.
+ * Only this server can clear the cookie, and a page that is refused its token would
+ * otherwise be sent round in a circle by the one the browser still holds.
  */
 export function GET(request: NextRequest) {
   const response = NextResponse.redirect(new URL('/', request.url));
-  response.cookies.delete(SessionCookieName);
+  response.headers.set('Cache-Control', 'no-store');
+  if (RetiredSessionCookieName !== SessionCookieName) {
+    response.cookies.delete(RetiredSessionCookieName);
+  }
+  response.cookies.set(SessionCookieName, '', { ...SessionCookieOptions, maxAge: 0 });
 
   return response;
 }

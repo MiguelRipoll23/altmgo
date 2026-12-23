@@ -117,6 +117,7 @@ export class LiveGameService {
     this.noteSection('actors', sections.actors);
     this.noteSection('objectives', sections.objectives);
     this.noteSection('items', sections.items);
+    this.noteSection('dogTags', sections.dogTags);
 
     for (const seat of this.seats) {
       this.writeTo(seat, now);

@@ -1,6 +1,11 @@
 import { Hono } from 'hono';
 import { streamSSE } from 'hono/streaming';
-import { requireAccount, type AppBindings } from '../authentication.js';
+import {
+  issueLiveTicket,
+  requireAccount,
+  requireLiveTicket,
+  type AppBindings,
+} from '../authentication.js';
 import { isGameplayServer } from '../gameplayServerSettings.js';
 import { readGameApiSettings } from '../environment.js';
 import { LiveGameHubService } from '../liveGame/liveGameHubService.js';
@@ -14,6 +19,17 @@ const HeartbeatMilliseconds = 15_000;
 /** The live view of a dedicated game. */
 export const liveGameRoutes = new Hono<AppBindings>();
 
+/** Gives a signed-in account the ticket it opens one game's stream with. */
+liveGameRoutes.post('/games/:identifier/live/ticket', requireAccount, async (context) => {
+  const identifier = Number(context.req.param('identifier'));
+
+  if (!Number.isSafeInteger(identifier) || identifier <= 0) {
+    return context.json({ error: 'That game identifier is invalid.' }, 400);
+  }
+
+  return context.json({ ticket: await issueLiveTicket(context.get('accountIdentifier'), identifier) });
+});
+
 /**
  * Streams a dedicated game as it is played.
  *
@@ -23,7 +39,7 @@ export const liveGameRoutes = new Hono<AppBindings>();
  * stream is server-sent events, which the proxies in front of this container pass on as
  * they are written.
  */
-liveGameRoutes.get('/games/:identifier/live', requireAccount, async (context) => {
+liveGameRoutes.get('/games/:identifier/live', requireLiveTicket, async (context) => {
   const identifier = Number(context.req.param('identifier'));
 
   if (!Number.isSafeInteger(identifier) || identifier <= 0) {

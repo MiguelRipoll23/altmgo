@@ -51,16 +51,12 @@ const sections: SidebarSection[] = [
   {
     path: '/dashboard/survival',
     label: 'Survival',
-    description: 'Follow the Survival events and the teams fighting through them under official rules.',
-    children: [
-      { path: '/dashboard/survival/events', label: 'Events' },
-      { path: '/dashboard/survival/teams', label: 'Teams' },
-    ],
+    description: 'See the teams on Survival: who is playing whom, who is waiting and who has a place free.',
   },
   {
     path: '/dashboard/tournament',
     label: 'Tournament',
-    description: 'Follow the tournaments: who registered, the bracket and the fixtures.',
+    description: 'Follow the tournament: the teams entered, the bracket and the fixtures.',
   },
   {
     path: '/dashboard/rankings',
