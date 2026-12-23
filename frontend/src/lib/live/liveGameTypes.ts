@@ -27,6 +27,18 @@ export type LiveRoom = {
   captureClocks: [number | null, number | null];
   /** What Snake's side has and needs in Sneaking, or `null` in another rule. */
   dogTags: { collected: number; needed: number } | null;
+  /** The SOP destabilizer of team 0 and team 1 in Base, or `null` in another rule. */
+  destabilizers: [LiveDestabilizer, LiveDestabilizer] | null;
+};
+
+/** How far a side is with its SOP destabilizer, and whether the enemy's took its SOP down. */
+export type LiveDestabilizer = {
+  /** `waiting` is the time a side is kept from one after planting its last. */
+  state: 'unearned' | 'available' | 'carried' | 'waiting';
+  holder: number | null;
+  /** Seconds of holding bases left to earn it, `null` once it is or before the room says. */
+  secondsLeft: number | null;
+  isSopDown: boolean;
 };
 
 /** The clock on screen, and whether it is falling between two updates. */

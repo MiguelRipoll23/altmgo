@@ -103,7 +103,7 @@ export class LiveActorsService {
     return actor?.isPlaced ? { x: actor.x, y: actor.y, z: actor.z } : null;
   }
 
-  list(isSeated: (slot: number) => boolean, now: number): LiveActor[] {
+  list(isSeated: (slot: number) => boolean, isLinkDown: (slot: number) => boolean, now: number): LiveActor[] {
     return [...this.actors]
       .filter(([slot, actor]) => actor.isPlaced && isSeated(slot))
       .sort(([left], [right]) => left - right)
@@ -139,7 +139,7 @@ export class LiveActorsService {
           isFiring: reading.isAlive && now - actor.firedAt < FiringMilliseconds,
           condition: actor.condition,
           isProtected: reading.isAlive && this.protection.isProtected(slot, now),
-          sopLink: reading.isAlive ? (this.sopLinks.get(slot) ?? null) : null,
+          sopLink: reading.isAlive && !isLinkDown(slot) ? (this.sopLinks.get(slot) ?? null) : null,
           aim: actor.aim,
         };
       });

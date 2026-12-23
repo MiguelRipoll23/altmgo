@@ -51,6 +51,7 @@ const EmptyGame: LiveGame = {
     roundsWon: [0, 0],
     captureClocks: [null, null],
     dogTags: null,
+    destabilizers: null,
   },
   clock: null,
   players: [],

@@ -2,13 +2,15 @@ import { sideColor, teamColor } from '../../lib/live/liveColors';
 import { padded, ruleInitials } from '../../lib/live/liveFormat';
 import type { LiveGame } from '../../lib/live/liveGameTypes';
 import { isTeamRule } from '../../lib/teams';
+import { LiveDestabilizers } from './LiveDestabilizers';
 
 /**
  * The score at the top of the game's screen: red's number, the clock and blue's. The
  * numbers are what each side has left, which is seconds to hold in Capture and tickets
  * elsewhere.
  */
-export function LiveScore({ game: { room, clock } }: { game: LiveGame }) {
+export function LiveScore({ game }: { game: LiveGame }) {
+  const { room, clock } = game;
   const isTeams = room.rule === null || isTeamRule(room.rule);
   const [blue, red] = room.captureClocks.some((seconds) => seconds !== null) ? room.captureClocks : room.tickets;
 
@@ -37,6 +39,7 @@ export function LiveScore({ game: { room, clock } }: { game: LiveGame }) {
           Dog tags {room.dogTags.collected} / {room.dogTags.needed}
         </p>
       )}
+      <LiveDestabilizers game={game} />
     </div>
   );
 }

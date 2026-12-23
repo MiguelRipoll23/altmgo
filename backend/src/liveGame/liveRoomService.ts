@@ -1,12 +1,13 @@
 import { LiveActorsService } from './liveActorsService.js';
 import { LiveCombatService } from './liveCombatService.js';
+import { LiveDestabilizersService } from './liveDestabilizersService.js';
 import { LiveDogTagsService } from './liveDogTagsService.js';
 import { LiveItemsService } from './liveItemsService.js';
 import { LiveObjectivesService, StageRecordKind } from './liveObjectivesService.js';
 import { HostSlot, LivePlayersService, SlotCount } from './livePlayersService.js';
 import type { LiveEvent, LivePerson, LiveSections } from './liveRoomTypes.js';
 import { LiveRoomStateService } from './liveRoomStateService.js';
-import { objectiveEvent, radioPhrase } from './radioPhraseUtils.js';
+import { announcement, objectiveEvent, radioPhrase } from './radioPhraseUtils.js';
 import { familyOf, isSequenced, streamOf, type GameplayRecord } from './recordCodecUtils.js';
 import { readRoomFields } from './roomSettingsUtils.js';
 import { readSopLinks } from './sopLinkUtils.js';
@@ -21,8 +22,10 @@ const Family = {
   operations: 0x1254,
   firstTarget: 0x1256,
   secondTarget: 0x1257,
-  radio: 0x1258,
+  hud: 0x1258,
   device: 0x125a,
+  firstMainBase: 0x1265,
+  secondMainBase: 0x1266,
   firstGauge: 0x1267,
   lastGauge: 0x126b,
   dogTags: 0x12e1,
@@ -43,6 +46,9 @@ const Operation = {
 const FirstHolder = 0x28;
 const FirstCaptureClock = 0x2a;
 const NoCaptureClock = 0xff;
+
+/** Base, the only rule with SOP destabilizers. */
+const BaseRule = 5;
 
 /** Sneaking, whose third side is Snake's and wins with as many tags as every stage asks for. */
 const SneakingRule = 4;
@@ -83,6 +89,7 @@ export class LiveRoomService {
     (slot) => this.players.teamOf(slot),
     (slot) => this.actors.positionOf(slot),
   );
+  private readonly destabilizers = new LiveDestabilizersService();
   private readonly state = new LiveRoomStateService();
 
   constructor(private readonly publish: (event: LiveEvent) => void) {}
@@ -103,13 +110,18 @@ export class LiveRoomService {
         ...room,
         dogTags:
           room.rule === SneakingRule ? { collected: this.dogTags.totalOf(SnakeTeam), needed: DogTagsNeeded } : null,
+        destabilizers: room.rule === BaseRule ? this.destabilizers.list(now) : null,
       },
       clock: this.state.readClock(now),
       players: this.players.list(),
       actors:
         room.phase === 'briefing' || room.phase === 'waiting'
           ? []
-          : this.actors.list((slot) => this.players.has(slot), now),
+          : this.actors.list(
+              (slot) => this.players.has(slot),
+              (slot) => this.destabilizers.isLinkDown(slot, this.players.teamOf(slot), now),
+              now,
+            ),
       objectives: this.objectives.list(),
       items: this.items.list(Family.device),
       dogTags: this.dogTags.list(),
@@ -162,8 +174,12 @@ export class LiveRoomService {
       case Family.dogTags:
         this.noteDogTag(body, now);
         return;
-      case Family.radio:
-        this.noteRadio(body, now);
+      case Family.hud:
+        this.noteHud(body, now);
+        return;
+      case Family.firstMainBase:
+      case Family.secondMainBase:
+        this.noteMainBase(family - Family.firstMainBase, body, now);
         return;
     }
 
@@ -275,6 +291,7 @@ export class LiveRoomService {
   private noteKill(killer: number, victim: number, now: number): void {
     const isCredited = killer !== HostSlot && killer < SlotCount && killer !== victim;
     this.combat.noteKill(isCredited ? killer : null, victim, now);
+    this.destabilizers.noteDeath(victim);
   }
 
   /** Values of the round's shared state, starting at one of its places. */
@@ -289,6 +306,8 @@ export class LiveRoomService {
           place === FirstCaptureClock ? 0 : 1,
           value === NoCaptureClock ? null : value,
         );
+      } else {
+        this.destabilizers.noteState(place, value);
       }
     }
   }
@@ -299,6 +318,32 @@ export class LiveRoomService {
     if (collector !== null) {
       this.publish({ type: 'notice', at: now, person: this.personAt(collector), text: 'has collected a dog tag!' });
     }
+  }
+
+  /** The channel of what the game shows the whole room: announcements and the radio. */
+  private noteHud(body: Buffer, now: number): void {
+    const text = body.length === 2 ? announcement(body.readUInt8(0)) : null;
+
+    if (text === null) {
+      this.noteRadio(body, now);
+    } else {
+      this.publish({ type: 'notice', at: now, person: this.personAt(body.readUInt8(1)), text });
+    }
+  }
+
+  /** A side's main base was hit, by the player whose destabilizer it was. */
+  private noteMainBase(team: number, body: Buffer, now: number): void {
+    if (body.length !== 2 || body[0] !== 0) {
+      return;
+    }
+
+    this.destabilizers.noteAttack(team, now);
+    this.publish({
+      type: 'notice',
+      at: now,
+      person: this.personAt(body.readUInt8(1)),
+      text: 'has hit the enemy’s main base!',
+    });
   }
 
   private noteRadio(body: Buffer, now: number): void {
@@ -348,5 +393,6 @@ export class LiveRoomService {
     this.combat.clear();
     this.items.clear();
     this.dogTags.clear();
+    this.destabilizers.clear();
   }
 }
