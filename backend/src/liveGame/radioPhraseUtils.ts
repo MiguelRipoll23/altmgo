@@ -82,8 +82,6 @@ const ObjectiveEvents: Record<number, string> = {
   0x00: 'has captured the target!',
   0x01: 'has dropped the target!',
   0x02: 'has placed the target!',
-  0x04: 'has attacked the main base!',
-  0x07: 'went down carrying an item!',
   0x0c: 'has taken the bomb!',
   0x0d: 'has dropped the bomb!',
   0x0e: 'has planted the bomb!',
@@ -95,4 +93,16 @@ const ObjectiveEvents: Record<number, string> = {
 /** The words of an objective event, or `null` for one with nothing to tell. */
 export function objectiveEvent(event: number): string | null {
   return ObjectiveEvents[event] ?? null;
+}
+
+/** What an announcement of the HUD channel says a player did, by its type. */
+const Announcements: Record<number, string> = {
+  0x13: 'has bought an SOP destabilizer!',
+  0x15: 'has planted an SOP destabilizer!',
+  0x16: 'went down carrying an SOP destabilizer!',
+};
+
+/** The words of an announcement, or `null` for one with nothing to tell. */
+export function announcement(type: number): string | null {
+  return Announcements[type] ?? null;
 }

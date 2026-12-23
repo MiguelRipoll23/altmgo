@@ -28,6 +28,7 @@ const EmptyRoom: LiveRoom = {
   roundsWon: [0, 0],
   captureClocks: [null, null],
   dogTags: null,
+  destabilizers: null,
 };
 
 /** What is being played: the phase, the rotation's entry, the tickets and the clock. */
