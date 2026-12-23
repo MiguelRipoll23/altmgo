@@ -1,5 +1,5 @@
 import type { LiveClock, LivePhase, LiveRoom } from './liveRoomTypes.js';
-import { RoomField, readRotation, type RotationEntry } from './roomSettingsUtils.js';
+import { RoomField, RoundCountFields, SingleRoundRule, readRotation, type RotationEntry } from './roomSettingsUtils.js';
 
 /** What the room's phase byte means to somebody watching. */
 const Phases: Record<number, LivePhase> = {
@@ -27,10 +27,8 @@ const EmptyRoom: LiveRoom = {
   tickets: [null, null],
   roundsWon: [0, 0],
   captureClocks: [null, null],
+  dogTags: null,
 };
-
-/** Rules the room states a number of rounds for: Deathmatch to Team Sneaking. */
-const RoundCountRules = 8;
 
 /** What is being played: the phase, the rotation's entry, the tickets and the clock. */
 export class LiveRoomStateService {
@@ -73,11 +71,11 @@ export class LiveRoomStateService {
 
     this.roundSeconds = fields.get(RoomField.roundSeconds) ?? this.roundSeconds;
 
-    for (let rule = 0; rule < RoundCountRules; rule++) {
-      const count = fields.get(RoomField.firstRoundCount + rule)?.readUInt8(0);
+    for (const [rule, field] of Object.entries(RoundCountFields)) {
+      const count = fields.get(field)?.readUInt8(0);
 
       if (count !== undefined) {
-        this.roundCounts.set(rule, count);
+        this.roundCounts.set(Number(rule), count);
       }
     }
 
@@ -100,7 +98,7 @@ export class LiveRoomStateService {
       rotationIndex,
       rotationLength: this.rotation.length,
       roundSeconds: this.roundSecondsOf(rule),
-      roundCount: rule === null ? null : (this.roundCounts.get(rule) ?? null),
+      roundCount: this.roundCountOf(rule),
       maximumPlayers: byteOf(RoomField.maximumPlayers, this.current.maximumPlayers),
       tickets: [
         ticketsOf(RoomField.firstTeamTickets, this.current.tickets[0]),
@@ -140,6 +138,10 @@ export class LiveRoomStateService {
     const { seconds, isRunning, at } = this.clock;
 
     return Math.max(0, isRunning ? seconds - (now - at) / 1_000 : seconds);
+  }
+
+  private roundCountOf(rule: number | null): number | null {
+    return rule === null ? null : rule === SingleRoundRule ? 1 : (this.roundCounts.get(rule) ?? null);
   }
 
   private roundSecondsOf(rule: number | null): number | null {

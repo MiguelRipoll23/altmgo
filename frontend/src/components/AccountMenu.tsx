@@ -1,8 +1,6 @@
 'use client';
 
 import { LogOut } from 'lucide-react';
-import { useRouter } from 'next/navigation';
-import { clearSessionToken } from '../session';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,8 +15,6 @@ import {
  * account it belongs to, and the menu that offers to sign out of it.
  */
 export function AccountMenu({ accountName }: { accountName: string | null }) {
-  const router = useRouter();
-
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -41,11 +37,8 @@ export function AccountMenu({ accountName }: { accountName: string | null }) {
         <DropdownMenuSeparator />
 
         <DropdownMenuItem
-          onSelect={() => {
-            clearSessionToken();
-            router.replace('/');
-            router.refresh();
-          }}
+          // A page load rather than a route change, so nothing read as this account stays behind.
+          onSelect={() => window.location.assign('/signout')}
         >
           <LogOut />
           Sign out

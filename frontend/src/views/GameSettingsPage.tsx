@@ -25,7 +25,6 @@ import {
   type RotationRound,
 } from '../lib/dedicatedSettings';
 import { formatWeaponRestrictions, parseWeaponRestrictions } from '../lib/weaponRestrictions';
-import { readSessionToken } from '../session';
 
 /** One setting the game server lets the site change. */
 type SettingDescription = { name: string; kind: 'text' | 'number' | 'flag'; minimum: number | null; maximum: number | null };
@@ -188,7 +187,7 @@ export function GameSettingsPage({ identifier }: { identifier: string }) {
     try {
       const reply = await apiRequest<SaveReply>(
         `/api/gameplay-servers/${encodeURIComponent(server.characterName)}/settings`,
-        { method: 'PUT', body: { overrides }, token: readSessionToken() },
+        { method: 'PUT', body: { overrides } },
       );
       setOutcome(
         !reply.restarting

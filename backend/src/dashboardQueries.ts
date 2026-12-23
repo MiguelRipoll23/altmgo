@@ -1,14 +1,5 @@
 import { database, raw } from './database.js';
 
-/** Lobby selector of Survival, as the event subsystem numbers them. */
-export const SurvivalMode = 4;
-
-/** Lobby selector of Tournament. */
-export const TournamentMode = 3;
-
-/** Lobby selector of the Tournament registration screen. */
-export const TournamentRegistrationMode = 10;
-
 /**
  * Kind of service a lobby row describes, as the game server's own `LobbyType`
  * numbers it: the gate is 0, the account server 1 and a gameplay lobby 2.
@@ -37,17 +28,6 @@ const GameplayLobbyType = 2;
  * long — and the game server deletes the row itself in its daily cleanup anyway.
  */
 const LobbyStaleSeconds = 2 * 60 * 60;
-
-/** The three lobby modes an event can be played in. */
-export const EventModes = [SurvivalMode, TournamentMode, TournamentRegistrationMode] as const;
-
-/** A mode a dashboard section can be about. */
-export type EventMode = (typeof EventModes)[number];
-
-/** Whether a lobby mode is one an event can be played in. */
-export function isEventMode(mode: number): mode is EventMode {
-  return (EventModes as readonly number[]).includes(mode);
-}
 
 /** One game room with what is known about it. */
 export type GameSummaryRow = {
@@ -573,127 +553,6 @@ export async function listLobbies(): Promise<string[]> {
   `;
 
   return (rows as { name: string }[]).map((lobby) => lobby.name);
-}
-
-/** One event team with the roster it holds. */
-export type EventTeamRow = {
-  id: number;
-  name: string;
-  comment: string;
-  state: number;
-  match_type: number;
-  lobby_name: string | null;
-  consecutive_wins: number;
-  paid_reward: number;
-  created_at: Date;
-  members: { slot: number; character_id: number; name: string; state: number }[];
-};
-
-/**
- * How long a member's presence row counts as connected, the game server's own
- * `CharacterPresenceService.StaleAfter`, as the stats and clan queries read it.
- */
-const PresenceFreshSeconds = 60;
-
-/** Prefix of the bot teams the game server forms for Survival, as `BOTS-01`. */
-const BotTeamNamePrefix = 'BOTS-';
-
-/** Match states that are still live: paired, then assigned to a room. */
-const LiveMatchStates = [1, 2];
-
-/**
- * Reads the teams of one event mode, newest first.
- *
- * A Survival team is formed here and now and is only removed when its members
- * disconnect from a lobby that is still running, so a lobby that crashed leaves
- * its teams in the table. Only the live ones are listed: a team with a member
- * whose presence is fresh, or a bot team whose live match is against one. The
- * Tournament modes keep every team, because a registration outlives a session
- * by design.
- */
-export async function listEventTeams(mode: EventMode): Promise<EventTeamRow[]> {
-  const rows = await database()`
-    select
-      team.id,
-      team.name,
-      team.comment,
-      team.state,
-      team.match_type,
-      lobby.name as lobby_name,
-      team.consecutive_wins,
-      team.paid_reward,
-      team.created_at,
-      coalesce(
-        (
-          select json_agg(
-            json_build_object(
-              'slot', member.slot,
-              'character_id', member.character_id,
-              'name', member.name,
-              'state', member.state
-            ) order by member.slot
-          )
-          from event_team_members member
-          where member.team_id = team.id
-        ),
-        '[]'::json
-      ) as members
-    from event_teams team
-    left join lobbies lobby on lobby.id = team.lobby_id
-    where team.match_type = ${mode}
-      and (
-        ${mode !== SurvivalMode}::boolean
-        or exists (
-          select 1
-          from event_team_members member
-          join character_presence presence on presence.character_id = member.character_id
-          where member.team_id = team.id
-            and presence.last_seen >= now() - ${PresenceFreshSeconds} * interval '1 second'
-        )
-        or (
-          starts_with(team.name, ${BotTeamNamePrefix})
-          and exists (
-            select 1
-            from event_matches live_match
-            join event_team_members opponent
-              on opponent.team_id = case
-                when live_match.first_team_id = team.id then live_match.second_team_id
-                else live_match.first_team_id
-              end
-            join character_presence presence on presence.character_id = opponent.character_id
-            where team.id in (live_match.first_team_id, live_match.second_team_id)
-              and live_match.state = any(${LiveMatchStates})
-              and presence.last_seen >= now() - ${PresenceFreshSeconds} * interval '1 second'
-          )
-        )
-      )
-    order by team.created_at desc
-  `;
-
-  return rows as EventTeamRow[];
-}
-
-/** One event schedule, which is what makes an event enterable. */
-export type EventScheduleRow = {
-  id: number;
-  name: string;
-  lobby_subtype: number;
-  enabled: boolean;
-  publish_start: number;
-  publish_end: number;
-  team_capacity: number;
-};
-
-/** Reads the schedules of one event mode, which is the list its screen shows. */
-export async function listEventSchedules(mode: EventMode): Promise<EventScheduleRow[]> {
-  const rows = await database()`
-    select id, name, lobby_subtype, enabled, publish_start, publish_end, team_capacity
-    from event_schedules
-    where lobby_subtype = ${mode}
-    order by id
-  `;
-
-  return rows as EventScheduleRow[];
 }
 
 /** One registered Tournament place. */

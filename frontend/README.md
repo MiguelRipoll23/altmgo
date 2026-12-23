@@ -4,17 +4,21 @@ Next.js (App Router) + React + Tailwind, rendered on the server and in the brows
 The Vercel project's **Root Directory is `frontend`**, where its `vercel.json` names the framework;
 `Dockerfile.frontend` at the repository root builds the same site as a standalone container.
 
-The session token is kept in the `altmgo_session` cookie, so the server can render signed-in pages:
+The session token is kept in a cookie no script can read, so the server can render signed-in pages:
 the dashboard frame, the profile (`/dashboard/characters/:id`) and the game page
 (`/dashboard/games/:id`) arrive filled in. `src/proxy.ts` sends a browser without the cookie to the
-front door. Sign-in and the address publish are still called from the browser itself, because the
-backend reads the caller's public address from that connection.
+front door, and the front door sends a browser with one to the overview before it renders anything.
+
+The browser calls the site's own `/api`, which `src/app/api` passes on to the backend with the token
+from the cookie. The one call it makes to the backend itself is the live view's stream, which stays
+open for as long as somebody watches; it carries a one-minute ticket for that game and not the token.
 
 ## Pages
 
 | path | what it is |
 | --- | --- |
-| `/` | the front door / — welcome, sign in, and register on one page |
+| `/` | the front door — welcome, sign in, and register on one page; a signed-in visitor is sent to `/dashboard` |
+| `/signout` | clears the session cookie and goes back to the front door |
 | `/dashboard` | the server's figures and the caller's published address, whose tile carries the update button |
 | `/dashboard/characters`, `/dashboard/characters/:id` | the caller's own characters, and one as the game's Personal Stats screen: grade, level, reward, play time, the clan and its emblem, the battle record paged by rule, the latest rounds, and the address the character is joined at, with the buttons that change or detect it |
 | `/dashboard/news`, `/dashboard/news/:id` | the published news, and one item on a page of its own so it can be linked to |
@@ -22,8 +26,8 @@ backend reads the caller's public address from that connection.
 | `/dashboard/mail/inbox/:id`, `/dashboard/mail/outbox/:id` | one message, under the mailbox it was opened from |
 | `/dashboard/clans`, `/dashboard/clans/:id` | the clan directory as cards carrying each clan's own emblem, and one clan with its emblem and roster |
 | `/dashboard/games`, `/dashboard/games/:id` | the current games list, and one game with its Red and Blue teams (bots included), rotation and settings |
-| `/dashboard/survival/events`, `/dashboard/survival/events/:id`, `/dashboard/survival/teams` | the Survival schedule, one event, and the ladder |
-| `/dashboard/tournament`, `/dashboard/tournament/:id{,/bracket,/fixtures}` | the tournament list, and one event's registrations, bracket and fixtures |
+| `/dashboard/survival` | the Survival teams, each with its members, record and what it is doing now |
+| `/dashboard/tournament`, `/dashboard/tournament/bracket`, `/dashboard/tournament/fixtures` | the running tournament's teams, its bracket and its fixtures |
 | `/dashboard/rankings/players`, `/dashboard/rankings/clans` | the player and clan boards, as two pages |
 | anything else | not found |
 
@@ -46,8 +50,8 @@ border at its own weight rather than the straight edges'.
 
 | name | what it is |
 | --- | --- |
-| `NEXT_PUBLIC_API_BASE_URL` | origin of the API the browser calls, no trailing slash; unset in production, where it defaults to the backend's Funnel address |
-| `API_BASE_URL` | origin the Next.js server renders pages against; defaults to the one above |
+| `NEXT_PUBLIC_API_BASE_URL` | origin of the backend, which the browser opens the live view's stream on, no trailing slash; unset in production, where it defaults to the backend's Funnel address |
+| `API_BASE_URL` | origin the site's server calls the backend on; defaults to the one above |
 
 ## Commands
 
@@ -60,9 +64,14 @@ pnpm run typecheck
 
 ## Notes worth keeping
 
-- **The token is in localStorage.** It is a bearer token with no cookie behind it, so it cannot be
-  marked httpOnly and localStorage is the only place a page can keep one across reloads. A token the
-  backend stops accepting is treated as the end of a session, not as an error to display.
+- **The token is in a secure cookie.** It is `HttpOnly`, `Secure` and `SameSite=Lax`, and in
+  production its name has the `__Host-` prefix, so no script and no other host can read or set it.
+  Calls that change something are refused when another site makes them. A token the backend stops
+  accepting is treated as the end of a session, not as an error to display.
+- **There is no events page.** Survival and Tournament are always open, so there is nothing to choose
+  from: each section shows its teams at once. The old addresses redirect.
+- **A team's status is a word.** The backend works it out from the team, its match and its room:
+  recruiting, full, ready, searching, matched, playing, eliminated or champion.
 - **The account name comes from the server, not the token.** The token carries a display name as a
   claim, but that is a snapshot from whenever it was issued, so a renamed account would be greeted by
   the old one until the session expired. `GET /api/account` reads the row instead, and the sidebar
@@ -98,8 +107,7 @@ pnpm run typecheck
   that names one had better agree on what it looks like. The flag drawn in place of a missing emblem
   is half the band's width for the same reason, since one icon size cannot sit in both a chip and a
   96px square.
-- **The emblem is fetched as a blob, not pointed at.** An `<img src>` cannot send the session token,
-  so the card calls `apiBlob` — the one response the API serves that is not JSON — and shows the
+- **The emblem is fetched as a blob, not pointed at.** The card calls `apiBlob` — the one response the API serves that is not JSON — and shows the
   result from an object URL, which is revoked when the card goes away rather than left to the
   collector. The directory carries only a `hasEmblem` boolean and the picture is asked for just for
   the clans that have one.

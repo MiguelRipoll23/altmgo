@@ -71,10 +71,6 @@ export class LiveCombatService {
     this.joinedAt = now;
   }
 
-  lastHitAt(victim: number): number {
-    return this.hits.get(victim)?.at ?? 0;
-  }
-
   noteHit(victim: number, body: Buffer, now: number): void {
     if (body.length < 5) {
       return;

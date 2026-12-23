@@ -32,6 +32,11 @@ export function LiveScore({ game: { room, clock } }: { game: LiveGame }) {
         </p>
         {isTeams ? <Side team={0} label="Blue" value={blue} /> : null}
       </div>
+      {room.dogTags === null ? null : (
+        <p className="mx-auto mt-0.5 w-fit bg-black/70 px-2 py-1 text-xs tabular-nums" style={{ color: teamColor(2) }}>
+          Dog tags {room.dogTags.collected} / {room.dogTags.needed}
+        </p>
+      )}
     </div>
   );
 }

@@ -25,6 +25,8 @@ export type LiveRoom = {
   roundsWon: [number, number];
   /** Seconds left of each team's hold in Capture, or `null` in another rule. */
   captureClocks: [number | null, number | null];
+  /** What Snake's side has and needs in Sneaking, or `null` in another rule. */
+  dogTags: { collected: number; needed: number } | null;
 };
 
 /** The clock on screen, and whether it is falling between two updates. */
@@ -76,6 +78,10 @@ export type LiveActor = StagePoint & {
   isBoxed: boolean;
   isFiring: boolean;
   condition: 'stunned' | 'asleep' | null;
+  /** Just came into play, and cannot be hurt until it attacks or a few seconds pass. */
+  isProtected: boolean;
+  /** The SOP link the player is in, which its team mates in the same one carry too. */
+  sopLink: number | null;
   /** The point looked at. */
   aim: StagePoint | null;
 };
@@ -96,6 +102,9 @@ export type LiveObjective = StagePoint & {
 
 /** A thing on the ground: a dropped weapon, an item box or a trap. */
 export type LiveItem = StagePoint & { id: string; item: number; owner: number | null; isDevice: boolean };
+
+/** A dog tag that fell from a player in Sneaking, whose side it is drawn in. */
+export type LiveDogTag = StagePoint & { index: number; team: number | null; holder: number | null };
 
 /** How a blow lands, which is the icon it is shown with. */
 export type LiveBlow =
@@ -147,6 +156,7 @@ export type LiveGame = {
   actors: LiveActor[];
   objectives: LiveObjective[];
   items: LiveItem[];
+  dogTags: LiveDogTag[];
 };
 
 /** One message of the stream: the parts that changed, and what happened since the last. */

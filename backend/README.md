@@ -3,12 +3,13 @@
 A Hono app deployed as the `mgo2-web-backend` container in the k3s cluster, serving
 `https://raspberrypi.tailbb45e2.ts.net:10000`. `src/index.ts` is the app and `src/server.ts` is the container's
 front door: it serves plain HTTP on 9090 and hands everything under `/api` to the app. The site is deployed
-separately on Vercel and calls this origin.
+separately on Vercel, and its server calls this origin.
 
 ## Endpoints
 
-Everything lives under `/api`. The site and the API are on different origins, so the app allows the
-cross-origin calls and the browser sends its token in an `Authorization` header.
+Everything lives under `/api`. The site's server sends the visitor's token in an
+`Authorization` header. Only the live view's stream is called by a browser, which is what the
+cross-origin rules are for.
 
 Every route reads. There is no write here except the two that create a session and the one that
 publishes a public address, and those three are the only things a signed-in account may change about
@@ -26,15 +27,14 @@ itself.
 | `GET` | `/api/server/pulse` | players online and total games, for the public front door |
 | `GET` | `/api/games` | the game rooms that are up right now |
 | `GET` | `/api/games/:id` | one current game, its stored settings and live roster |
-| `GET` | `/api/games/:id/live` | a dedicated server's game as it happens, as server-sent events; 409 for any other game |
+| `POST` | `/api/games/:id/live/ticket` | a one-minute ticket that opens this game's stream and nothing else |
+| `GET` | `/api/games/:id/live?ticket=…` | a dedicated server's game as it happens, as server-sent events; 409 for any other game |
 | `GET` | `/api/lobbies` | the gameplay lobbies the server is serving |
 | `GET` | `/api/clans` | the clan directory, filtered and ordered |
 | `GET` | `/api/clans/:id` | one clan: its notice, roster and waiting applications |
 | `GET` | `/api/clans/:id/emblem` | one clan's emblem, decoded to a 32×32 PNG; 404 when it has drawn none |
-| `GET` | `/api/survival` | the Survival teams and their rosters |
-| `GET` | `/api/tournament?event=N` | one Tournament event: registrations, bracket and fixtures |
-| `GET` | `/api/events/:mode/teams` | the teams of any lobby mode |
-| `GET` | `/api/events/:mode/schedules` | the events scheduled in one lobby mode |
+| `GET` | `/api/survival` | the Survival teams: roster, record, status and opponent |
+| `GET` | `/api/tournament` | the running tournament: its teams, who waits, the bracket and the fixtures |
 | `GET` | `/api/news` | the published news, newest first |
 | `GET` | `/api/news/:id` | one news item |
 | `GET` | `/api/mail?box=inbox\|outbox\|all` | the account's own mail, from either side |
@@ -43,7 +43,7 @@ itself.
 | `GET` | `/api/rankings/clans` | a window of a clan board |
 
 Everything wants `Authorization: Bearer <token>` from `/api/auth/login` except the two `/api/auth`
-routes.
+routes, the pulse, and the live stream, which wants its ticket.
 
 ## Layout
 
@@ -59,6 +59,7 @@ routes.
 | `src/publicAddresses.ts` | an account's connected characters, and the public address write |
 | `src/presence.ts` | the connected-player counts, the server totals and the lobby breakdown |
 | `src/dashboardQueries.ts` | the game, lobby, survival and tournament reads |
+| `src/eventTeamQueries.ts` | the Survival and Tournament teams, and what each is doing |
 | `src/newsQueries.ts` | the news list, and one news item by id |
 | `src/mailQueries.ts` | a player's own mail, from either side of the delivery |
 | `src/rankingsQueries.ts` | the five player boards and the three clan boards |
@@ -124,9 +125,8 @@ routes.
   block row 0 is the bottom row of the picture. Columns keep their order. Decoding therefore walks the
   rows in reverse; an emblem stored top row first renders upside down in game, which is how this was
   found.
-- **The emblem is its own route because an `<img>` cannot sign in.** The image a browser fetches by
-  URL would carry no `Authorization` header, so the card fetches the PNG as a blob and shows it from
-  an object URL. The directory carries only a `hasEmblem` boolean, since inlining ~700 characters of
+- **The emblem is its own route.** The card fetches the PNG as a blob and shows it from an object
+  URL, or a flag when there is none to show. The directory carries only a `hasEmblem` boolean, since inlining ~700 characters of
   base64 per clan would mean carrying 150KB to draw a 32px square on the few cards that have one.
 
 ## Commands

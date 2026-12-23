@@ -1,40 +1,10 @@
+import { publicBackendUrl, serverBackendUrl } from './lib/backendUrl';
+
 /**
- * Origin of the backend deployment.
- *
- * The browser calls it directly, never through this site's server: sign-in and
- * the address publish read the caller's public address from the connection, and
- * a hop through the Next.js server would name the server instead.
- *
- * The server renders signed-in pages against `API_BASE_URL` when it is set — a
- * container in the cluster can reach the backend's Service without leaving it —
- * and against the same public origin as the browser otherwise.
+ * Where a call is sent: this site's own `/api` from a browser, which adds the session, and
+ * the backend itself from the server.
  */
-const publicApiBaseUrl =
-  process.env.NEXT_PUBLIC_API_BASE_URL ?? 'https://raspberrypi.tailbb45e2.ts.net:10000';
-
-const apiBaseUrl = (
-  (typeof window === 'undefined' ? process.env.API_BASE_URL : undefined) ?? publicApiBaseUrl
-).replace(/\/+$/, '');
-
-export async function isBackendReachable(): Promise<boolean> {
-  try {
-    const response = await fetch(`${apiBaseUrl}/health`, {
-      headers: { Accept: 'application/json' },
-      signal: AbortSignal.timeout(5000),
-    });
-
-    if (!response.ok) {
-      return false;
-    }
-
-    const payload = (await response.json().catch(() => undefined)) as
-      | { status?: string }
-      | undefined;
-    return payload?.status === 'ok';
-  } catch {
-    return false;
-  }
-}
+const apiBaseUrl = typeof window === 'undefined' ? serverBackendUrl : '';
 
 /** A refusal the backend named, carrying the status it was answered with. */
 export class ApiError extends Error {
@@ -56,6 +26,7 @@ export function describeError(error: unknown): string {
 export type RequestOptions = {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
   body?: unknown;
+  /** The session token, which only a call made on the server has to carry. */
   token?: string;
 };
 
@@ -113,26 +84,15 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
  *
  * The companion to {@link apiRequest} for the one thing the API serves as an image
  * rather than as data. A 32x32 PNG is a few hundred bytes, which is nothing to hold
- * in memory and awkward to hand to an `<img>` any other way: the request has to be
- * made by hand here precisely because the browser fetching an image by URL cannot
- * send the session token along with it.
+ * in memory, and reading it by hand lets a page keep its placeholder when it fails.
  *
  * A refusal is still answered as JSON by every route, including this one, so the
  * reason is read out of it the same way rather than reported as a bare status.
  */
-export async function apiBlob(path: string, options: RequestOptions = {}): Promise<Blob> {
-  const headers: Record<string, string> = {};
-
-  if (options.token) {
-    headers.Authorization = `Bearer ${options.token}`;
-  }
-
+export async function apiBlob(path: string): Promise<Blob> {
   let response: Response;
   try {
-    response = await fetch(`${apiBaseUrl}${path}`, {
-      method: options.method ?? 'GET',
-      headers,
-    });
+    response = await fetch(`${apiBaseUrl}${path}`);
   } catch {
     throw new ApiError('Could not reach the server. Is it running?', 0);
   }
@@ -150,21 +110,22 @@ export async function apiBlob(path: string, options: RequestOptions = {}): Promi
  * Follows a stream of messages the backend writes, until it ends or `signal` stops it.
  *
  * The body is server-sent events, read by hand rather than by an `EventSource`: that one
- * cannot send the session token, for the same reason an `<img>` cannot.
+ * cannot send the ticket. The stream comes straight from the backend rather than through
+ * this site's server, which would otherwise be held open for as long as somebody watches.
  */
 export async function apiStream(
   path: string,
-  options: { token?: string; signal: AbortSignal; onMessage: (data: string) => void },
+  options: { ticket: string; signal: AbortSignal; onMessage: (data: string) => void },
 ): Promise<void> {
-  const headers: Record<string, string> = { Accept: 'text/event-stream' };
-
-  if (options.token) {
-    headers.Authorization = `Bearer ${options.token}`;
-  }
+  const headers = { Accept: 'text/event-stream', Authorization: `Bearer ${options.ticket}` };
 
   let response: Response;
   try {
-    response = await fetch(`${apiBaseUrl}${path}`, { headers, cache: 'no-store', signal: options.signal });
+    response = await fetch(`${publicBackendUrl}${path}`, {
+      headers,
+      cache: 'no-store',
+      signal: options.signal,
+    });
   } catch {
     throw new ApiError('Could not reach the server. Is it running?', 0);
   }

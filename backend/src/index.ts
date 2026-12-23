@@ -32,10 +32,10 @@ const app = new Hono<AppBindings>();
 
 app.use('*', logger());
 
-// The site is on Vercel and this app is the mgo2-web-backend container, so every
-// browser call is cross-origin and needs this. Nothing here is authenticated by
-// a cookie, so the browser's credential rules do not apply; the origins are
-// listed so only the site itself may read the responses.
+// The site's own server makes every call but one: the live view's stream, which a browser
+// opens here directly and across origins. Nothing here is authenticated by a cookie, so
+// the browser's credential rules do not apply; the origins are listed so only the site
+// itself may read the responses.
 app.use(
   '/api/*',
   cors({

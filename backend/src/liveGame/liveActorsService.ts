@@ -1,13 +1,15 @@
+import { Motion, isGrapplingMotion } from './actorMotionUtils.js';
 import {
   fallOf,
   isFiringAction,
-  isGrappling,
-  maneuverOf,
+  LifeState,
   postureOf,
+  readStateWord,
   stateNameOf,
   type ActorReading,
 } from './actorStateUtils.js';
 import type { LiveCombatService } from './liveCombatService.js';
+import { LiveProtectionService } from './liveProtectionService.js';
 import type { LiveActor, StagePoint } from './liveRoomTypes.js';
 import { SlotCount } from './livePlayersService.js';
 import type { GameplayRecord } from './recordCodecUtils.js';
@@ -31,19 +33,14 @@ const ChannelByClass = [
 const ConditionClass = 6;
 
 /** Where the coordinates sit in each length of position body; the rest are other data. */
-const CoordinateOffsets: Record<number, number> = { 16: 6, 17: 6, 18: 6, 32: 22, 38: 28, 44: 34 };
+const CoordinateOffsets: Record<number, number> = { 16: 6, 17: 6, 18: 6, 32: 22, 38: 28, 44: 34, 45: 34, 66: 56 };
 const RagdollBytes = 32;
-const ManeuverBytes = 38;
 
 const MaximumVitals = 250;
 const BoxFlag = 0x09;
 const StunnedCondition = 0xa1;
 const SleepKind = 0x03;
 const ConditionKindMask = 0x07;
-
-/** A body that has not moved for this long is standing still. */
-const StillMilliseconds = 250;
-const StillDistance = 2;
 
 /** The shot's flash outlasts the record that says it, which is a single beat. */
 const FiringMilliseconds = 250;
@@ -55,15 +52,15 @@ const GrappleMilliseconds = 3_000;
 type Actor = StagePoint & {
   isPlaced: boolean;
   heading: number;
-  head: number;
-  pose: number;
+  life: number;
+  motion: number;
+  isRunning: boolean;
+  direction: number;
   action: number;
-  maneuver: string | null;
   isRagdoll: boolean;
   fall: ActorReading['fall'];
   /** Where the character stood and faced as the ragdoll took it. */
   fallFrom: { x: number; z: number; heading: number } | null;
-  movedAt: number;
   firedAt: number;
   grappledAt: number;
   health: number;
@@ -80,15 +77,24 @@ type Actor = StagePoint & {
 /** What every player's body is doing, from the records its client writes each tick. */
 export class LiveActorsService {
   private readonly actors = new Map<number, Actor>();
+  private readonly protection = new LiveProtectionService();
+  private sopLinks = new Map<number, number>();
 
   constructor(private readonly combat: LiveCombatService) {}
 
   clear(): void {
     this.actors.clear();
+    this.protection.clear();
+    this.sopLinks.clear();
   }
 
   remove(slot: number): void {
     this.actors.delete(slot);
+    this.protection.remove(slot);
+  }
+
+  setSopLinks(sopLinks: Map<number, number>): void {
+    this.sopLinks = sopLinks;
   }
 
   positionOf(slot: number): StagePoint | null {
@@ -103,18 +109,16 @@ export class LiveActorsService {
       .sort(([left], [right]) => left - right)
       .map(([slot, actor]) => {
         const reading: ActorReading = {
-          head: actor.head,
-          pose: actor.pose,
+          motion: actor.motion,
+          isRunning: actor.isRunning,
+          direction: actor.direction,
           action: actor.action,
-          isAlive: actor.health > 0,
+          // Health is given back before the body stands up, which is when the player is back.
+          isAlive: actor.health > 0 && actor.life !== LifeState.dead,
           isBoxed: actor.isBoxed,
           condition: actor.condition,
           isRagdoll: actor.isRagdoll,
-          maneuver: actor.maneuver,
           fall: actor.fall,
-          isMoving: now - actor.movedAt < StillMilliseconds,
-          hitAt: this.combat.lastHitAt(slot),
-          now,
         };
 
         return {
@@ -134,6 +138,8 @@ export class LiveActorsService {
           isBoxed: actor.isBoxed,
           isFiring: reading.isAlive && now - actor.firedAt < FiringMilliseconds,
           condition: actor.condition,
+          isProtected: reading.isAlive && this.protection.isProtected(slot, now),
+          sopLink: reading.isAlive ? (this.sopLinks.get(slot) ?? null) : null,
           aim: actor.aim,
         };
       });
@@ -165,10 +171,10 @@ export class LiveActorsService {
 
     switch (channel) {
       case Channel.state:
-        this.noteState(actor, body, now);
+        this.noteState(slot, actor, body, now);
         break;
       case Channel.position:
-        this.notePosition(actor, body, now);
+        this.notePosition(slot, actor, body, now);
         break;
       case Channel.vitals:
         this.noteVitals(slot, actor, body, now);
@@ -188,23 +194,20 @@ export class LiveActorsService {
     }
   }
 
-  private noteState(actor: Actor, body: Buffer, now: number): void {
+  private noteState(slot: number, actor: Actor, body: Buffer, now: number): void {
     if (body.length < 3) {
       return;
     }
 
     actor.action = body.readUInt8(0);
-
-    if (isGrappling(actor.pose, actor.action)) {
-      actor.grappledAt = now;
-    }
+    this.protection.noteAction(slot, actor.action);
 
     if (body.readUInt8(2) !== 0 || isFiringAction(actor.action)) {
       actor.firedAt = now;
     }
   }
 
-  private notePosition(actor: Actor, body: Buffer, now: number): void {
+  private notePosition(slot: number, actor: Actor, body: Buffer, now: number): void {
     const offset = CoordinateOffsets[body.length];
 
     if (offset === undefined) {
@@ -222,16 +225,16 @@ export class LiveActorsService {
       actor.fall = null;
     }
 
-    if (Math.hypot(point.x - actor.x, point.z - actor.z) >= StillDistance) {
-      actor.movedAt = now;
-    }
-
     Object.assign(actor, point);
     actor.isPlaced = true;
-    actor.head = body.readUInt8(0);
-    actor.pose = body.readUInt8(1);
+    Object.assign(actor, readStateWord(body.readUInt16LE(0)));
+    actor.direction = body.readUInt8(2);
     actor.heading = body.readUInt16LE(offset + 6);
-    actor.maneuver = body.length === ManeuverBytes ? maneuverOf(actor.pose, body.readUInt8(2)) : null;
+    this.protection.notePosition(slot, actor.life, actor.motion, now);
+
+    if (isGrapplingMotion(actor.motion)) {
+      actor.grappledAt = now;
+    }
 
     if (actor.fallFrom !== null) {
       const { x, z, heading } = actor.fallFrom;
@@ -301,14 +304,14 @@ export class LiveActorsService {
         z: 0,
         isPlaced: false,
         heading: 0,
-        head: 0x21,
-        pose: 0,
+        life: LifeState.alive,
+        motion: Motion.stand,
+        isRunning: false,
+        direction: 0,
         action: 0,
-        maneuver: null,
         isRagdoll: false,
         fall: null,
         fallFrom: null,
-        movedAt: 0,
         firedAt: 0,
         grappledAt: 0,
         health: MaximumVitals,

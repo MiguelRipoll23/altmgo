@@ -20,13 +20,33 @@ export const RoomField = {
   rotationIndex: 9,
   /** Seconds a round lasts, one number per rule. */
   roundSeconds: 29,
-  /** Rounds a stage is played for, one field per rule from Deathmatch to Team Sneaking. */
-  firstRoundCount: 30,
   firstTeamRoundsWon: 17,
   firstTeamTickets: 19,
   secondTeamRoundsWon: 20,
   secondTeamTickets: 22,
 } as const;
+
+/**
+ * The field with the rounds a stage is played for, by rule. The room keeps them in its own
+ * order and not in the rules' (`Supervisor_HostWriteRoundsOfRule`, 0x7A7F40).
+ */
+export const RoundCountFields: Record<number, number> = {
+  0: 38,
+  1: 33,
+  2: 32,
+  3: 31,
+  4: 30,
+  5: 34,
+  6: 35,
+  7: 36,
+  12: 39,
+  14: 37,
+  15: 40,
+  16: 41,
+};
+
+/** Intruder states no number, because a stage of it is always one round. */
+export const SingleRoundRule = 13;
 
 /** Reads a room state transfer: a presence map, then the values of the fields it marks. */
 export function readRoomFields(body: Buffer): Map<number, Buffer> {

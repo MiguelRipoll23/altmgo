@@ -3,16 +3,14 @@
 import { useEffect, useState } from 'react';
 import { Flag } from 'lucide-react';
 import { apiBlob } from '../api';
-import { readSessionToken } from '../session';
 
 /**
  * The emblem a clan drew in the game, or a flag in its place.
  *
  * The game stores an emblem as 768 bytes of its own packed format, which the
- * backend decodes into a 32x32 PNG. It cannot be pointed at with a plain `src`,
- * because the image the browser fetches by URL would not carry the session token —
- * so it is fetched here as a blob and shown from an object URL, and the object URL
- * is revoked when the clan goes away.
+ * backend decodes into a 32x32 PNG. It is fetched here as a blob and shown from an
+ * object URL, so the flag stays up until there is an emblem to put in its place, and
+ * the object URL is revoked when the clan goes away.
  *
  * A clan that has drawn nothing shows the flag rather than an empty square, and a
  * clan whose emblem fails to load falls back to the same flag: the emblem's job is
@@ -51,7 +49,7 @@ export function ClanEmblem({
     let cancelled = false;
     let objectUrl: string | null = null;
 
-    void apiBlob(`/api/clans/${clanId}/emblem`, { token: readSessionToken() })
+    void apiBlob(`/api/clans/${clanId}/emblem`)
       .then((blob) => {
         if (cancelled) {
           return;

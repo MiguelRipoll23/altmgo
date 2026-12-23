@@ -16,18 +16,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../co
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
-import { readSessionToken, rememberSignIn, writeSessionToken } from '../session';
 
 type AuthMode = 'signin' | 'register';
 
 type ServerPulse = {
   playersOnline: number;
   totalGames: number;
-};
-
-type LoginResponse = {
-  token: string;
-  discoverable: boolean;
 };
 
 type RegistrationResponse = {
@@ -46,13 +40,6 @@ export function HomePage() {
   const pulse = useApiResource<ServerPulse>('/api/server/pulse');
   const [displayedPlayers, setDisplayedPlayers] = useState(0);
   const [displayedGames, setDisplayedGames] = useState(0);
-
-  // A browser that is already signed in has nothing to do at the front door.
-  useEffect(() => {
-    if (readSessionToken() !== undefined) {
-      router.replace('/dashboard');
-    }
-  }, [router]);
 
   useEffect(() => {
     const targetPlayers = pulse.data?.playersOnline ?? 0;
@@ -96,16 +83,14 @@ export function HomePage() {
          * outside the network for its public one first: the address the request
          * arrives from is the tailnet's when the browser is on it, and a game
          * published there is a game only the tailnet can join. A lookup that fails
-         * leaves the backend to read the request rather than refusing a sign-in.
+         * leaves the site to read the request rather than refusing a sign-in.
          */
         const address = await detectExternalAddress().catch(() => undefined);
-        const payload = await apiRequest<LoginResponse>('/api/auth/login', {
+        await apiRequest('/api/auth/login', {
           method: 'POST',
           body: { displayName: username.trim(), password, address },
         });
 
-        writeSessionToken(payload.token);
-        rememberSignIn(payload.discoverable);
         const requested = searchParams.get('from');
         router.replace(requested?.startsWith('/dashboard') ? requested : '/dashboard');
         return;

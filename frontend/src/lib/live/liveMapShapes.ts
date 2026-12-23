@@ -65,6 +65,53 @@ export function paintAnimal(
   drawIcon(context, `${animal}-face`, { x, y, size: 30 * unit, color: face ?? NeutralColor });
 }
 
+/** A dog tag on the ground, in the colour of the side it fell from. */
+export function paintDogTag(
+  context: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  color: string,
+  unit: number,
+): void {
+  const width = 11 * unit;
+  const height = 17 * unit;
+  context.save();
+  context.translate(x, y);
+  context.rotate(Math.PI / 7);
+  context.beginPath();
+  context.roundRect(-width / 2, -height / 2, width, height, width / 2.5);
+  context.fillStyle = color;
+  context.fill();
+  context.lineWidth = 1.5 * unit;
+  context.strokeStyle = 'black';
+  context.stroke();
+  context.beginPath();
+  context.arc(0, -height / 2 + 4 * unit, 1.6 * unit, 0, Math.PI * 2);
+  context.fillStyle = 'black';
+  context.fill();
+  context.restore();
+}
+
+/** The SOP link between two team mates, as a dashed line under their markers. */
+export function paintLink(
+  context: CanvasRenderingContext2D,
+  from: { x: number; y: number },
+  to: { x: number; y: number },
+  color: string,
+  unit: number,
+): void {
+  context.save();
+  context.globalAlpha = 0.55;
+  context.strokeStyle = color;
+  context.lineWidth = 1.5 * unit;
+  context.setLineDash([5 * unit, 4 * unit]);
+  context.beginPath();
+  context.moveTo(from.x, from.y);
+  context.lineTo(to.x, to.y);
+  context.stroke();
+  context.restore();
+}
+
 export function paintRing(
   context: CanvasRenderingContext2D,
   x: number,
