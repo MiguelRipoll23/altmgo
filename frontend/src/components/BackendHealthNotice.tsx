@@ -64,10 +64,10 @@ export function BackendHealthNotice() {
       <div className="mgo-panel w-full max-w-md space-y-4 p-6 text-center">
         <AlertTriangle className="mx-auto size-8 text-destructive" aria-hidden="true" />
         <h2 id="backend-health-title" className="mgo-title text-xl text-white">
-          Unable to connect to the server
+          Unable to connect
         </h2>
         <p className="text-base text-foreground/85">
-          Verify you are connected to the Tailscale network
+          Connection to the server failed, verify you are connected to the Tailscale network
         </p>
       </div>
     </div>
