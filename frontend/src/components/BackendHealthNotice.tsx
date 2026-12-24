@@ -56,13 +56,20 @@ export function BackendHealthNotice() {
 
   return (
     <div
-      role="alert"
-      className="sticky top-0 z-50 flex flex-wrap items-center justify-center gap-3 border-b border-destructive/40 bg-destructive/10 px-4 py-2.5 text-center text-sm font-medium text-destructive backdrop-blur"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="backend-health-title"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 px-4 backdrop-blur-sm"
     >
-      <AlertTriangle className="size-4 shrink-0" />
-      <p>
-        Can't reach the AltMGO server. Connect to the Tailscale network. Trying again every second…
-      </p>
+      <div className="mgo-panel w-full max-w-md space-y-4 p-6 text-center">
+        <AlertTriangle className="mx-auto size-8 text-destructive" aria-hidden="true" />
+        <h2 id="backend-health-title" className="mgo-title text-xl text-white">
+          Can't reach the AltMGO server
+        </h2>
+        <p className="text-base text-foreground/85">
+          Connect to the Tailscale network to use this site. Trying again every second…
+        </p>
+      </div>
     </div>
   );
 }
