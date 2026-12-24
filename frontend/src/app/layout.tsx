@@ -45,8 +45,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${display.variable} ${label.variable} ${body.variable}`}>
       <body>
-        <BackendHealthNotice />
-        {children}
+        <BackendHealthNotice>{children}</BackendHealthNotice>
       </body>
     </html>
   );

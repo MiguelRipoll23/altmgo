@@ -1,20 +1,21 @@
 'use client';
 
 import { AlertTriangle } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { isBackendReachable } from '../api';
 
 /**
- * The one thing a visitor has to do before the site can work.
+ * Keeps the page out of reach until the backend answers.
  *
  * The backend is on the tailnet, so a browser that has not joined it cannot
- * reach the API. This asks `/health` on load and watches the answer every second;
- * when the backend becomes reachable again, the page reloads itself so the data
- * that failed while it was away is read again.
+ * reach the API. This asks `/health` on load and, while the answer is no, draws
+ * only a modal in the center of the screen and does not render the page at all.
+ * Removing the page removes its password field, so the browser's password
+ * autofill cannot draw itself over the modal. The check repeats every second and
+ * the page appears as soon as the backend answers.
  */
-export function BackendHealthNotice() {
+export function BackendHealthNotice({ children }: { children: ReactNode }) {
   const [reachable, setReachable] = useState<boolean | null>(null);
-  const wasUnreachable = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -30,13 +31,9 @@ export function BackendHealthNotice() {
       setReachable(answer);
 
       if (answer) {
-        if (wasUnreachable.current) {
-          window.location.reload();
-        }
         return;
       }
 
-      wasUnreachable.current = true;
       timer = window.setTimeout(() => void check(), 1000);
     }
 
@@ -51,7 +48,7 @@ export function BackendHealthNotice() {
   }, []);
 
   if (reachable !== false) {
-    return null;
+    return <>{children}</>;
   }
 
   return (
