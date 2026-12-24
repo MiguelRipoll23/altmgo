@@ -1,14 +1,16 @@
 # altmgo-backend: the AltMGO API, in its own container.
 #
 # The site is deployed separately on Vercel and reaches this container at
-# https://raspberrypi.tailbb45e2.ts.net:10000 through the Tailscale Funnel, so every call is cross-origin and carries the
-# `/api` prefix the app routes.
+# https://altmgo.duckdns.org:10000 through the node's Tailscale address, so every
+# call is cross-origin and carries the `/api` prefix the app routes.
 #
 # The image is built and pushed by CI on every push to `main`, tagged with that
 # commit's SHA, and the workflow writes that tag into the line below. That commit
 # is what makes Argo CD roll this Deployment: Argo compares manifests and never
 # reads the registry, so a new image under an unchanged pod template would go
-# unnoticed. The API listens on the container's port 9090 over plain HTTP.
+# unnoticed. The API listens on the container's port 9090 over HTTPS, with the
+# same certificate pair the mgo2-http deployment serves, mounted from the
+# altmgo-tls Secret at /app/certs.
 #
 # The Deployment reads a secret named altmgo-secrets with two keys:
 #   DATABASE_URL  a standard postgresql:// URL (the game's Postgres)
@@ -42,6 +44,8 @@ spec:
     metadata:
       labels:
         app: altmgo-backend
+      annotations:
+        secret.reloader.stakater.com/reload: "altmgo-tls"
     spec:
       imagePullSecrets:
         - name: ghcr-pull
@@ -50,12 +54,20 @@ spec:
           image: ghcr.io/miguelripoll23/altmgo-backend:sha-5b847526e093c4040b5325ad01668ae8144e19ab
           imagePullPolicy: IfNotPresent
           ports:
-            - name: http
+            - name: https
               containerPort: 9090
               protocol: TCP
+          volumeMounts:
+            - name: tls
+              mountPath: /app/certs
+              readOnly: true
           env:
             - name: PORT
               value: "9090"
+            - name: TLS_CERTIFICATE_PATH
+              value: /app/certs/tls.crt
+            - name: TLS_CERTIFICATE_KEY_PATH
+              value: /app/certs/tls.key
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef:
@@ -75,21 +87,24 @@ spec:
           readinessProbe:
             httpGet:
               path: /health
-              port: http
+              port: https
+              scheme: HTTPS
             initialDelaySeconds: 3
             periodSeconds: 10
             timeoutSeconds: 3
           startupProbe:
             httpGet:
               path: /health
-              port: http
+              port: https
+              scheme: HTTPS
             failureThreshold: 30
             periodSeconds: 2
             timeoutSeconds: 3
           livenessProbe:
             httpGet:
               path: /health
-              port: http
+              port: https
+              scheme: HTTPS
             initialDelaySeconds: 15
             periodSeconds: 20
             timeoutSeconds: 3
@@ -108,3 +123,9 @@ spec:
             runAsUser: 1000
             seccompProfile:
               type: RuntimeDefault
+      volumes:
+        - name: tls
+          secret:
+            # A kubernetes.io/tls Secret copied from the mgo2 namespace's mgo2-tls,
+            # the certificate mgo2-http serves; see deploy/README.md.
+            secretName: altmgo-tls

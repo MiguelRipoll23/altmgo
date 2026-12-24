@@ -6,6 +6,35 @@ import { publicBackendUrl, serverBackendUrl } from './lib/backendUrl';
  */
 const apiBaseUrl = typeof window === 'undefined' ? serverBackendUrl : '';
 
+/**
+ * Asks the backend's `/health` endpoint whether it is reachable.
+ *
+ * The backend lives on the tailnet, so a browser that has not joined it cannot
+ * open the API at all. This is the one call that answers that question without
+ * needing a session, and it is deliberately short-lived: a visitor should be
+ * told to connect rather than watch a spinner for a minute.
+ */
+export async function isBackendReachable(): Promise<boolean> {
+  try {
+    const response = await fetch(`${publicBackendUrl}/health`, {
+      headers: { Accept: 'application/json' },
+      cache: 'no-store',
+      signal: AbortSignal.timeout(5000),
+    });
+
+    if (!response.ok) {
+      return false;
+    }
+
+    const payload = (await response.json().catch(() => undefined)) as
+      | { status?: string }
+      | undefined;
+    return payload?.status === 'ok';
+  } catch {
+    return false;
+  }
+}
+
 /** A refusal the backend named, carrying the status it was answered with. */
 export class ApiError extends Error {
   readonly status: number;

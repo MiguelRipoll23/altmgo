@@ -125,15 +125,26 @@ kubectl -n altmgo create secret generic altmgo-secrets \
 
 ## Where it is reachable
 
-The Service is a `LoadBalancer` on the node's address, port 9090. A Tailscale
-Funnel publishes it publicly:
+The Service is a `LoadBalancer` on the node's Tailscale address, port 10000, and
+the backend serves HTTPS itself with the same certificate the `mgo2-http`
+deployment serves: the Let's Encrypt pair for `altmgo.duckdns.org`, which resolves
+to the node's tailnet address. So the API is at
+`https://altmgo.duckdns.org:10000`, and only a client on the tailnet can reach it.
+
+The certificate lives in the `mgo2` namespace as the `mgo2-tls` Secret. A
+Kubernetes Secret belongs to one namespace, so the Deployment mounts a copy in
+the `altmgo` namespace named `altmgo-tls`:
 
 ```sh
-sudo tailscale funnel --bg --https=10000 http://127.0.0.1:9090
+d=$(mktemp -d)
+kubectl -n mgo2 get secret mgo2-tls -o jsonpath='{.data.tls\.crt}' | base64 -d > "$d/tls.crt"
+kubectl -n mgo2 get secret mgo2-tls -o jsonpath='{.data.tls\.key}' | base64 -d > "$d/tls.key"
+kubectl -n altmgo create secret tls altmgo-tls \
+  --cert="$d/tls.crt" --key="$d/tls.key" \
+  --dry-run=client -o yaml | kubectl -n altmgo apply -f -
+rm -rf "$d"
 ```
 
-so the API is at `https://raspberrypi.tailbb45e2.ts.net:10000` and the frontend on
-Vercel points there. The Funnel does not take 443: that port belongs to the mgo2
-HTTP API, which answers `https://altmgo.duckdns.org`. A Funnel re-added on 443
-aborts the handshake for every hostname but the ts.net one, and a browser reports
-`ERR_SSL_PROTOCOL_ERROR`.
+When the certificate is renewed, update both secrets. The Deployment names
+`altmgo-tls` under the reloader annotation, so replacing the Secret restarts the
+pod to read the new pair.

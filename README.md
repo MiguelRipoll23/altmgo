@@ -12,7 +12,7 @@ One repository, two deployments:
 | `deploy/` | the k3s Deployment and Service for the backend |
 
 The site is on Vercel and the API is a TLS container in the cluster, reached at
-`https://raspberrypi.tailbb45e2.ts.net:10000`. The browser calls the site's own `/api`, and the site's
+`https://altmgo.duckdns.org:10000`. The browser calls the site's own `/api`, and the site's
 server passes the call on with the session it reads from the visitor's cookie, so no page script ever
 holds the token. Only the live view's stream goes from the browser to the backend directly, with a
 one-minute ticket for that one game. The address the site publishes is the one the browser reads from a service outside the network,
@@ -82,7 +82,7 @@ pnpm --filter backend run dev        # builds and serves on http://localhost:909
 ```
 
 Locally the backend runs without TLS, so the frontend's `NEXT_PUBLIC_API_BASE_URL` is
-`http://localhost:9090`. Deployed, the frontend defaults to `https://raspberrypi.tailbb45e2.ts.net:10000` and the
+`http://localhost:9090`. Deployed, the frontend defaults to `https://altmgo.duckdns.org:10000` and the
 variable is unset.
 
 ## Deploying
@@ -98,8 +98,9 @@ builds `ghcr.io/miguelripoll23/altmgo-backend:sha-<commit>` and writes that tag 
 `deploy/backend/deployment.yaml`, and Argo syncs the changed pod template onto the new image. Nothing
 has to be restarted by hand. The secrets it reads, the registry credential, and a no-registry build
 for a cluster that cannot pull are in `deploy/README.md`. The Service is a `LoadBalancer` on the
-node's address, port 9090, over plain HTTP; a Tailscale Funnel publishes it on 10000 and is the only
-thing terminating TLS in front of it.
+node's Tailscale address, port 10000. The backend serves HTTPS itself with the same certificate the
+`mgo2-http` deployment uses, copied into the `altmgo` namespace, so the API is at
+`https://altmgo.duckdns.org:10000` and only a client on the tailnet can reach it.
 
 ## Publishing the address
 

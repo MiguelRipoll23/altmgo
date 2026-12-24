@@ -8,3 +8,12 @@ dist
 
 .vercel
 .env*
+
+# Certificates and keys never belong in the repository; the deployment reads
+# them from a Kubernetes Secret.
+*.pem
+*.crt
+*.key
+certs/
+tls.crt
+tls.key

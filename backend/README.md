@@ -1,8 +1,8 @@
 # altmgo backend
 
 A Hono app deployed as the `mgo2-web-backend` container in the k3s cluster, serving
-`https://raspberrypi.tailbb45e2.ts.net:10000`. `src/index.ts` is the app and `src/server.ts` is the container's
-front door: it serves plain HTTP on 9090 and hands everything under `/api` to the app. The site is deployed
+`https://altmgo.duckdns.org:10000`. `src/index.ts` is the app and `src/server.ts` is the container's
+front door: it serves HTTPS on 9090 with the certificate pair named by `TLS_CERTIFICATE_PATH` and `TLS_CERTIFICATE_KEY_PATH` (plain HTTP when they are unset, as locally) and hands everything under `/api` to the app. The site is deployed
 separately on Vercel, and its server calls this origin.
 
 ## Endpoints

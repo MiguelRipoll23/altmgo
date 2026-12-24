@@ -11,7 +11,7 @@ spec:
   selector:
     app: altmgo-backend
   ports:
-    - name: http
+    - name: https
       port: 10000
-      targetPort: http
+      targetPort: https
       protocol: TCP

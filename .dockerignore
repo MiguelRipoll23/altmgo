@@ -9,3 +9,9 @@ backend/dist
 .vercel
 *.tsbuildinfo
 frontend/.next
+*.pem
+*.crt
+*.key
+certs/
+tls.crt
+tls.key

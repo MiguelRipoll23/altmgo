@@ -50,7 +50,7 @@ border at its own weight rather than the straight edges'.
 
 | name | what it is |
 | --- | --- |
-| `NEXT_PUBLIC_API_BASE_URL` | origin of the backend, which the browser opens the live view's stream on, no trailing slash; unset in production, where it defaults to the backend's Funnel address |
+| `NEXT_PUBLIC_API_BASE_URL` | origin of the backend, which the browser opens the live view's stream on, no trailing slash; unset in production, where it defaults to `https://altmgo.duckdns.org:10000` |
 | `API_BASE_URL` | origin the site's server calls the backend on; defaults to the one above |
 
 ## Commands

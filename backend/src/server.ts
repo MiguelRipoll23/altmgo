@@ -3,22 +3,38 @@ import { getConnInfo } from '@hono/node-server/conninfo';
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import type { Context } from 'hono';
+import { readFileSync } from 'node:fs';
 import { createServer as createHttpServer } from 'node:http';
+import { createServer as createHttpsServer } from 'node:https';
 import { allowedOrigins } from './allowedOrigins.js';
 import { isProxyHop } from './clientAddress.js';
 import app from './index.js';
 
 /**
- * The backend's front door: one plain HTTP port handing everything under `/api` to the
- * Hono app.
+ * The backend's front door: one port handing everything under `/api` to the Hono app.
+ *
+ * It serves HTTPS when a certificate pair is named in `TLS_CERTIFICATE_PATH` and
+ * `TLS_CERTIFICATE_KEY_PATH` — the same pair the sibling mgo2-http deployment
+ * serves, mounted from a Kubernetes Secret — and plain HTTP otherwise, which is
+ * how it runs locally.
  *
  * The site is its own deployment on Vercel and calls this container at
- * https://raspberrypi.tailbb45e2.ts.net:10000, so the request is cross-origin. The
- * app's CORS middleware answers the preflight, and the caller's address is read
- * from the socket when the client reached this container itself, or from the
- * `x-forwarded-for` the Tailscale Funnel writes when it proxied the request.
+ * https://altmgo.duckdns.org:10000, so the request is cross-origin. The app's
+ * CORS middleware answers the preflight, and the caller's address is read from
+ * the socket when the client reached this container itself, or from the
+ * `x-forwarded-for` a proxy writes when it forwarded the request.
  */
 const port = Number(process.env.PORT ?? 9090);
+
+const certificatePath = process.env.TLS_CERTIFICATE_PATH;
+const certificateKeyPath = process.env.TLS_CERTIFICATE_KEY_PATH;
+const tls =
+  certificatePath && certificateKeyPath
+    ? {
+        cert: readFileSync(certificatePath),
+        key: readFileSync(certificateKeyPath),
+      }
+    : undefined;
 
 const server = new Hono();
 
@@ -68,9 +84,11 @@ serve(
     fetch: server.fetch,
     port,
     hostname: '0.0.0.0',
-    createServer: createHttpServer,
+    ...(tls
+      ? { createServer: createHttpsServer, serverOptions: tls }
+      : { createServer: createHttpServer }),
   },
   (info) => {
-    console.log(`altmgo-backend listening on http://${info.address}:${info.port}`);
+    console.log(`altmgo-backend listening on ${tls ? 'https' : 'http'}://${info.address}:${info.port}`);
   },
 );

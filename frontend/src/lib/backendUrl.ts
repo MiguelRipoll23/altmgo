@@ -1,8 +1,9 @@
-const defaultBackendUrl = 'https://raspberrypi.tailbb45e2.ts.net:10000';
+const defaultBackendUrl = 'https://altmgo.duckdns.org:10000';
 
 /**
- * Origin of the backend as a browser reaches it. Only the live view's stream goes there
- * directly; every other call goes through this site's server, which holds the session.
+ * Origin of the backend as a browser reaches it. Only the live view's stream and the
+ * health check go there directly; every other call goes through this site's server,
+ * which holds the session.
  */
 export const publicBackendUrl = (
   process.env.NEXT_PUBLIC_API_BASE_URL ?? defaultBackendUrl

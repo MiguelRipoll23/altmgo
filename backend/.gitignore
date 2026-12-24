@@ -6,3 +6,11 @@ node_modules
 
 .vercel
 .env*
+
+# Certificates and keys never belong in the repository.
+*.pem
+*.crt
+*.key
+certs/
+tls.crt
+tls.key

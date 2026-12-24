@@ -1,6 +1,8 @@
 # The backend container only: the Hono app is compiled to JavaScript and served
-# over plain HTTP on 9090. The site itself is deployed separately on Vercel and reaches
-# this container at http://raspberrypi.tailbb45e2.ts.net:10000.
+# on 9090, over HTTPS when a certificate pair is mounted and named by
+# TLS_CERTIFICATE_PATH and TLS_CERTIFICATE_KEY_PATH. The site itself is deployed
+# separately on Vercel and reaches this container at
+# https://altmgo.duckdns.org:10000.
 #
 # The image is built from this repository
 # (`docker build -t altmgo-backend:latest .`) and loaded into k3s's containerd,

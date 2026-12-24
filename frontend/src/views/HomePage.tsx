@@ -38,12 +38,18 @@ export function HomePage() {
   const [status, setStatus] = useState<{ kind: StatusKind; message: string } | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const pulse = useApiResource<ServerPulse>('/api/server/pulse');
-  const [displayedPlayers, setDisplayedPlayers] = useState(0);
-  const [displayedGames, setDisplayedGames] = useState(0);
+  const [displayedPlayers, setDisplayedPlayers] = useState<number | null>(null);
+  const [displayedGames, setDisplayedGames] = useState<number | null>(null);
 
   useEffect(() => {
-    const targetPlayers = pulse.data?.playersOnline ?? 0;
-    const targetGames = pulse.data?.totalGames ?? 0;
+    if (pulse.data === null) {
+      setDisplayedPlayers(null);
+      setDisplayedGames(null);
+      return;
+    }
+
+    const targetPlayers = pulse.data.playersOnline;
+    const targetGames = pulse.data.totalGames;
     const duration = 700;
     const startedAt = performance.now();
     let frame = 0;
@@ -60,7 +66,7 @@ export function HomePage() {
 
     frame = window.requestAnimationFrame(animate);
     return () => window.cancelAnimationFrame(frame);
-  }, [pulse.data?.playersOnline, pulse.data?.totalGames]);
+  }, [pulse.data]);
 
   function selectMode(value: string) {
     if (value !== 'signin' && value !== 'register') {
@@ -135,12 +141,12 @@ export function HomePage() {
                 <PulseStat
                   icon={Users}
                   label="Players online"
-                  value={formatNumber(displayedPlayers)}
+                  value={displayedPlayers === null ? '--' : formatNumber(displayedPlayers)}
                 />
                 <PulseStat
                   icon={Gamepad2}
                   label="Games hosted"
-                  value={formatNumber(displayedGames)}
+                  value={displayedGames === null ? '--' : formatNumber(displayedGames)}
                 />
             </div>
           </div>

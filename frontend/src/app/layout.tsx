@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Orbitron, Share_Tech_Mono, Titillium_Web } from 'next/font/google';
 import type { ReactNode } from 'react';
+import { BackendHealthNotice } from '../components/BackendHealthNotice';
 import '../index.css';
 
 /** The wide stencil the game sets its screen titles in. */
@@ -43,7 +44,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${display.variable} ${label.variable} ${body.variable}`}>
-      <body>{children}</body>
+      <body>
+        <BackendHealthNotice />
+        {children}
+      </body>
     </html>
   );
 }
