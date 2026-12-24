@@ -64,10 +64,10 @@ export function BackendHealthNotice() {
       <div className="mgo-panel w-full max-w-md space-y-4 p-6 text-center">
         <AlertTriangle className="mx-auto size-8 text-destructive" aria-hidden="true" />
         <h2 id="backend-health-title" className="mgo-title text-xl text-white">
-          Can't reach the AltMGO server
+          Unable to connect to the server
         </h2>
         <p className="text-base text-foreground/85">
-          Connect to the Tailscale network to use this site. Trying again every second…
+          Verify you are connected to the Tailscale network
         </p>
       </div>
     </div>
