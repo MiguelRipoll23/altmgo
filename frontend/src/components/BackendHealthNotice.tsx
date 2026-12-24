@@ -64,7 +64,9 @@ export function BackendHealthNotice({ children }: { children: ReactNode }) {
           Unable to connect
         </h2>
         <p className="text-base text-foreground/85">
-          Connection to the server failed, verify you are connected to the Tailscale network
+          Connection to the server failed.
+          <br />
+          Verify you are connected to the Tailscale network and try again
         </p>
       </div>
     </div>
