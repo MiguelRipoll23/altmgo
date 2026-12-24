@@ -4,14 +4,13 @@ Next.js (App Router) + React + Tailwind, rendered on the server and in the brows
 The Vercel project's **Root Directory is `frontend`**, where its `vercel.json` names the framework;
 `Dockerfile.frontend` at the repository root builds the same site as a standalone container.
 
-The session token is kept in a cookie no script can read, so the server can render signed-in pages:
-the dashboard frame, the profile (`/dashboard/characters/:id`) and the game page
-(`/dashboard/games/:id`) arrive filled in. `src/proxy.ts` sends a browser without the cookie to the
-front door, and the front door sends a browser with one to the overview before it renders anything.
+The session token is kept in a cookie the browser can read, so every request goes from the browser
+directly to the backend with the token in the `Authorization` header. `src/proxy.ts` sends a browser
+without the cookie to the front door, and the front door sends a browser with one to the overview
+before it renders anything. Signed-in pages read their data in the browser.
 
-The browser calls the site's own `/api`, which `src/app/api` passes on to the backend with the token
-from the cookie. The one call it makes to the backend itself is the live view's stream, which stays
-open for as long as somebody watches; it carries a one-minute ticket for that game and not the token.
+The live view's stream also goes to the backend directly and stays open for as long as somebody
+watches; it carries a one-minute ticket for that game and not the token.
 
 ## Pages
 
@@ -50,8 +49,7 @@ border at its own weight rather than the straight edges'.
 
 | name | what it is |
 | --- | --- |
-| `NEXT_PUBLIC_API_BASE_URL` | origin of the backend, which the browser opens the live view's stream on, no trailing slash; unset in production, where it defaults to `https://altmgo.duckdns.org:10000` |
-| `API_BASE_URL` | origin the site's server calls the backend on; defaults to the one above |
+| `NEXT_PUBLIC_API_BASE_URL` | origin of the backend the browser calls, no trailing slash; unset in production, where it defaults to `https://altmgo.duckdns.org:10000` |
 
 ## Commands
 
@@ -64,10 +62,10 @@ pnpm run typecheck
 
 ## Notes worth keeping
 
-- **The token is in a secure cookie.** It is `HttpOnly`, `Secure` and `SameSite=Lax`, and in
-  production its name has the `__Host-` prefix, so no script and no other host can read or set it.
-  Calls that change something are refused when another site makes them. A token the backend stops
-  accepting is treated as the end of a session, not as an error to display.
+- **The token is in a secure cookie the browser reads.** It is `Secure` and `SameSite=Lax`, and in
+  production its name has the `__Host-` prefix, so no other host can set it. The page sends the token
+  to the backend in the `Authorization` header. A token the backend stops accepting is treated as the
+  end of a session, not as an error to display.
 - **There is no events page.** Survival and Tournament are always open, so there is nothing to choose
   from: each section shows its teams at once. The old addresses redirect.
 - **A team's status is a word.** The backend works it out from the team, its match and its room:

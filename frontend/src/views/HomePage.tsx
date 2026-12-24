@@ -6,6 +6,7 @@ import type { FormEvent } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { apiRequest, describeError } from '../api';
 import { detectExternalAddress } from '../externalAddress';
+import { writeSessionToken } from '../lib/sessionCookie';
 import { formatNumber } from '../components/DataDisplay';
 import { PageLayout } from '../components/PageLayout';
 import { StatusMessage } from '../components/StatusMessage';
@@ -92,10 +93,11 @@ export function HomePage() {
          * leaves the site to read the request rather than refusing a sign-in.
          */
         const address = await detectExternalAddress().catch(() => undefined);
-        await apiRequest('/api/auth/login', {
+        const session = await apiRequest<{ token: string; discoverable: boolean }>('/api/auth/login', {
           method: 'POST',
-          body: { displayName: username.trim(), password, address },
+          body: { displayName: username.trim(), password, address: address ?? null },
         });
+        writeSessionToken(session.token);
 
         const requested = searchParams.get('from');
         router.replace(requested?.startsWith('/dashboard') ? requested : '/dashboard');

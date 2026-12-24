@@ -12,10 +12,9 @@ One repository, two deployments:
 | `deploy/` | the k3s Deployment and Service for the backend |
 
 The site is on Vercel and the API is a TLS container in the cluster, reached at
-`https://altmgo.duckdns.org:10000`. The browser calls the site's own `/api`, and the site's
-server passes the call on with the session it reads from the visitor's cookie, so no page script ever
-holds the token. Only the live view's stream goes from the browser to the backend directly, with a
-one-minute ticket for that one game. The address the site publishes is the one the browser reads from a service outside the network,
+`https://altmgo.duckdns.org:10000`. The browser calls the backend directly and sends its session
+token in the `Authorization` header. The live view's stream goes to the backend directly too, with
+a one-minute ticket for that one game. The address the site publishes is the one the browser reads from a service outside the network,
 so a host on the tailnet publishes the address their console is reachable at rather than the tailnet
 address no console outside it can join.
 
@@ -51,8 +50,7 @@ address no console outside it can join.
 ## Environment variables
 
 The Vercel project runs the site and needs no variables; its default API origin is the cluster's
-backend. `NEXT_PUBLIC_API_BASE_URL` is what a local frontend sets to reach a backend on another port,
-and `API_BASE_URL` lets the site's server call the backend on another origin than the browser's live view.
+backend. `NEXT_PUBLIC_API_BASE_URL` is what a local frontend sets to reach a backend on another port.
 
 The `mgo2-web-backend` Deployment reads these from the `mgo2-web-secrets` secret in the `mgo2`
 namespace:

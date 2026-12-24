@@ -1,7 +1,11 @@
+'use client';
+
 import { Clock3, Trophy } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { CharacterAddressSection } from '../components/CharacterAddressSection';
+import { LoadingBlock } from '../components/DataDisplay';
+import { useApiResource } from '../components/useApiResource';
 import { ClanEmblem } from '../components/ClanEmblem';
 import { formatDate, formatNumber } from '../components/DataDisplay';
 import { RankEmblem } from '../components/RankEmblem';
@@ -64,6 +68,28 @@ function playTime(seconds: number): string {
   const rest = seconds % 60;
 
   return [hours, minutes, rest].map((part) => String(part).padStart(2, '0')).join(':');
+}
+
+/**
+ * Reads one character and its battle record in the browser, then draws the view.
+ */
+export function CharacterDetailPage({ identifier }: { identifier: string }) {
+  const path = `/api/account/characters/${encodeURIComponent(identifier)}`;
+  const character = useApiResource<{ character: OwnedCharacter }>(path);
+  const stats = useApiResource<{ stats: StatLine[]; recentRounds: RecentRound[] }>(`${path}/stats`);
+
+  if (character.loading || stats.loading) {
+    return <LoadingBlock centered />;
+  }
+
+  return (
+    <CharacterDetailView
+      character={character.data?.character ?? null}
+      stats={stats.data?.stats ?? []}
+      recentRounds={stats.data?.recentRounds ?? []}
+      error={character.error ?? stats.error}
+    />
+  );
 }
 
 /**

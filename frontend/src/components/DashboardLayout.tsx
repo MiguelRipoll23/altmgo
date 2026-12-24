@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { DashboardShell } from './DashboardShell';
+import { useApiResource } from './useApiResource';
 import type { SidebarSection } from './SidebarNav';
 
 /**
@@ -70,15 +71,11 @@ const sections: SidebarSection[] = [
 ];
 
 /** The player dashboard: the lobby menu down the left, the page beside it. */
-export function DashboardLayout({
-  accountName,
-  children,
-}: {
-  accountName: string | null;
-  children: ReactNode;
-}) {
+export function DashboardLayout({ children }: { children: ReactNode }) {
+  const { data } = useApiResource<{ account: { id: number; displayName: string } }>('/api/account');
+
   return (
-    <DashboardShell sections={sections} accountName={accountName}>
+    <DashboardShell sections={sections} accountName={data?.account.displayName ?? null}>
       {children}
     </DashboardShell>
   );

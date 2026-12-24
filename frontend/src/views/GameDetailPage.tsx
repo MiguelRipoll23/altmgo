@@ -3,7 +3,7 @@
 import { LockKeyhole } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ApiError, apiRequest, describeError } from '../api';
-import { formatNumber } from '../components/DataDisplay';
+import { LoadingBlock, formatNumber } from '../components/DataDisplay';
 import { DedicatedGameLinks } from '../components/DedicatedGameLinks';
 import { MapPlate } from '../components/MapPlate';
 import { PageTabs } from '../components/PageTabs';
@@ -93,11 +93,12 @@ export function GameDetailView({
 }: {
   identifier: string;
   area?: GameArea;
-  game: GameDetails | null;
-  error: string | null;
+  game?: GameDetails | null;
+  error?: string | null;
 }) {
-  const [game, setGame] = useState(initialGame);
-  const [error, setError] = useState(initialError);
+  const [game, setGame] = useState<GameDetails | null>(initialGame ?? null);
+  const [error, setError] = useState<string | null>(initialError ?? null);
+  const [loaded, setLoaded] = useState(initialGame !== undefined);
 
   // The page reads itself again while it is open, at the pace the games list
   // does. A game that has ended answers 404, and the page stops drawing it
@@ -124,9 +125,12 @@ export function GameDetailView({
           setError(null);
         }
       } catch (caught: unknown) {
-        // A 401 is the session ending rather than this page failing, so it is
-        // left to the same sign-out the pages read through `useApiResource` get.
-        if (cancelled || (caught instanceof ApiError && caught.status === 401)) {
+        if (cancelled) {
+          return;
+        }
+
+        if (caught instanceof ApiError && caught.status === 401) {
+          window.location.assign('/signout');
           return;
         }
 
@@ -137,9 +141,14 @@ export function GameDetailView({
         }
 
         setError(describeError(caught));
+      } finally {
+        if (!cancelled) {
+          setLoaded(true);
+        }
       }
     }
 
+    void read();
     const timer = window.setInterval(() => {
       if (!document.hidden) {
         void read();
@@ -151,6 +160,10 @@ export function GameDetailView({
       window.clearInterval(timer);
     };
   }, [identifier]);
+
+  if (!loaded && error === null) {
+    return <LoadingBlock centered />;
+  }
 
   if (game === null) {
     return (

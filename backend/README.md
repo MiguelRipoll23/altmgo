@@ -7,9 +7,8 @@ separately on Vercel, and its server calls this origin.
 
 ## Endpoints
 
-Everything lives under `/api`. The site's server sends the visitor's token in an
-`Authorization` header. Only the live view's stream is called by a browser, which is what the
-cross-origin rules are for.
+Everything lives under `/api`. The browser calls this origin directly and sends the visitor's token in
+an `Authorization` header, which is what the cross-origin rules are for.
 
 Every route reads. There is no write here except the two that create a session and the one that
 publishes a public address, and those three are the only things a signed-in account may change about
@@ -85,13 +84,12 @@ routes, the pulse, and the live stream, which wants its ticket.
   share credentials. That is a deliberate property of the game, not a choice made here.
 - **`HS256` is named on both sides.** `hono/jwt`'s `verify` requires an algorithm, and passing it is
   what stops a token from choosing its own; the game server's handler names it too.
-- **The address is read from the forwarded header, or sent by the browser.** Vercel puts the
-  visitor's address in `x-forwarded-for`; the container overwrites it with the socket address, which
-  `externalTrafficPolicy: Local` keeps as the visitor's. That address is the tailnet's when the
-  caller is on the tailnet, though, so sign-in and the character's Detect button carry the address
-  the browser read from `api4.ipify.org` in the body, and a body address wins. Only IPv4 is
-  accepted either way — the game stores the public address in a sixteen-byte field, so a v6 address
-  has nowhere to go.
+- **The address is read from the forwarded header, or sent by the browser.** The browser sends the
+  address it detected from `api4.ipify.org` in the body, and a body address wins, because a request
+  over the tailnet arrives from a tailnet address no console outside it can reach. When the body has
+  no address field, the container reads `x-forwarded-for` or the socket address, which
+  `externalTrafficPolicy: Local` keeps as the visitor's. Only IPv4 is accepted either way — the game
+  stores the public address in a sixteen-byte field, so a v6 address has nowhere to go.
 - **Errors are JSON.** `app.onError` answers with `{ "error": "..." }` so the pages can show the
   reason rather than parsing a Vercel error page. Those messages are written for the player.
 - **There are no roles.** Every route above wants a valid token and nothing else, so there is no

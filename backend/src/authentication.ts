@@ -56,9 +56,8 @@ const LiveTicketUse = 'live';
 /**
  * Issues the ticket a browser opens one game's live stream with.
  *
- * The site keeps the session token out of the page's reach, and a stream runs straight
- * from this backend to the page, so the page is given something that opens that one
- * stream for a minute and nothing else.
+ * A stream runs straight from this backend to the page, so the page is given
+ * something that opens that one stream for a minute and nothing else.
  */
 export function issueLiveTicket(accountIdentifier: number, gameIdentifier: number): Promise<string> {
   const expiresAt = Math.floor(Date.now() / 1000) + LiveTicketSeconds;

@@ -5,9 +5,8 @@
 #
 #   docker build -f Dockerfile.frontend -t altmgo-frontend:latest .
 #
-# The browser opens the live view's stream on the backend's public origin
-# (NEXT_PUBLIC_API_BASE_URL, fixed at build time); the site's server makes every other
-# call against API_BASE_URL, which can be the backend's in-cluster Service.
+# The browser calls the backend's public origin (NEXT_PUBLIC_API_BASE_URL, fixed at build
+# time) for every request, with the session token in the Authorization header.
 FROM node:26-alpine AS build
 
 WORKDIR /app

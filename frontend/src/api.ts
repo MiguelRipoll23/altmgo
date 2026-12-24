@@ -1,10 +1,11 @@
-import { publicBackendUrl, serverBackendUrl } from './lib/backendUrl';
+import { publicBackendUrl } from './lib/backendUrl';
+import { readSessionToken } from './lib/sessionCookie';
 
 /**
- * Where a call is sent: this site's own `/api` from a browser, which adds the session, and
- * the backend itself from the server.
+ * Where a call is sent: the backend itself, directly from the browser. The session
+ * travels in the Authorization header the token in the cookie names.
  */
-const apiBaseUrl = typeof window === 'undefined' ? serverBackendUrl : '';
+const apiBaseUrl = publicBackendUrl;
 
 /**
  * Asks the backend's `/health` endpoint whether it is reachable.
@@ -19,7 +20,7 @@ export async function isBackendReachable(): Promise<boolean> {
     const response = await fetch(`${publicBackendUrl}/health`, {
       headers: { Accept: 'application/json' },
       cache: 'no-store',
-      signal: AbortSignal.timeout(5000),
+      signal: AbortSignal.timeout(2000),
     });
 
     if (!response.ok) {
@@ -55,7 +56,7 @@ export function describeError(error: unknown): string {
 export type RequestOptions = {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
   body?: unknown;
-  /** The session token, which only a call made on the server has to carry. */
+  /** The session token, when a caller has one other than the browser's cookie. */
   token?: string;
 };
 
@@ -72,8 +73,9 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     headers['Content-Type'] = 'application/json';
   }
 
-  if (options.token) {
-    headers.Authorization = `Bearer ${options.token}`;
+  const token = options.token ?? readSessionToken();
+  if (token !== undefined) {
+    headers.Authorization = `Bearer ${token}`;
   }
 
   let response: Response;
@@ -119,9 +121,13 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
  * reason is read out of it the same way rather than reported as a bare status.
  */
 export async function apiBlob(path: string): Promise<Blob> {
+  const token = readSessionToken();
+  const headers: Record<string, string> =
+    token === undefined ? {} : { Authorization: `Bearer ${token}` };
+
   let response: Response;
   try {
-    response = await fetch(`${apiBaseUrl}${path}`);
+    response = await fetch(`${apiBaseUrl}${path}`, { headers, cache: 'no-store' });
   } catch {
     throw new ApiError('Could not reach the server. Is it running?', 0);
   }
