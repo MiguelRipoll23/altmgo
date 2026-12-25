@@ -120,7 +120,7 @@ function readPlayerRows(
     return readRows(database()`
       select character.id as identifier, character.name, character.experience::bigint as value
       from characters character
-      where character.active
+      where character.active and character.name not like 'BOT-%'
     `);
   }
 

@@ -17,6 +17,13 @@ const BotModes = [
   { value: 'ENEMY', label: 'Fill enemy team' },
 ];
 
+/** The bots' difficulties by the number the server holds them as; a bot shows its difficulty as its level. */
+const BotDifficulties = [
+  { value: '1', label: 'Easy', hint: 'Slow to react and inaccurate. The bots show as level 1.' },
+  { value: '2', label: 'Medium', hint: 'Bots aim and react like an average player. They show as level 12.' },
+  { value: '3', label: 'Hard', hint: 'Quick, accurate, and better at spotting camouflage. The bots show as level 22.' },
+];
+
 /** The room's on/off switches, named as the game's own Create Game screen names them. */
 const RoomToggles: { name: string; label: string; hint: string }[] = [
   { name: 'autoAim', label: 'Lock On (auto aim)', hint: 'Players can lock on to a target while aiming.' },
@@ -57,6 +64,7 @@ export function RoomSettingsPanel({
 
   const passwordDefault = asText(defaults.roomPassword) === '' ? 'No password' : asText(defaults.roomPassword);
   const botMode = values.botsEnemyTeamOnly === true ? 'ENEMY' : 'BOTH';
+  const botDifficulty = (value: unknown) => BotDifficulties.find((option) => option.value === String(value));
   const stance = HostStances.find((option) => option.value === defaults.hostStance)?.label ?? null;
 
   return (
@@ -216,6 +224,25 @@ export function RoomSettingsPanel({
                 onChange={(value) => onChange('botCount', value)}
               />
             </SettingRow>
+
+            {typeof values.botDifficulty === 'number' ? (
+              <SettingRow
+                label="Difficulty"
+                hint={botDifficulty(values.botDifficulty)?.hint}
+                changedFrom={
+                  defaults.botDifficulty !== values.botDifficulty
+                    ? (botDifficulty(defaults.botDifficulty)?.label ?? null)
+                    : null
+                }
+              >
+                <ChoiceField
+                  label="Bot difficulty"
+                  value={String(values.botDifficulty)}
+                  options={BotDifficulties}
+                  onChange={(value) => onChange('botDifficulty', Number(value))}
+                />
+              </SettingRow>
+            ) : null}
           </>
         ) : null}
       </section>
