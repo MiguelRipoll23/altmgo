@@ -52,6 +52,8 @@ const MapNames: Record<number, string> = {
   20: 'Quaint Quarrel',
   21: 'Jade Junction',
   22: 'Eastern Europe',
+  23: 'Turmoil Town',
+  24: 'Nuclear Nival',
 };
 
 /** What a map of this number is called, or the word for having none. */
