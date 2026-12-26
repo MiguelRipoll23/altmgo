@@ -38,6 +38,8 @@ const Sheets: Record<number, MapSheet> = {
   20: { width: 108276, depth: 109736, offsetX: 45718, offsetZ: -59069, floors: ['1F'] },
   21: { width: 125573, depth: 125573, offsetX: 70314, offsetZ: 250112, floors: [] },
   22: { width: 183059, depth: 203855, offsetX: -4078, offsetZ: 110399, floors: ['1F'] },
+  23: { width: 90452, depth: 90452, offsetX: -48020, offsetZ: 31160, floors: ['1F'] },
+  24: { width: 160083, depth: 160083, offsetX: 4090, offsetZ: -1480, floors: ['1F', '2F'] },
 };
 
 /** Positions are sent in tenths of a stage unit. */
