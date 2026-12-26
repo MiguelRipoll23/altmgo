@@ -22,6 +22,11 @@ const BotDifficulties = [
   { value: '1', label: 'Easy', hint: 'Slow to react and inaccurate. The bots show as level 1.' },
   { value: '2', label: 'Medium', hint: 'Bots aim and react like an average player. They show as level 12.' },
   { value: '3', label: 'Hard', hint: 'Quick, accurate, and better at spotting camouflage. The bots show as level 22.' },
+  {
+    value: '4',
+    label: 'Adaptive',
+    hint: 'Each bot improves when players kill it and eases off when it kills them. Each one shows its own level, 1 to 22.',
+  },
 ];
 
 /** The room's on/off switches, named as the game's own Create Game screen names them. */

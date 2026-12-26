@@ -48,6 +48,7 @@ export function NumberStepper({
   value,
   minimum,
   maximum,
+  step = 1,
   unit,
   label,
   onChange,
@@ -55,11 +56,14 @@ export function NumberStepper({
   value: number;
   minimum: number;
   maximum: number;
+  /** How far apart the values are, counted from the minimum. */
+  step?: number;
   unit?: string;
   label: string;
   onChange: (value: number) => void;
 }) {
-  const clamp = (next: number) => Math.min(maximum, Math.max(minimum, next));
+  const clamp = (next: number) =>
+    Math.min(maximum, Math.max(minimum, minimum + Math.floor((next - minimum) / step) * step));
 
   return (
     <div className="flex items-center gap-2">
@@ -69,7 +73,7 @@ export function NumberStepper({
         variant="outline"
         aria-label={`Fewer ${label}`}
         disabled={value <= minimum}
-        onClick={() => onChange(clamp(value - 1))}
+        onClick={() => onChange(clamp(value - step))}
       >
         <Minus aria-hidden="true" />
       </Button>
@@ -79,6 +83,7 @@ export function NumberStepper({
         aria-label={label}
         min={minimum}
         max={maximum}
+        step={step}
         value={value}
         onChange={(event) => {
           const next = Number(event.target.value);
@@ -94,7 +99,7 @@ export function NumberStepper({
         variant="outline"
         aria-label={`More ${label}`}
         disabled={value >= maximum}
-        onClick={() => onChange(clamp(value + 1))}
+        onClick={() => onChange(clamp(value + step))}
       >
         <Plus aria-hidden="true" />
       </Button>
