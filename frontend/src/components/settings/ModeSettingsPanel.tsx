@@ -4,7 +4,7 @@ import type { RuleDescription } from '../../lib/dedicatedSettings';
 import { NumberStepper, SettingRow, SwitchField } from './SettingControls';
 
 /** The range a setting the game server describes is held to. */
-export type SettingRange = { minimum: number; maximum: number };
+export type SettingRange = { minimum: number; maximum: number; step?: number };
 
 /** The stand-alone settings a mode can own, as the page names them. */
 const ModeSettingLabels: Record<string, { label: string; hint?: string; unit?: string }> = {
@@ -20,8 +20,17 @@ const ModeSettingLabels: Record<string, { label: string; hint?: string; unit?: s
 
 /** The range of a time, in minutes, and of a mode's rounds and tickets in the bank. */
 const TimeRange = { minimum: 1, maximum: 30 };
-const RoundsRange = { minimum: 1, maximum: 5 };
+/** Rounds of a mode whose sides swap: the game takes 2 to 20 and only even counts. */
+const RoundsRange = { minimum: 2, maximum: 20, step: 2 };
+/** The stand-alone round settings the game takes only even counts for. */
+const EvenSettings = new Set(['raceRounds']);
 const TicketsRange = { minimum: 1, maximum: 999 };
+
+/** A stored number as the game server plays it: within its range and on one of its steps. */
+function heldTo({ minimum, maximum, step = 1 }: SettingRange, value: number): number {
+  const within = Math.min(maximum, Math.max(minimum, value));
+  return within - ((within - minimum) % step);
+}
 
 /**
  * The settings of each mode the rotation plays, one card per mode: its time,
@@ -52,22 +61,24 @@ export function ModeSettingsPanel({
     return <p className="text-base text-muted-foreground">Add a round on the Rotation tab to set its mode.</p>;
   }
 
-  function bankRow(index: number, label: string, range: { minimum: number; maximum: number }, unit?: string, hint?: string) {
-    const fallback = defaultBank?.[index];
+  function bankRow(index: number, label: string, range: SettingRange, unit?: string, hint?: string) {
+    const value = heldTo(range, bank[index] ?? range.minimum);
+    const fallback = defaultBank?.[index] === undefined ? undefined : heldTo(range, defaultBank[index]);
     return (
       <SettingRow
         key={`bank-${index}-${label}`}
         label={label}
         hint={hint}
-        changedFrom={fallback !== undefined && fallback !== bank[index] ? `${fallback}${unit ? ` ${unit}` : ''}` : null}
+        changedFrom={fallback !== undefined && fallback !== value ? `${fallback}${unit ? ` ${unit}` : ''}` : null}
       >
         <NumberStepper
           label={label.toLowerCase()}
-          value={bank[index] ?? range.minimum}
+          value={value}
           minimum={range.minimum}
           maximum={range.maximum}
+          step={range.step}
           unit={unit}
-          onChange={(value) => onBankChange(index, value)}
+          onChange={(next) => onBankChange(index, next)}
         />
       </SettingRow>
     );
@@ -105,7 +116,10 @@ export function ModeSettingsPanel({
               );
             }
 
-            const range = ranges[name] ?? { minimum: 0, maximum: 99 };
+            const range: SettingRange = {
+              ...(ranges[name] ?? { minimum: 0, maximum: 99 }),
+              ...(EvenSettings.has(name) ? { step: 2 } : {}),
+            };
             return (
               <SettingRow
                 key={name}
@@ -115,9 +129,10 @@ export function ModeSettingsPanel({
               >
                 <NumberStepper
                   label={label.toLowerCase()}
-                  value={typeof value === 'number' ? value : range.minimum}
+                  value={heldTo(range, typeof value === 'number' ? value : range.minimum)}
                   minimum={range.minimum}
                   maximum={range.maximum}
+                  step={range.step}
                   onChange={(next) => onValueChange(name, next)}
                 />
               </SettingRow>
