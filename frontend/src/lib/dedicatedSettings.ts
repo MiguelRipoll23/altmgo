@@ -107,6 +107,14 @@ export function withOfferedOption(round: RotationRound): RotationRound {
   return isOptionOffered(round.rule, round.option) ? round : { ...round, option: 'NORMAL' };
 }
 
+/** The rules the game never gives unique characters, whatever the room's setting says. */
+const RulesWithoutUniqueCharacters = ['DM', 'SDM', 'SCAP', 'INTERVAL'];
+
+/** Whether a round of a rule can give each team a unique character. */
+export function allowsUniqueCharacters(rule: RuleDescription): boolean {
+  return !RulesWithoutUniqueCharacters.includes(rule.code);
+}
+
 /** The map a name names, matched without case; anything else is kept as written. */
 function canonicalMap(name: string): string {
   const wanted = name.trim().toLowerCase();

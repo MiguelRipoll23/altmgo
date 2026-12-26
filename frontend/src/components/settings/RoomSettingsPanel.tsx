@@ -1,6 +1,6 @@
 'use client';
 
-import { HostStances } from '../../lib/dedicatedSettings';
+import { allowsUniqueCharacters, HostStances, type RuleDescription } from '../../lib/dedicatedSettings';
 import type { SettingRange } from './ModeSettingsPanel';
 import { Input } from '../ui/input';
 import { ChoiceField, NumberStepper, SettingRow, SliderField, SwitchField } from './SettingControls';
@@ -36,8 +36,18 @@ const RoomToggles: { name: string; label: string; hint: string }[] = [
   { name: 'ghosts', label: 'Ghost pranks', hint: 'Eliminated players may haunt the living.' },
   { name: 'silentMode', label: 'Silent mode', hint: 'Run the room in silent mode.' },
   { name: 'teamsSwitchPositions', label: 'Swap sides between rounds', hint: 'Teams trade spawn sides and objectives after every round of a game.' },
-  { name: 'uniqueCharacters', label: 'Unique characters', hint: 'Assign Snake and Metal Gear Mk. II in Sneaking rounds.' },
 ];
+
+/** What the unique characters switch does in the modes the rotation plays. */
+function uniqueCharactersHint(rules: RuleDescription[]): string {
+  const without = rules.filter((rule) => !allowsUniqueCharacters(rule)).map((rule) => rule.label);
+  if (rules.length > 0 && without.length === rules.length) {
+    return 'Not available in the modes of this rotation.';
+  }
+
+  const hint = 'One player on each team plays a character such as Meryl, Raiden or Vamp.';
+  return without.length === 0 ? hint : `${hint} Not in ${without.join(', ')}.`;
+}
 
 /**
  * The settings of the room itself rather than of a mode: what it is called, who
@@ -45,11 +55,14 @@ const RoomToggles: { name: string; label: string; hint: string }[] = [
  * shown while the level limit is on, since it does nothing otherwise.
  */
 export function RoomSettingsPanel({
+  rules,
   values,
   defaults,
   ranges,
   onChange,
 }: {
+  /** The modes the rotation plays. */
+  rules: RuleDescription[];
   values: Record<string, unknown>;
   defaults: Record<string, unknown>;
   ranges: Record<string, SettingRange>;
@@ -71,6 +84,8 @@ export function RoomSettingsPanel({
   const botMode = values.botsEnemyTeamOnly === true ? 'ENEMY' : 'BOTH';
   const botDifficulty = (value: unknown) => BotDifficulties.find((option) => option.value === String(value));
   const stance = HostStances.find((option) => option.value === defaults.hostStance)?.label ?? null;
+
+  const offersUniqueCharacters = rules.length === 0 || rules.some(allowsUniqueCharacters);
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">
@@ -291,6 +306,21 @@ export function RoomSettingsPanel({
             </SettingRow>
           ) : null,
         )}
+
+        {typeof values.uniqueCharacters === 'boolean' ? (
+          <SettingRow
+            label="Unique characters"
+            hint={uniqueCharactersHint(rules)}
+            changedFrom={changedFlag('uniqueCharacters')}
+          >
+            <SwitchField
+              label="Unique characters"
+              checked={values.uniqueCharacters === true && offersUniqueCharacters}
+              disabled={!offersUniqueCharacters}
+              onChange={(checked) => onChange('uniqueCharacters', checked)}
+            />
+          </SettingRow>
+        ) : null}
 
         <SettingRow
           label="Assign teams automatically"

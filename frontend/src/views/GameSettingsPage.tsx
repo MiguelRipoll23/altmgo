@@ -251,7 +251,7 @@ export function GameSettingsPage({ identifier }: { identifier: string }) {
         </TabsList>
 
         <TabsContent value="room">
-          <RoomSettingsPanel values={draft.values} defaults={server.defaults} ranges={ranges} onChange={setValue} />
+          <RoomSettingsPanel rules={rules} values={draft.values} defaults={server.defaults} ranges={ranges} onChange={setValue} />
         </TabsContent>
 
         <TabsContent value="rotation" className="space-y-3">
