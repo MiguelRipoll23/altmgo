@@ -5,9 +5,10 @@ import {
   Maps,
   MaximumRounds,
   MinimumRounds,
-  RoundOptions,
   Rules,
   findRule,
+  roundOptionsFor,
+  withOfferedOption,
   type RotationRound,
 } from '../../lib/dedicatedSettings';
 import { Button } from '../ui/button';
@@ -44,7 +45,7 @@ export function RotationEditor({
     // A new round repeats the last one, which is the round a player most often
     // wants again, and is always a mode and map the server already accepts.
     const last: RotationRound = rounds[rounds.length - 1] ?? { rule: 'TDM', map: Maps[0] ?? '', option: 'NORMAL' };
-    onChange([...rounds, { ...last }]);
+    onChange([...rounds, withOfferedOption({ ...last })]);
   }
 
   return (
@@ -75,7 +76,7 @@ export function RotationEditor({
                 value={findRule(round.rule)?.code ?? round.rule}
                 options={ruleOptions}
                 className="sm:w-full"
-                onChange={(rule) => update(index, { rule })}
+                onChange={(rule) => update(index, withOfferedOption({ ...round, rule }))}
               />
               <span className="sm:hidden" />
               <ChoiceField
@@ -89,7 +90,7 @@ export function RotationEditor({
               <ChoiceField
                 label={`Round ${index + 1} option`}
                 value={round.option}
-                options={RoundOptions}
+                options={roundOptionsFor(round)}
                 className="sm:w-full"
                 onChange={(option) => update(index, { option })}
               />

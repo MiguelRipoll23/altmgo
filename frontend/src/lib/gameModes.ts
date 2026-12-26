@@ -9,25 +9,12 @@
  * table here would name the wrong rule on most of the cards while still
  * looking right.
  *
- * The eight here are the live-confirmed ones. They are settled in
- * `mgo2-server`'s own notes rather than inferred: a game was created per mode in
- * a known order and the rule byte read off the client's own host settings
- * (`0x4310`) — DM 0, TDM 1, Rescue 2, Capture 3, Sneaking 4, Base 5, Bomb 6,
- * Team Sneaking 7. Bomb was never emitted by the scoring table, which is why it
- * is absent from that list, but it is named in the same sources as the others.
- *
- * The rest of the numbers are deliberately not named. The client carries strings
- * for Stealth Deathmatch, Interval, Solo Capture and Race, and the public site
- * lists eleven mode names, but the disc's own lobby string set enumerates
- * exactly the eight above and the scoring table's rows 6, 8, 9 and 10 are never
- * emitted — so the numbering of the remaining names is not something the
- * research established. Rule 11 is accepted by the automatch queue, which makes
- * it real, and it is still unnamed here. Guessing the remaining four from the
- * order a list happens to appear in would put plausible words on cards that are
- * wrong, which is the one failure this table exists to prevent.
+ * The numbers are the ones `mgo2-server` writes in a rotation (`MatchRuleUtils`)
+ * and the names are the client's own, from its lobby strings. Numbers 8 to 11 and
+ * 14 are left out: no room is hosted on them.
  *
  * A number outside the table is not an error. It is a rule this build has never
- * heard of, and it reads as `Mode 12` rather than as nothing.
+ * heard of, and it reads as `Mode 14` rather than as nothing.
  */
 
 /**
@@ -48,13 +35,17 @@ const RuleNames: Record<number, string> = {
   5: 'Base Mission',
   6: 'Bomb Mission',
   7: 'Team Sneaking',
+  12: 'Stealth Deathmatch',
+  13: 'Interval',
+  15: 'Solo Capture',
+  16: 'Race Mission',
 };
 
 /**
  * What a room playing this rule is called, or a numbered fallback.
  *
  * The fallback keeps the number visible rather than hiding it, because an
- * unnamed rule is still a rule a reader can ask the host about, and `Mode 12` is
+ * unnamed rule is still a rule a reader can ask the host about, and `Mode 14` is
  * something to say out loud where a blank is not.
  */
 export function ruleName(rule: number): string {

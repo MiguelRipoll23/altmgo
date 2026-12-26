@@ -8,8 +8,8 @@ export const BlueSide = 0;
 export const RedSide = 1;
 export const OrangeSide = 2;
 
-/** Deathmatch is every player for themselves, so its roster has no sides. */
-const FreeForAllRules = new Set([0]);
+/** Deathmatch and Stealth Deathmatch are every player for themselves, so their rosters have no sides. */
+const FreeForAllRules = new Set([0, 12]);
 
 export function isTeamRule(rule: number): boolean {
   return !FreeForAllRules.has(rule);

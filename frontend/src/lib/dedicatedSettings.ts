@@ -62,7 +62,7 @@ export const Rules: RuleDescription[] = [
   { code: 'BOMB', label: 'Bomb Mission', bank: { time: 13, rounds: 14 }, settings: [], offered: true },
   { code: 'TSNE', label: 'Team Sneaking', bank: { time: 15, rounds: 16 }, settings: [], offered: true },
   { code: 'SDM', label: 'Stealth Deathmatch', bank: {}, settings: ['stealthDeathmatchRounds'], offered: true },
-  { code: 'SCAP', label: 'Sneaking Capture', bank: {}, settings: ['sneakingCaptureRounds'], offered: true },
+  { code: 'SCAP', label: 'Solo Capture', bank: {}, settings: ['sneakingCaptureRounds'], offered: true },
   { code: 'RACE', label: 'Race Mission', bank: {}, settings: ['raceRounds', 'checkpoints'], offered: true },
   { code: 'INTERVAL', label: 'Interval', bank: {}, settings: [], offered: false },
 ];
@@ -85,6 +85,26 @@ export const HostStances: { value: number; label: string }[] = [
 export function findRule(code: string): RuleDescription | undefined {
   const wanted = code.trim().toUpperCase();
   return Rules.find((rule) => rule.code === wanted);
+}
+
+/** The options the game's Create Game screen offers for the rules that do not have all of them. */
+const LimitedOptions: Record<string, RoundOption[]> = {
+  SNE: ['NORMAL', 'HEADSHOTS'],
+  INTERVAL: ['NORMAL'],
+};
+
+function isOptionOffered(rule: string, option: RoundOption): boolean {
+  return LimitedOptions[findRule(rule)?.code ?? rule]?.includes(option) ?? true;
+}
+
+/** The options a round can choose: the ones its rule offers, which are all the game server accepts. */
+export function roundOptionsFor(round: RotationRound): typeof RoundOptions {
+  return RoundOptions.filter(({ value }) => isOptionOffered(round.rule, value));
+}
+
+/** The round with its option set back to normal when its rule does not offer it. */
+export function withOfferedOption(round: RotationRound): RotationRound {
+  return isOptionOffered(round.rule, round.option) ? round : { ...round, option: 'NORMAL' };
 }
 
 /** The map a name names, matched without case; anything else is kept as written. */
