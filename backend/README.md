@@ -26,8 +26,6 @@ itself.
 | `GET` | `/api/server/pulse` | players online and total games, for the public front door |
 | `GET` | `/api/games` | the game rooms that are up right now |
 | `GET` | `/api/games/:id` | one current game, its stored settings and live roster |
-| `POST` | `/api/games/:id/live/ticket` | a one-minute ticket that opens this game's stream and nothing else |
-| `GET` | `/api/games/:id/live?ticket=…` | a dedicated server's game as it happens, as server-sent events; 409 for any other game |
 | `GET` | `/api/lobbies` | the gameplay lobbies the server is serving |
 | `GET` | `/api/clans` | the clan directory, filtered and ordered |
 | `GET` | `/api/clans/:id` | one clan: its notice, roster and waiting applications |
@@ -42,7 +40,7 @@ itself.
 | `GET` | `/api/rankings/clans` | a window of a clan board |
 
 Everything wants `Authorization: Bearer <token>` from `/api/auth/login` except the two `/api/auth`
-routes, the pulse, and the live stream, which wants its ticket.
+routes and the pulse.
 
 ## Layout
 
@@ -64,16 +62,9 @@ routes, the pulse, and the live stream, which wants its ticket.
 | `src/rankingsQueries.ts` | the five player boards and the three clan boards |
 | `src/clanQueries.ts` | the clan directory, one clan's roster, and its emblem |
 | `src/clanEmblem.ts` | the game's 768-byte emblem format: decode, and a PNG writer for the result |
-| `src/liveGame/` | the live view: the UDP connection to a gameplay server, and the room read from its records |
 | `src/routes/` | one file per group of routes |
 
 ## Notes worth keeping
-
-- **The live view is a UDP client of the gameplay server.** It joins the way a console does, but as an
-  external spectator, so it takes no place and no player sees it. One connection per game server is
-  shared by everybody watching, and closed when the last one leaves. It proves itself with
-  `MGO2_SERVICE_KEY`. The server's address is the private one its host registered, then the public one;
-  `GAMEPLAY_SERVER_HOST` replaces the host part when neither can be reached from here.
 
 - **The driver follows the URL.** A `*.neon.tech` URL uses Neon's HTTP driver; any other Postgres URL
   uses node-postgres, which is what the container deployment uses to read the game's own database in

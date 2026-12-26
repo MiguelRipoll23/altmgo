@@ -47,51 +47,12 @@ export function issueSessionToken(accountIdentifier: number, accountName: string
   );
 }
 
-/** Seconds a live ticket is good for: long enough to open a stream with, and no longer. */
-const LiveTicketSeconds = 60;
-
-/** What a live ticket is for, which is what keeps it from being taken for a session. */
-const LiveTicketUse = 'live';
-
-/**
- * Issues the ticket a browser opens one game's live stream with.
- *
- * A stream runs straight from this backend to the page, so the page is given
- * something that opens that one stream for a minute and nothing else.
- */
-export function issueLiveTicket(accountIdentifier: number, gameIdentifier: number): Promise<string> {
-  const expiresAt = Math.floor(Date.now() / 1000) + LiveTicketSeconds;
-
-  return sign(
-    { sub: String(accountIdentifier), use: LiveTicketUse, game: gameIdentifier, exp: expiresAt },
-    readEnvironment().jwtSecret,
-    SessionAlgorithm,
-  );
-}
-
 /** Reads the bearer token off a request. */
 function readBearerToken(context: Context): string | undefined {
   const header = context.req.header('authorization');
 
   return header?.toLowerCase().startsWith('bearer ') ? header.slice('bearer '.length).trim() : undefined;
 }
-
-/** Rejects a stream request that carries no ticket for the game it names. */
-export const requireLiveTicket: MiddlewareHandler<AppBindings> = async (context, next) => {
-  const token = readBearerToken(context);
-
-  try {
-    const payload = await verify(token ?? '', readEnvironment().jwtSecret, SessionAlgorithm);
-
-    if (payload.use !== LiveTicketUse || payload.game !== Number(context.req.param('identifier'))) {
-      return context.json({ error: 'That ticket is not for this game.' }, 403);
-    }
-  } catch {
-    return context.json({ error: 'The live view has to be opened from the game page.' }, 401);
-  }
-
-  await next();
-};
 
 /** Rejects a request that carries no valid token, and records who sent it. */
 export const requireAccount: MiddlewareHandler<AppBindings> = async (context, next) => {
@@ -105,7 +66,7 @@ export const requireAccount: MiddlewareHandler<AppBindings> = async (context, ne
     const payload = await verify(token, readEnvironment().jwtSecret, SessionAlgorithm);
     const identifier = Number(payload.sub);
 
-    if (payload.use !== undefined || !Number.isInteger(identifier) || identifier <= 0) {
+    if (!Number.isInteger(identifier) || identifier <= 0) {
       return context.json({ error: 'Sign in to continue.' }, 401);
     }
 

@@ -13,8 +13,9 @@ One repository, two deployments:
 
 The site is on Vercel and the API is a TLS container in the cluster, reached at
 `https://altmgo.duckdns.org:10000`. The browser calls the backend directly and sends its session
-token in the `Authorization` header. The live view's stream goes to the backend directly too, with
-a one-minute ticket for that one game. The address the site publishes is the one the browser reads from a service outside the network,
+token in the `Authorization` header.
+
+The address the site publishes is the one the browser reads from a service outside the network,
 so a host on the tailnet publishes the address their console is reachable at rather than the tailnet
 address no console outside it can join.
 

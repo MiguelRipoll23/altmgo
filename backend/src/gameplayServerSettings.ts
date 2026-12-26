@@ -76,20 +76,6 @@ export function listGameplayServerSettings(): Promise<GameApiReply> {
 }
 
 /**
- * Whether a character is one of this game's own dedicated servers, rather than a
- * player whose console is hosting with the dedicated setting on.
- */
-export async function isGameplayServer(characterName: string): Promise<boolean> {
-  const { status, body } = await listGameplayServerSettings();
-
-  if (status !== 200) {
-    throw new Error(`The game server answered ${status} for its dedicated servers.`);
-  }
-
-  return (body as GameplayServerSettingsList).servers.some((server) => server.characterName === characterName);
-}
-
-/**
  * Saves a player's change to a dedicated server's settings. The game API sends
  * the restart notice and restarts the server.
  */
