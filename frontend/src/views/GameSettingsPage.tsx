@@ -18,6 +18,7 @@ import {
   formatRotation,
   formatTimerBank,
   parseRotation,
+  withOfferedOption,
   parseTimerBank,
   rotationProblem,
   rulesInRotation,
@@ -60,10 +61,14 @@ function bankOf(values: Record<string, unknown>, defaults: Record<string, unknow
   );
 }
 
-/** The draft a server's stored settings open as. */
+/**
+ * The draft a server's stored settings open as. A stored round whose option its rule
+ * does not offer opens without it, as a change to save: the game server refuses it.
+ */
 function draftOf(server: DedicatedServer): Draft {
   const values = { ...server.defaults, ...server.overrides };
-  return { values, rounds: parseRotation(String(values.rotation ?? '')), bank: bankOf(values, server.defaults) };
+  const rounds = parseRotation(String(values.rotation ?? '')).map(withOfferedOption);
+  return { values, rounds, bank: bankOf(values, server.defaults) };
 }
 
 /** The draft written back as the settings the game server stores. */

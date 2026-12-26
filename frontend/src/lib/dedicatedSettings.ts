@@ -97,12 +97,9 @@ function isOptionOffered(rule: string, option: RoundOption): boolean {
   return LimitedOptions[findRule(rule)?.code ?? rule]?.includes(option) ?? true;
 }
 
-/**
- * The options a round can choose. One its rule does not offer stays choosable while
- * the round has it, so loading a rotation never rewrites it.
- */
+/** The options a round can choose: the ones its rule offers, which are all the game server accepts. */
 export function roundOptionsFor(round: RotationRound): typeof RoundOptions {
-  return RoundOptions.filter(({ value }) => value === round.option || isOptionOffered(round.rule, value));
+  return RoundOptions.filter(({ value }) => isOptionOffered(round.rule, value));
 }
 
 /** The round with its option set back to normal when its rule does not offer it. */
