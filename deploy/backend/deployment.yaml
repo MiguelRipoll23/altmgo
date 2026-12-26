@@ -16,8 +16,8 @@
 #   DATABASE_URL  a standard postgresql:// URL (the game's Postgres)
 #   JWT_SECRET    a value of this site's own, e.g. `openssl rand -hex 32`
 #   MGO2_SERVICE_KEY  the game HTTP API's WEB_SERVICE_KEY, which the dedicated
-#                     server settings page and the live view need; optional, both
-#                     fail without it
+#                     server settings page needs; optional, that page fails
+#                     without it
 # Create it before applying, for example:
 #   kubectl -n altmgo create secret generic altmgo-secrets \
 #     --from-literal=DATABASE_URL='postgresql://user:password@mgo2-postgres:5432/mgo2' \

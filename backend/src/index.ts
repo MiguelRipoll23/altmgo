@@ -9,7 +9,6 @@ import { addressRoutes } from './routes/addressRoutes.js';
 import { clanRoutes } from './routes/clanRoutes.js';
 import { dashboardRoutes } from './routes/dashboardRoutes.js';
 import { gameplayServerRoutes } from './routes/gameplayServerRoutes.js';
-import { liveGameRoutes } from './routes/liveGameRoutes.js';
 import { serverPulseRoutes } from './routes/serverPulse.js';
 
 /**
@@ -32,10 +31,9 @@ const app = new Hono<AppBindings>();
 
 app.use('*', logger());
 
-// The site's own server makes every call but one: the live view's stream, which a browser
-// opens here directly and across origins. Nothing here is authenticated by a cookie, so
-// the browser's credential rules do not apply; the origins are listed so only the site
-// itself may read the responses.
+// The browser calls this app directly and across origins. Nothing here is authenticated by
+// a cookie, so the browser's credential rules do not apply; the origins are listed so only
+// the site itself may read the responses.
 app.use(
   '/api/*',
   cors({
@@ -54,7 +52,6 @@ app.route('/api', addressRoutes);
 app.route('/api', clanRoutes);
 app.route('/api', dashboardRoutes);
 app.route('/api', gameplayServerRoutes);
-app.route('/api', liveGameRoutes);
 app.route('/api/server', serverPulseRoutes);
 
 app.notFound((context) => context.json({ error: 'Not found.' }, 404));

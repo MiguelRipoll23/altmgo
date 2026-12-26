@@ -110,13 +110,6 @@ The Deployment reads a Secret named `altmgo-secrets` with two keys:
   The dedicated server settings page calls the game API with it; without it that
   page reports that changes are not accepted. `MGO2_API_URL` overrides the API's
   address, which defaults to `http://mgo2-http.mgo2.svc.cluster.local`.
-  The live view of a dedicated server's game signs in to the gameplay server
-  with the same key.
-
-The live view also needs UDP from this pod to the gameplay servers' ports. It
-uses the address each server registered; set `GAMEPLAY_SERVER_HOST` on the
-Deployment if the pod cannot reach that one.
-
 ```sh
 kubectl -n altmgo create secret generic altmgo-secrets \
   --from-literal=DATABASE_URL='postgresql://user:password@mgo2-postgres.mgo2.svc.cluster.local:5432/mgo2' \

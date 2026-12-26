@@ -9,9 +9,6 @@ directly to the backend with the token in the `Authorization` header. `src/proxy
 without the cookie to the front door, and the front door sends a browser with one to the overview
 before it renders anything. Signed-in pages read their data in the browser.
 
-The live view's stream also goes to the backend directly and stays open for as long as somebody
-watches; it carries a one-minute ticket for that game and not the token.
-
 ## Pages
 
 | path | what it is |
