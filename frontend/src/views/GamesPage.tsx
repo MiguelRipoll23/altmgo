@@ -529,7 +529,7 @@ export function GamesPage() {
               </Button>
             </DialogTrigger>
 
-            <DialogContent>
+            <DialogContent className="border-t-2 border-t-mgo-teal/70 bg-[linear-gradient(180deg,rgba(111,203,194,0.055),transparent_8rem),var(--card)] sm:border-t-2">
               <DialogHeader>
                 <DialogTitle>Filters</DialogTitle>
                 <DialogDescription>
@@ -540,8 +540,8 @@ export function GamesPage() {
               {/* The search field, with its label above it rather than beside it
                   like the dropdowns': it is the one control here a reader types
                   into, and a typed field wants the full width of the frame. */}
-              <label className="flex flex-col gap-1.5">
-                <span className="text-base text-muted-foreground">Search</span>
+              <label className="flex flex-col gap-1.5 border border-border/80 bg-black/20 p-3">
+                <span className="mgo-label text-xs">Search</span>
                 <span className="relative">
                   <Search
                     className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
@@ -551,12 +551,12 @@ export function GamesPage() {
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
                     placeholder="Game or host name"
-                    className="pl-9"
+                    className="border-border/80 bg-background/70 pl-9"
                   />
                 </span>
               </label>
 
-              <div className="flex flex-col gap-3">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <FilterSelect label="Lobby" value={lobby} options={lobbyOptions} onChange={setLobby} />
                 <FilterSelect label="Access" value={access} options={AccessOptions} onChange={setAccess} />
                 <FilterSelect label="Map" value={map} options={MapOptions} onChange={setMap} />
@@ -676,10 +676,16 @@ function FilterSelect({
   onChange: (value: string) => void;
 }) {
   return (
-    <div className="flex items-center gap-2">
-      <span className="w-16 shrink-0 text-base text-muted-foreground">{label}</span>
+    <div className="flex min-w-0 items-center gap-2 border border-border/70 bg-black/20 px-2.5 py-2">
+      <span className="mgo-label w-14 shrink-0 text-[0.68rem]">{label}</span>
       <Select value={value} onValueChange={onChange}>
-        <SelectTrigger className="w-full" aria-label={label}>
+        <SelectTrigger
+          className={cn(
+            'h-10 min-w-0 border-border/80 bg-background/75',
+            value !== AnyValue && 'border-mgo-orange/65 bg-mgo-orange/10 text-foreground',
+          )}
+          aria-label={label}
+        >
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
