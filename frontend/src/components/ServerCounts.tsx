@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { Gamepad2, Users } from 'lucide-react';
+import { Gamepad2, RefreshCw, Users } from 'lucide-react';
 import { formatNumber } from './DataDisplay';
 import { useApiResource } from './useApiResource';
 
@@ -36,6 +36,19 @@ export function ServerCounts() {
         <Count icon={Users} label="Players online" value={data?.connectedPlayers} />
         <Count icon={Gamepad2} label="Games" value={data?.totalGames} />
       </dl>
+      <div className="ml-auto flex items-center gap-2 border-l border-white/10 px-4 text-xs text-muted-foreground">
+        <span className="size-1.5 rounded-full bg-success" aria-hidden="true" />
+        <span className="hidden sm:inline">Live · 30s refresh</span>
+        <button
+          type="button"
+          onClick={reload}
+          className="ml-1 inline-flex size-8 items-center justify-center text-muted-foreground transition hover:bg-white/10 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          aria-label="Refresh server counts"
+          title="Refresh server counts"
+        >
+          <RefreshCw className="size-4" aria-hidden="true" />
+        </button>
+      </div>
     </div>
   );
 }
