@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect } from 'react';
-import { Gamepad2, RefreshCw, Users } from 'lucide-react';
 import { formatNumber } from './DataDisplay';
 import { useApiResource } from './useApiResource';
 
@@ -32,41 +31,25 @@ export function ServerCounts() {
 
   return (
     <div className="flex min-w-0 flex-1 items-stretch">
-      <dl className="flex min-w-0 items-center gap-5 px-4">
-        <Count icon={Users} label="Players online" value={data?.connectedPlayers} />
-        <Count icon={Gamepad2} label="Games" value={data?.totalGames} />
+      <dl className="grid flex-1 grid-cols-2 divide-x divide-white/10">
+        <Count label="Players online" value={data?.connectedPlayers} />
+        <Count label="Games" value={data?.totalGames} />
       </dl>
-      <div className="ml-auto flex items-center gap-2 border-l border-white/10 px-4 text-xs text-muted-foreground">
-        <span className="size-1.5 rounded-full bg-success" aria-hidden="true" />
-        <span className="hidden sm:inline">Live · 30s refresh</span>
-        <button
-          type="button"
-          onClick={reload}
-          className="ml-1 inline-flex size-8 items-center justify-center text-muted-foreground transition hover:bg-white/10 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          aria-label="Refresh server counts"
-          title="Refresh server counts"
-        >
-          <RefreshCw className="size-4" aria-hidden="true" />
-        </button>
-      </div>
     </div>
   );
 }
 
 function Count({
-  icon: Icon,
   label,
   value,
 }: {
-  icon: typeof Users;
   label: string;
   value: number | undefined;
 }) {
   return (
-    <div className="flex min-w-0 items-center gap-2 py-1.5">
-      <Icon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+    <div className="flex min-w-0 items-center justify-between gap-3 px-4 py-1.5">
       <dt className="mgo-label truncate text-[11px] sm:text-xs">{label}</dt>
-      <dd className="font-display text-xl font-extrabold leading-none tabular-nums text-white sm:text-2xl">
+      <dd className="font-display text-2xl font-extrabold leading-none tabular-nums text-white">
         {value === undefined ? '—' : formatNumber(value)}
       </dd>
     </div>
