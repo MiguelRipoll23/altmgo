@@ -228,10 +228,6 @@
   text-shadow: none;
 }
 
-.mgo-sidebar > header {
-  border-bottom: 1px solid rgba(111, 203, 194, 0.16);
-}
-
 /*
  * The menu itself has no fill of its own: the sidebar behind it is already the
  * orange glass the options are listed on.
