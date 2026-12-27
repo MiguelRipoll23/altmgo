@@ -51,7 +51,7 @@ spec:
         - name: ghcr-pull
       containers:
         - name: altmgo-backend
-          image: ghcr.io/miguelripoll23/altmgo-backend:sha-e78891a89355d9f8475d5a4acdadc6faaad4c594
+          image: ghcr.io/miguelripoll23/altmgo-backend:sha-5bc46d3571650cd88ad30fc7912cdf5170eebf5c
           imagePullPolicy: IfNotPresent
           ports:
             - name: https
