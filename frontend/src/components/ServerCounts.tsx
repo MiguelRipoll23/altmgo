@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { Gamepad2, Users } from 'lucide-react';
 import { formatNumber } from './DataDisplay';
 import { useApiResource } from './useApiResource';
 
@@ -31,19 +32,28 @@ export function ServerCounts() {
 
   return (
     <div className="flex min-w-0 flex-1 items-stretch">
-      <dl className="grid flex-1 grid-cols-2 divide-x divide-white/10">
-        <Count label="Players online" value={data?.connectedPlayers} />
-        <Count label="Games" value={data?.totalGames} />
+      <dl className="flex min-w-0 items-center gap-5 px-4">
+        <Count icon={Users} label="Players online" value={data?.connectedPlayers} />
+        <Count icon={Gamepad2} label="Games" value={data?.totalGames} />
       </dl>
     </div>
   );
 }
 
-function Count({ label, value }: { label: string; value: number | undefined }) {
+function Count({
+  icon: Icon,
+  label,
+  value,
+}: {
+  icon: typeof Users;
+  label: string;
+  value: number | undefined;
+}) {
   return (
-    <div className="relative flex min-w-0 items-center justify-between gap-3 px-4 py-1.5 before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:bg-mgo-teal/70">
+    <div className="flex min-w-0 items-center gap-2 py-1.5">
+      <Icon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
       <dt className="mgo-label truncate text-[11px] sm:text-xs">{label}</dt>
-      <dd className="font-display text-2xl font-extrabold leading-none tabular-nums text-white">
+      <dd className="font-display text-xl font-extrabold leading-none tabular-nums text-white sm:text-2xl">
         {value === undefined ? '—' : formatNumber(value)}
       </dd>
     </div>
