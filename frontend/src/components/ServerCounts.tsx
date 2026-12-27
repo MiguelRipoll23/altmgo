@@ -31,7 +31,7 @@ export function ServerCounts() {
 
   return (
     <div className="flex min-w-0 flex-1 items-stretch">
-      <dl className="grid flex-1 grid-cols-2 divide-x divide-white/10">
+      <dl className="grid flex-1 grid-cols-2 gap-2 px-2 py-2 sm:gap-3 sm:px-4">
         <Count label="Players online" value={data?.connectedPlayers} />
         <Count label="Games" value={data?.totalGames} />
       </dl>
@@ -41,11 +41,14 @@ export function ServerCounts() {
 
 function Count({ label, value }: { label: string; value: number | undefined }) {
   return (
-    <div className="flex min-w-0 items-center justify-between gap-3 px-4 py-1.5">
-      <dt className="mgo-label truncate text-[11px] sm:text-xs">{label}</dt>
-      <dd className="font-display text-2xl font-extrabold leading-none tabular-nums text-white">
-        {value === undefined ? '—' : formatNumber(value)}
-      </dd>
+    <div className="flex min-w-0 items-center gap-2 border border-border/70 bg-white/[0.035] px-3 py-2 sm:gap-3 sm:px-4">
+      <span aria-hidden="true" className="h-7 w-0.5 shrink-0 bg-mgo-teal/70" />
+      <div className="min-w-0 flex-1">
+        <dt className="mgo-label truncate text-[10px] leading-tight sm:text-xs">{label}</dt>
+        <dd className="mt-0.5 font-display text-xl font-extrabold leading-none tabular-nums text-white sm:text-2xl">
+          {value === undefined ? '—' : formatNumber(value)}
+        </dd>
+      </div>
     </div>
   );
 }

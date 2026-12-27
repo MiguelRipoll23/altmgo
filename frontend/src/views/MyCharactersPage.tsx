@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronRight, Clock3, Trophy, Users } from 'lucide-react';
+import { Clock3, Trophy, Users } from 'lucide-react';
 import Link from 'next/link';
 import { SectionHeading, formatDate, formatNumber } from '../components/DataDisplay';
 import { CharacterAddressEditor } from '../components/CharacterAddressEditor';
@@ -212,13 +212,6 @@ export function MyCharactersPage() {
                       : `Last seen ${formatDate(character.lastSeenAt)}`}
                   </span>
 
-                  <span className="ml-auto flex items-center gap-1 font-medium text-mgo-teal transition-colors group-hover:text-mgo-orange">
-                    Stats
-                    <ChevronRight
-                      className="size-4 transition-transform group-hover:translate-x-0.5"
-                      aria-hidden="true"
-                    />
-                  </span>
                 </div>
               </Link>
 
