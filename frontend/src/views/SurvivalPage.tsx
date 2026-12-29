@@ -1,6 +1,8 @@
 'use client';
 
-import { LoadingBlock, SectionHeading } from '../components/DataDisplay';
+import { LoadingBlock, SectionHeading, formatNumber } from '../components/DataDisplay';
+import { EventGames, useEventGames } from '../components/game/EventGames';
+import { PageTabs } from '../components/PageTabs';
 import { StatusMessage } from '../components/StatusMessage';
 import { TeamBoard } from '../components/TeamBoard';
 import { useApiResource } from '../components/useApiResource';
@@ -8,20 +10,44 @@ import type { EventTeam } from '../lib/eventTeams';
 
 const RefreshMilliseconds = 10_000;
 
+const basePath = '/dashboard/survival';
+
+/** Which of the two views of Survival is being read. */
+export type SurvivalArea = 'teams' | 'games';
+
 /**
- * The teams on Survival and what each is doing. The event never closes, so its teams are
- * the whole of it, and they are read again while the page is open.
+ * Survival: the teams on it and what each is doing, and the games it is played in. The
+ * event never closes, so both are read again while the page is open.
  */
-export function SurvivalPage() {
+export function SurvivalPage({ area }: { area: SurvivalArea }) {
   const { data, error } = useApiResource<{ teams: EventTeam[] }>('/api/survival', RefreshMilliseconds);
+  const games = useEventGames('survival');
 
   return (
     <div className="space-y-6">
       <SectionHeading title="Survival" />
 
-      {error === null ? null : <StatusMessage kind="error">{error}</StatusMessage>}
+      {error === null || area === 'games' ? null : <StatusMessage kind="error">{error}</StatusMessage>}
 
-      {data === null ? (
+      <PageTabs
+        label="Sections of Survival"
+        tabs={[
+          {
+            to: basePath,
+            label: 'Teams',
+            badge: data === null ? undefined : formatNumber(data.teams.length),
+          },
+          {
+            to: `${basePath}/games`,
+            label: 'Games',
+            badge: games.data === null ? undefined : formatNumber(games.games.length),
+          },
+        ]}
+      />
+
+      {area === 'games' ? (
+        <EventGames event="survival" resource={games} />
+      ) : data === null ? (
         error === null ? (
           <LoadingBlock centered />
         ) : null

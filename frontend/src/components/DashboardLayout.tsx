@@ -57,7 +57,7 @@ const sections: SidebarSection[] = [
   {
     path: '/dashboard/tournament',
     label: 'Tournament',
-    description: 'Follow the tournament: the teams entered, the bracket and the fixtures.',
+    description: 'Follow the tournament: the teams entered, their games, the bracket and the fixtures.',
   },
   {
     path: '/dashboard/rankings',

@@ -12,6 +12,7 @@ import { StatusMessage } from '../components/StatusMessage';
 import type { Game } from '../components/GameCard';
 import { TeamRoster, type RosterBot, type RosterPlayer } from '../components/game/TeamRoster';
 import { characterLevel } from '../lib/game';
+import { gameSection } from '../lib/gameEvents';
 import { ruleName } from '../lib/gameModes';
 import { mapName } from '../lib/maps';
 import { cn } from '../lib/utils';
@@ -186,7 +187,7 @@ export function GameDetailView({
       {error === null ? null : <StatusMessage kind="error">{error}</StatusMessage>}
 
       <div>
-        <p className="mgo-label text-sm">Games · {game.lobbyName ?? 'Lobby'}</p>
+        <p className="mgo-label text-sm">{gameSection(game)} · {game.lobbyName ?? 'Lobby'}</p>
         <div className="mt-1 flex flex-wrap items-center gap-3">
           <h1 className="mgo-title min-w-0 truncate text-3xl sm:text-4xl">{game.name}</h1>
           {game.hasPassword ? (

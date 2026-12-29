@@ -19,6 +19,8 @@ export type Game = {
   hostName: string | null;
   dedicated: boolean;
   lobbyName: string | null;
+  /** The mode the room runs, as the game server numbers lobby types; absent from an older backend. */
+  lobbySubtype?: number;
   players: number;
   maximumPlayers: number;
   /** The rule the room's current round is played on, as the client numbers them. */

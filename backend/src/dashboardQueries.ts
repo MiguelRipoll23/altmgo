@@ -531,7 +531,14 @@ function roomRule(game: GameSummaryRow): number {
 }
 
 /**
- * Every gameplay lobby the server is serving, in the order the client is sent them.
+ * Lobby subtypes of the events, as the game server's `LobbySubtypeConstants` numbers
+ * them: Tournament, Survival and Tournament registration. Their games are read under
+ * their own event rather than on the games page.
+ */
+const EventLobbySubtypes = [3, 4, 10];
+
+/**
+ * Every gameplay lobby the server is serving outside the events, in the order the client is sent them.
  *
  * The order is the row's own id, which is the order the gate hands the list to a
  * client in — so the filter reads the way the game's own lobby-select screen
@@ -554,6 +561,7 @@ export async function listLobbies(): Promise<string[]> {
     select name
     from lobbies
     where type_id = ${GameplayLobbyType}
+      and subtype_id <> all(${EventLobbySubtypes}::int[])
       and updated_at >= now() - ${LobbyStaleSeconds} * interval '1 second'
     order by id
   `;
