@@ -10,9 +10,8 @@ import type { SidebarSection } from './SidebarNav';
  * who the reader plays as, what the server has said to them, who they play with
  * and where, the two event ladders, and where they stand on the boards.
  *
- * Every option is a read of what the game server already holds; nothing here
- * writes. Each carries the line the frame's foot reads out while it is
- * selected, as the game describes the option under its cursor.
+ * Each carries the line the frame's foot reads out while it is selected, as the
+ * game describes the option under its cursor.
  */
 const sections: SidebarSection[] = [
   {
@@ -70,12 +69,20 @@ const sections: SidebarSection[] = [
   },
 ];
 
+/** The option only staff are shown. The backend refuses its routes to everybody else. */
+const adminSection: SidebarSection = {
+  path: '/dashboard/admin',
+  label: 'Admin',
+  description: 'Change the settings that apply to the whole game.',
+  children: [{ path: '/dashboard/admin/global-settings', label: 'Global settings' }],
+};
+
 /** The player dashboard: the lobby menu down the left, the page beside it. */
 export function DashboardLayout({ children }: { children: ReactNode }) {
-  const { data } = useApiResource<{ account: { id: number; displayName: string } }>('/api/account');
+  const { data } = useApiResource<{ account: { id: number; displayName: string; staff?: boolean } }>('/api/account');
 
   return (
-    <DashboardShell sections={sections} accountName={data?.account.displayName ?? null}>
+    <DashboardShell sections={data?.account.staff === true ? [...sections, adminSection] : sections} accountName={data?.account.displayName ?? null}>
       {children}
     </DashboardShell>
   );

@@ -5,6 +5,7 @@ import { allowedOrigins } from './allowedOrigins.js';
 import type { AppBindings } from './authentication.js';
 import { authenticationRoutes } from './routes/authenticationRoutes.js';
 import { characterRoutes } from './routes/characterRoutes.js';
+import { adminRoutes } from './routes/adminRoutes.js';
 import { addressRoutes } from './routes/addressRoutes.js';
 import { clanRoutes } from './routes/clanRoutes.js';
 import { dashboardRoutes } from './routes/dashboardRoutes.js';
@@ -52,6 +53,7 @@ app.route('/api', addressRoutes);
 app.route('/api', clanRoutes);
 app.route('/api', dashboardRoutes);
 app.route('/api', gameplayServerRoutes);
+app.route('/api', adminRoutes);
 app.route('/api/server', serverPulseRoutes);
 
 app.notFound((context) => context.json({ error: 'Not found.' }, 404));
