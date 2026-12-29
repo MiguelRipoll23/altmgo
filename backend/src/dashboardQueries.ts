@@ -40,7 +40,7 @@ export type GameSummaryRow = {
   lobby_name: string | null;
   /** The room's roster as it stands, which counts a dedicated host as a member. */
   members: number;
-  /** The room's own `max_players`, aliased so the shape stays readable. */
+  /** The room's own `max_players`, which counts a dedicated host's seat; `readGames` leaves that seat out. */
   maximum_players: number;
   /**
    * Whether the room's host holds a connection without playing. Asked in SQL from
@@ -310,7 +310,7 @@ export async function findGameDetails(identifier: number): Promise<GameDetails |
         ? null
         : {
             stance: savedSettings.stance,
-            maximumPlayers: savedSettings.maximum_players,
+            maximumPlayers: playerPlaces(savedSettings.maximum_players, savedSettings.dedicated),
             briefingTime: savedSettings.briefing_time,
             dedicated: savedSettings.dedicated,
             nonStat: savedSettings.non_stat,
@@ -421,6 +421,7 @@ async function readGames(identifier?: number): Promise<GameSummary[]> {
 
   return (rows as GameSummaryRow[]).map((game) => ({
     ...game,
+    maximum_players: playerPlaces(game.maximum_players, game.dedicated),
     players: playingCount(game),
     map: roomMap(game),
     rule: roomRule(game),
@@ -451,6 +452,11 @@ function parseRotation(games: string): { rule: number; map: number; flag: number
   } catch {
     return [];
   }
+}
+
+/** The places a room has for players. Its size counts a dedicated host's own seat, which is left out. */
+function playerPlaces(seats: number, dedicated: boolean): number {
+  return dedicated ? Math.max(0, seats - 1) : seats;
 }
 
 /**
