@@ -157,6 +157,7 @@ function describeGame(game: GameSummary) {
     hostName: game.host_name,
     dedicated: game.dedicated,
     lobbyName: game.lobby_name,
+    lobbySubtype: game.lobby_subtype,
     players: game.players,
     maximumPlayers: game.maximum_players,
     rule: game.rule,
@@ -175,7 +176,6 @@ function describeGameDetails(game: GameDetails, bots: GameBotSeat[]) {
     hostIdentifier: game.hostIdentifier,
     lobbyIdentifier: game.lobbyIdentifier,
     currentGame: game.currentGame,
-    lobbySubtype: game.lobbySubtype,
     stance: game.stance,
     createdAt: game.createdAt,
     rotation: game.rotation,
@@ -210,7 +210,7 @@ dashboardRoutes.get('/games/:identifier', requireAccount, async (context) => {
 });
 
 /**
- * Every gameplay lobby the server is serving right now.
+ * Every gameplay lobby the server is serving right now, without the event lobbies.
  *
  * The list the games page builds its lobby filter from, read from the game
  * server's own `lobbies` table rather than from the games on the page: the

@@ -2,6 +2,7 @@
 
 import { Crown, Swords, Trophy } from 'lucide-react';
 import { LoadingBlock, Panel, SectionHeading, formatDate, formatNumber } from '../components/DataDisplay';
+import { EventGames, useEventGames } from '../components/game/EventGames';
 import { PageTabs } from '../components/PageTabs';
 import { StatusMessage } from '../components/StatusMessage';
 import { TeamBoard } from '../components/TeamBoard';
@@ -39,8 +40,8 @@ type Tournament = {
   fixtures: Fixture[];
 };
 
-/** Which of the three views of the tournament is being read. */
-export type TournamentArea = 'teams' | 'bracket' | 'fixtures';
+/** Which of the four views of the tournament is being read. */
+export type TournamentArea = 'teams' | 'games' | 'bracket' | 'fixtures';
 
 const basePath = '/dashboard/tournament';
 
@@ -48,16 +49,17 @@ const basePath = '/dashboard/tournament';
  * The Tournament: the teams entered in it, how the bracket was drawn and what has been
  * played. It is always open, so the section opens on it rather than on a list of events.
  *
- * The three views have an address each, so any of them can be linked to.
+ * The four views have an address each, so any of them can be linked to.
  */
 export function TournamentPage({ area }: { area: TournamentArea }) {
   const { data, error } = useApiResource<Tournament>('/api/tournament', RefreshMilliseconds);
+  const games = useEventGames('tournament');
 
   return (
     <div className="space-y-6">
       <SectionHeading title="Tournament" />
 
-      {error === null ? null : <StatusMessage kind="error">{error}</StatusMessage>}
+      {error === null || area === 'games' ? null : <StatusMessage kind="error">{error}</StatusMessage>}
 
       <PageTabs
         label="Sections of the tournament"
@@ -66,6 +68,11 @@ export function TournamentPage({ area }: { area: TournamentArea }) {
             to: basePath,
             label: 'Teams',
             badge: data === null ? undefined : formatNumber(data.teams.length),
+          },
+          {
+            to: `${basePath}/games`,
+            label: 'Games',
+            badge: games.data === null ? undefined : formatNumber(games.games.length),
           },
           { to: `${basePath}/bracket`, label: 'Bracket' },
           {
@@ -76,7 +83,9 @@ export function TournamentPage({ area }: { area: TournamentArea }) {
         ]}
       />
 
-      {data === null ? (
+      {area === 'games' ? (
+        <EventGames event="tournament" resource={games} />
+      ) : data === null ? (
         error === null ? (
           <LoadingBlock centered />
         ) : null

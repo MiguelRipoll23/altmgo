@@ -21,9 +21,9 @@ before it renders anything. Signed-in pages read their data in the browser.
 | `/dashboard/mail` | redirects to the inbox; the other mailbox is `/dashboard/mail/outbox` |
 | `/dashboard/mail/inbox/:id`, `/dashboard/mail/outbox/:id` | one message, under the mailbox it was opened from |
 | `/dashboard/clans`, `/dashboard/clans/:id` | the clan directory as cards carrying each clan's own emblem, and one clan with its emblem and roster |
-| `/dashboard/games`, `/dashboard/games/:id` | the current games list, and one game with its Red and Blue teams (bots included), rotation and settings |
-| `/dashboard/survival` | the Survival teams, each with its members, record and what it is doing now |
-| `/dashboard/tournament`, `/dashboard/tournament/bracket`, `/dashboard/tournament/fixtures` | the running tournament's teams, its bracket and its fixtures |
+| `/dashboard/games`, `/dashboard/games/:id` | the current games outside the events, with filters kept in the address, and one game with its Red and Blue teams (bots included), rotation and settings |
+| `/dashboard/survival`, `/dashboard/survival/games` | the Survival teams, each with its members, record and what it is doing now, and the Survival games being hosted |
+| `/dashboard/tournament`, `/dashboard/tournament/games`, `/dashboard/tournament/bracket`, `/dashboard/tournament/fixtures` | the running tournament's teams, its games, its bracket and its fixtures |
 | `/dashboard/rankings/players`, `/dashboard/rankings/clans` | the player and clan boards, as two pages |
 | anything else | not found |
 

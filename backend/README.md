@@ -26,7 +26,7 @@ itself.
 | `GET` | `/api/server/pulse` | players online and total games, for the public front door |
 | `GET` | `/api/games` | the game rooms that are up right now |
 | `GET` | `/api/games/:id` | one current game, its stored settings and live roster |
-| `GET` | `/api/lobbies` | the gameplay lobbies the server is serving |
+| `GET` | `/api/lobbies` | the gameplay lobbies the server is serving, without the Survival and Tournament ones |
 | `GET` | `/api/clans` | the clan directory, filtered and ordered |
 | `GET` | `/api/clans/:id` | one clan: its notice, roster and waiting applications |
 | `GET` | `/api/clans/:id/emblem` | one clan's emblem, decoded to a 32×32 PNG; 404 when it has drawn none |
