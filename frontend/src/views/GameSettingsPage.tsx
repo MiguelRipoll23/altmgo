@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowLeft, RotateCcw, Save } from 'lucide-react';
+import { ArrowLeft, RotateCcw, Save, X } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { apiRequest, describeError } from '../api';
@@ -134,7 +134,9 @@ export function GameSettingsPage({ identifier }: { identifier: string }) {
     }
   }, [server]);
 
-  if (game.loading || list.loading) {
+  // Only the first read hides the page: the one after a save keeps it as it is, on the
+  // tab and at the height the reader saved from.
+  if (game.loading || (list.loading && list.data === null)) {
     return <LoadingBlock centered />;
   }
 
@@ -161,8 +163,17 @@ export function GameSettingsPage({ identifier }: { identifier: string }) {
   // A game server that predates the setting does not offer it, and would not keep it.
   const offersWeapons = (list.data?.settings ?? []).some((setting) => setting.name === 'weaponRestrictions');
 
+  // A change ends the last save's notice, which no longer describes what is on the page.
+  const editDraft = (change: (current: Draft) => Draft) => {
+    setOutcome(null);
+    setDraft((current) => (current === null ? current : change(current)));
+  };
+
   const setValue = (name: string, value: unknown) =>
-    setDraft((current) => (current === null ? current : { ...current, values: { ...current.values, [name]: value } }));
+    editDraft((current) => ({ ...current, values: { ...current.values, [name]: value } }));
+
+  // The settings are read back after a save, and the draft opens again on them.
+  const saving = busy || list.loading;
 
   async function save() {
     if (server === null || draft === null) {
@@ -212,7 +223,7 @@ export function GameSettingsPage({ identifier }: { identifier: string }) {
   }
 
   return (
-    <div className="space-y-6 pb-24">
+    <div className="space-y-6 pb-48 sm:pb-40">
       <div className="space-y-2">
         <BackLink href={backHref} />
         <div className="flex flex-wrap items-center gap-3">
@@ -255,7 +266,7 @@ export function GameSettingsPage({ identifier }: { identifier: string }) {
         </TabsContent>
 
         <TabsContent value="rotation" className="space-y-3">
-          <RotationEditor rounds={draft.rounds} onChange={(rounds) => setDraft({ ...draft, rounds })} />
+          <RotationEditor rounds={draft.rounds} onChange={(rounds) => editDraft((current) => ({ ...current, rounds }))} />
           {problem === null ? null : <StatusMessage kind="error">{problem}</StatusMessage>}
         </TabsContent>
 
@@ -268,7 +279,10 @@ export function GameSettingsPage({ identifier }: { identifier: string }) {
             defaults={server.defaults}
             ranges={ranges}
             onBankChange={(index, value) =>
-              setDraft({ ...draft, bank: draft.bank.map((word, position) => (position === index ? value : word)) })
+              editDraft((current) => ({
+                ...current,
+                bank: current.bank.map((word, position) => (position === index ? value : word)),
+              }))
             }
             onValueChange={setValue}
           />
@@ -285,29 +299,46 @@ export function GameSettingsPage({ identifier }: { identifier: string }) {
         ) : null}
       </Tabs>
 
-      {error === null ? null : <StatusMessage kind="error">{error}</StatusMessage>}
-      {outcome === null ? null : <StatusMessage kind="success">{outcome}</StatusMessage>}
-
-      {/* The actions stay in view on a long tab, so a change is never a scroll away from its save. */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 backdrop-blur">
+      {/* The actions and what came of them stay in view on a long tab, so neither the save
+          nor its answer is ever a scroll away. The bar starts where the sidebar ends. */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 backdrop-blur lg:left-72">
+        {error === null && outcome === null ? null : (
+          <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 pt-3">
+            <div className="min-w-0 flex-1">
+              <StatusMessage kind={error === null ? 'success' : 'error'}>{error ?? outcome}</StatusMessage>
+            </div>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label="Dismiss"
+              onClick={() => {
+                setError(null);
+                setOutcome(null);
+              }}
+            >
+              <X aria-hidden="true" />
+            </Button>
+          </div>
+        )}
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-3">
           <p className="mr-auto text-sm text-muted-foreground">
-            {problem !== null ? problem : dirty ? 'Unsaved changes.' : 'No changes.'}
+            {saving ? 'Saving…' : problem !== null ? problem : dirty ? 'Unsaved changes.' : 'No changes.'}
           </p>
           <Button
             type="button"
             variant="ghost"
-            disabled={busy}
-            onClick={() => setDraft({ ...draftOf({ ...server, overrides: {} }) })}
+            disabled={saving}
+            onClick={() => editDraft(() => draftOf({ ...server, overrides: {} }))}
             title="Put every setting back to the deployment's value"
           >
             <RotateCcw aria-hidden="true" />
             Use the defaults
           </Button>
-          <Button type="button" variant="ghost" disabled={busy || !dirty} onClick={() => setDraft(stored)}>
+          <Button type="button" variant="ghost" disabled={saving || !dirty} onClick={() => editDraft(() => stored)}>
             Discard
           </Button>
-          <Button type="button" disabled={busy || !dirty || problem !== null} onClick={() => void save()}>
+          <Button type="button" disabled={saving || !dirty || problem !== null} onClick={() => void save()}>
             <Save aria-hidden="true" />
             Save
           </Button>

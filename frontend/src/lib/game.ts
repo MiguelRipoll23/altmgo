@@ -22,13 +22,13 @@
  * script; these are that script's argument list, read out of the server repo's
  * own notes. The walk counts the entries at or below the experience and returns
  * the count, so a level is the number of thresholds cleared and the length of the
- * table is the ceiling: level 22 at 4,600 experience, and everything above that
+ * table is the ceiling: level 22 at 4,075 experience, and everything above that
  * still 22.
  */
 const LevelThresholds = [
-  125, 250, 375, 500, 650, 800, 950, 1100, 1275, 1450,
-  1625, 1800, 2000, 2200, 2400, 2600, 2850, 3100, 3350, 3600,
-  4100, 4600,
+  125, 250, 375, 500, 650, 800, 950, 1100, 1250, 1400,
+  1550, 1700, 1850, 2000, 2175, 2350, 2525, 2725, 2975, 3275,
+  3625, 4075,
 ];
 
 /** The highest level the table defines. Zero is a real level, not a missing one. */
