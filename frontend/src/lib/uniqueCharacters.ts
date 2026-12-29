@@ -31,6 +31,7 @@ export const UniqueCharacters: UniqueCharacter[] = [
   { value: 6, label: 'Raiden' },
   { value: 9, label: 'Vamp' },
   { value: 10, label: 'Slot 10', added: true },
+  { value: 11, label: 'Slot 11', added: true },
 ];
 
 /** The two teams, each with the setting that holds its character. */
