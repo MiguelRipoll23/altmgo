@@ -25,9 +25,10 @@ before it renders anything. Signed-in pages read their data in the browser.
 | `/dashboard/survival`, `/dashboard/survival/games` | the Survival teams, each with its members, record and what it is doing now, and the Survival games being hosted |
 | `/dashboard/tournament`, `/dashboard/tournament/games`, `/dashboard/tournament/bracket`, `/dashboard/tournament/fixtures` | the running tournament's teams, its games, its bracket and its fixtures |
 | `/dashboard/rankings/players`, `/dashboard/rankings/clans` | the player and clan boards, as two pages |
+| `/dashboard/admin/global-settings` | staff only: the settings of the whole game, such as who can use the Patriot; `/dashboard/admin` redirects here |
 | anything else | not found |
 
-Every one of these reads. There is no control on any page that changes what the server holds, because
+Apart from a dedicated server's settings and the admin pages, every one of these reads, because
 a value written in the browser is a second source of truth for something the game is already the
 source of, and the two disagree the moment the client acts on its own copy.
 

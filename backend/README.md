@@ -38,6 +38,8 @@ itself.
 | `GET` | `/api/mail/:id` | one message, if it is in that account's mailbox |
 | `GET` | `/api/rankings/players` | a window of a player board |
 | `GET` | `/api/rankings/clans` | a window of a clan board |
+| `GET` | `/api/admin/global-settings` | staff only: the settings of the whole game |
+| `PUT` | `/api/admin/global-settings` | staff only: turns some of them on or off, through the game's HTTP API |
 
 Everything wants `Authorization: Bearer <token>` from `/api/auth/login` except the two `/api/auth`
 routes and the pulse.
@@ -50,6 +52,9 @@ routes and the pulse.
 | `src/environment.ts` | the settings, each refused when absent |
 | `src/database.ts` | the database client — Neon's HTTP driver for a Neon URL, node-postgres for any other Postgres — the unique-violation test and the raw-SQL escape hatch |
 | `src/authentication.ts` | password hashing, session tokens, and the one middleware |
+| `src/staff.ts` | the staff roles, and the middleware that admits only them |
+| `src/gameApi.ts` | the calls to the game's HTTP API, and how its refusals are worded |
+| `src/globalSettings.ts` | the settings of the whole game, through that API |
 | `src/accounts.ts` | the `accounts` queries |
 | `src/characters.ts` | the character list for the account's own dashboard |
 | `src/clientAddress.ts` | the address a request arrived from, IPv4 only |
@@ -83,9 +88,10 @@ routes and the pulse.
   stores the public address in a sixteen-byte field, so a v6 address has nowhere to go.
 - **Errors are JSON.** `app.onError` answers with `{ "error": "..." }` so the pages can show the
   reason rather than parsing a Vercel error page. Those messages are written for the player.
-- **There are no roles.** Every route above wants a valid token and nothing else, so there is no
-  `account_roles` read, no per-request permission query, and no name to keep consistent with a
-  login screen's badge. The permission a signed-in account has is the one it made for itself: its
+- **Only the admin routes have roles.** They want a `manager` or `moderator` row in the game's
+  `account_roles`, read on every request so a role that is taken away stops working at once. The game's
+  HTTP API checks the role again before it saves. Every other route wants a valid token and nothing
+  else. The permission a signed-in account has is the one it made for itself: its
   own characters, its own mail, and the server's public state.
 - **A character read names its account in the query.** `findCharacterForAccount` takes the account as
   part of the lookup rather than checking the row afterwards, so somebody else's character is not

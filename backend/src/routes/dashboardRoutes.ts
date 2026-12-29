@@ -20,6 +20,7 @@ import {
 import { listNews, findNews, type NewsRow } from '../newsQueries.js';
 import { findAccountMail, isMailBox, listAccountMail } from '../mailQueries.js';
 import { findAccountById } from '../accounts.js';
+import { isStaff } from '../staff.js';
 import { listGameMembers } from '../gameMembersQueries.js';
 import { readServerFigures } from '../statsQueries.js';
 import { isClanBoard, isPlayerBoard, readClanBoard, readPlayerBoard } from '../rankingsQueries.js';
@@ -95,7 +96,7 @@ dashboardRoutes.get('/account', requireAccount, async (context) => {
   }
 
   return context.json({
-    account: { id: account.id, displayName: account.display_name },
+    account: { id: account.id, displayName: account.display_name, staff: await isStaff(account.id) },
   });
 });
 

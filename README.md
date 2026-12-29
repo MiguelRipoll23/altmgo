@@ -31,13 +31,14 @@ address no console outside it can join.
   of the same moment. Only `type_id = 2` rows are listed: the gate and the account server are
   permanent services nobody plays on. It also shows the public address the signed-in account's most
   recently active character publishes, with a button to re-publish it after a network change.
-- **Every page reads.** There is no control anywhere in the dashboard that changes what the server
-  holds. That is deliberate rather than unfinished: the ladder, the bracket, the rosters, the news and
+- **Almost every page reads.** The controls that change what the server holds are a dedicated
+  server's game settings and the staff's global settings; both go through the game server's own API.
+  For the rest, that is deliberate rather than unfinished: the ladder, the bracket, the rosters, the news and
   the mail are all written by the game and the players, and a browser that could also write them
   would be a second source of truth for each — one the client knows nothing about, and whose next
   read contradicts it.
-- **Every page is open to any signed-in account.** There are no roles, so there is no section that
-  only one person may open and no permission the server has to look up before it can answer. The
+- **Every page but the admin ones is open to any signed-in account.** `/dashboard/admin` is for staff:
+  accounts with a `manager` (administrator) or `moderator` row in the game's `account_roles`. The
   things an account may read about are its own characters and its own mail, and the queries name the
   account in the lookup rather than filtering afterwards, so another account's rows are never found.
 - **The interface is shadcn/ui on Radix, with lucide icons.** The components live in

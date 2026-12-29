@@ -1,4 +1,4 @@
-import { readGameApiSettings } from './environment.js';
+import { callGameApi, type GameApiReply } from './gameApi.js';
 
 /** One setting the game API lets the web change. */
 export type GameplayServerSettingDescription = {
@@ -24,42 +24,6 @@ export type GameplayServerSettingsList = {
   readonly settings: GameplayServerSettingDescription[];
   readonly servers: GameplayServerSettings[];
 };
-
-/** What the game API answered, passed through to the browser as it came. */
-export type GameApiReply = {
-  readonly status: number;
-  readonly body: unknown;
-};
-
-/**
- * Calls one of the game API's `/web` routes with the shared key.
- *
- * The game API cannot read this site's session tokens, so this backend is what
- * vouches for the player: a route checks the session first and names the
- * account in the body it sends here.
- */
-async function callGameApi(path: string, init: RequestInit = {}): Promise<GameApiReply> {
-  const { url, serviceKey } = readGameApiSettings();
-  const response = await fetch(`${url}${path}`, {
-    ...init,
-    headers: {
-      'Content-Type': 'application/json',
-      'X-Service-Key': serviceKey,
-      ...init.headers,
-    },
-    signal: AbortSignal.timeout(10_000),
-  });
-
-  const text = await response.text();
-  let body: unknown = undefined;
-  try {
-    body = text ? JSON.parse(text) : undefined;
-  } catch {
-    body = undefined;
-  }
-
-  return { status: response.status, body };
-}
 
 /**
  * A room with bots records no stats, as on the reference server: bots would hand out
