@@ -2,11 +2,13 @@
 
 import { NewsPanel, NewsReadMore, type NewsItem } from '../components/NewsPanel';
 import { useEffect } from 'react';
-import { LoadingBlock, SectionHeading, formatNumber } from '../components/DataDisplay';
-import { GameCard, type Game } from '../components/GameCard';
+import { LoadingBlock, SectionHeading } from '../components/DataDisplay';
+import { GameGroups } from '../components/game/GameGroups';
+import type { Game } from '../components/GameCard';
 import { StatusMessage } from '../components/StatusMessage';
 import { useApiResource } from '../components/useApiResource';
-import { sortLobbies } from '../lib/lobbies';
+import { gameEvent } from '../lib/gameEvents';
+import { groupByLobby } from '../lib/gameFilters';
 
 /** The one request this page makes, and everything it draws. */
 type Overview = {
@@ -22,9 +24,6 @@ type Overview = {
   totalClans?: number;
   /** The address the account's most recently active character publishes. */
 };
-
-/** The word a game with no lobby named is filed under. */
-const UnnamedLobby = 'Unknown lobby';
 
 /**
  * The page the dashboard opens with: the latest thing the server has said, and
@@ -82,33 +81,8 @@ export function OverviewPage() {
   }, []);
 
   const latest = data?.news[0] ?? null;
-  const games = data?.games ?? [];
-
-  // Only lobbies with a game in them are drawn. The map is keyed by name because
-  // the name is what a reader recognises and the id is a row number from another
-  // table; a game whose lobby the server did not report is filed under a word
-  // rather than dropped, since it is still a game somebody can join and "we could
-  // not read its lobby" is a different fact from "we are hiding it".
-  //
-  // The groups are then ordered by how many people are playing in each and, where
-  // that ties, by when the lobby last saw activity, so the place with the most to
-  // join right now is the one at the top.
-  const groups = new Map<string, Game[]>();
-
-  for (const game of games) {
-    const key = game.lobbyName ?? UnnamedLobby;
-    const group = groups.get(key);
-
-    if (group === undefined) {
-      groups.set(key, [game]);
-    } else {
-      group.push(game);
-    }
-  }
-
-  const orderedGroups = sortLobbies(
-    [...groups.entries()].map(([name, lobbyGames]) => ({ name, games: lobbyGames })),
-  );
+  // Survival and Tournament games are read on their own event's page.
+  const games = (data?.games ?? []).filter((game) => gameEvent(game) === null);
 
   return (
     <div className="space-y-6">
@@ -156,29 +130,7 @@ export function OverviewPage() {
               No game is being hosted right now.
             </p>
           ) : (
-            <div className="space-y-8">
-              {orderedGroups.map((group) => (
-                <section key={group.name} className="space-y-3">
-                  <div className="flex items-baseline gap-2">
-                    <h2 className="text-lg font-extrabold tracking-tight text-foreground">
-                      {group.name}
-                    </h2>
-                    <p className="text-base text-muted-foreground tabular-nums">
-                      {formatNumber(group.games.length)}{' '}
-                      {group.games.length === 1 ? 'game' : 'games'}
-                    </p>
-                  </div>
-
-                  <ul className="flex flex-col gap-3">
-                    {group.games.map((game) => (
-                      <li key={game.id} className="min-w-0">
-                        <GameCard game={game} />
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              ))}
-            </div>
+            <GameGroups groups={groupByLobby(games)} />
           )}
         </>
       )}
