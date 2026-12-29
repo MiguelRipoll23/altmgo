@@ -1,9 +1,10 @@
 'use client';
 
-import { allowsUniqueCharacters, HostStances, type RuleDescription } from '../../lib/dedicatedSettings';
+import { HostStances, type RuleDescription } from '../../lib/dedicatedSettings';
 import type { SettingRange } from './ModeSettingsPanel';
 import { Input } from '../ui/input';
 import { ChoiceField, NumberStepper, SettingRow, SliderField, SwitchField } from './SettingControls';
+import { UniqueCharacterSettings } from './UniqueCharacterSettings';
 
 /** The longest name and description the room list holds. */
 const MaximumNameLength = 16;
@@ -37,17 +38,6 @@ const RoomToggles: { name: string; label: string; hint: string }[] = [
   { name: 'silentMode', label: 'Silent mode', hint: 'Run the room in silent mode.' },
   { name: 'teamsSwitchPositions', label: 'Swap sides between rounds', hint: 'Teams trade spawn sides and objectives after every round of a game.' },
 ];
-
-/** What the unique characters switch does in the modes the rotation plays. */
-function uniqueCharactersHint(rules: RuleDescription[]): string {
-  const without = rules.filter((rule) => !allowsUniqueCharacters(rule)).map((rule) => rule.label);
-  if (rules.length > 0 && without.length === rules.length) {
-    return 'Not available in the modes of this rotation.';
-  }
-
-  const hint = 'One player on each team plays a character such as Meryl, Raiden or Vamp.';
-  return without.length === 0 ? hint : `${hint} Not in ${without.join(', ')}.`;
-}
 
 /**
  * The settings of the room itself rather than of a mode: what it is called, who
@@ -84,8 +74,6 @@ export function RoomSettingsPanel({
   const botMode = values.botsEnemyTeamOnly === true ? 'ENEMY' : 'BOTH';
   const botDifficulty = (value: unknown) => BotDifficulties.find((option) => option.value === String(value));
   const stance = HostStances.find((option) => option.value === defaults.hostStance)?.label ?? null;
-
-  const offersUniqueCharacters = rules.length === 0 || rules.some(allowsUniqueCharacters);
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">
@@ -307,20 +295,7 @@ export function RoomSettingsPanel({
           ) : null,
         )}
 
-        {typeof values.uniqueCharacters === 'boolean' ? (
-          <SettingRow
-            label="Unique characters"
-            hint={uniqueCharactersHint(rules)}
-            changedFrom={changedFlag('uniqueCharacters')}
-          >
-            <SwitchField
-              label="Unique characters"
-              checked={values.uniqueCharacters === true && offersUniqueCharacters}
-              disabled={!offersUniqueCharacters}
-              onChange={(checked) => onChange('uniqueCharacters', checked)}
-            />
-          </SettingRow>
-        ) : null}
+        <UniqueCharacterSettings rules={rules} values={values} defaults={defaults} onChange={onChange} />
 
         <SettingRow
           label="Assign teams automatically"

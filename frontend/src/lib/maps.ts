@@ -28,6 +28,9 @@
  * name for it. Sixteen is absent because the client's table has no sixteen — the
  * numbering steps straight from `Outer Outlet` at fifteen to `Desert Duel` at
  * seventeen, and that gap is not filled in here.
+ *
+ * Twenty-five and up are not the client's: they are maps the patcher adds, and
+ * every player in a room that plays one needs their files.
  */
 const MapNames: Record<number, string> = {
   0: 'None',
@@ -54,6 +57,8 @@ const MapNames: Record<number, string> = {
   22: 'Eastern Europe',
   23: 'Turmoil Town',
   24: 'Nuclear Nival',
+  25: 'Advent Palace',
+  26: 'Port Area',
 };
 
 /** What a map of this number is called, or the word for having none. */
