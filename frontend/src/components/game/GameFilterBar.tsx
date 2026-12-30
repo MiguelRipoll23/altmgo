@@ -34,7 +34,6 @@ export function GameFilterBar({
   games,
   lobbies,
   filters,
-  shown,
   loading,
   onChange,
   onRefresh,
@@ -42,8 +41,6 @@ export function GameFilterBar({
   games: Game[];
   lobbies: string[];
   filters: GameFilters;
-  /** How many games pass the filters. */
-  shown: number;
   loading: boolean;
   onChange: (filters: GameFilters) => void;
   onRefresh: () => void;
@@ -132,13 +129,8 @@ export function GameFilterBar({
         ))}
       </div>
 
-      <div className="flex min-h-8 items-center gap-3">
-        <p className="text-base text-muted-foreground tabular-nums" role="status">
-          {narrowed
-            ? `${formatNumber(shown)} of ${formatNumber(games.length)} games`
-            : `${formatNumber(games.length)} ${games.length === 1 ? 'game' : 'games'}`}
-        </p>
-        {narrowed ? (
+      {narrowed ? (
+        <div className="flex min-h-8 items-center gap-3">
           <Button
             variant="ghost"
             size="sm"
@@ -147,8 +139,8 @@ export function GameFilterBar({
             <X aria-hidden="true" />
             Clear filters
           </Button>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
     </section>
   );
 }

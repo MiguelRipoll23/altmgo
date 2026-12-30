@@ -73,7 +73,6 @@ export function GamesPage() {
             games={games}
             lobbies={lobbies.data?.lobbies ?? []}
             filters={filters}
-            shown={filtered.length}
             loading={loading}
             onChange={setFilters}
             onRefresh={reload}
