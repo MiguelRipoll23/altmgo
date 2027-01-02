@@ -16,7 +16,7 @@ itself.
 
 | method | path | what it does |
 | --- | --- | --- |
-| `POST` | `/api/auth/register` | creates the game's own account row |
+| `POST` | `/api/auth/register` | verifies the JSON `turnstileToken` with Cloudflare before creating the game's account row |
 | `POST` | `/api/auth/login` | returns a bearer token |
 | `GET` | `/api/account` | who the caller is, read from the account row |
 | `GET` | `/api/account/characters` | the signed-in account's characters |

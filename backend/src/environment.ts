@@ -30,6 +30,11 @@ export function readEnvironment(): Environment {
   };
 }
 
+/** The secret used to verify registration challenges with Cloudflare. */
+export function readTurnstileSecret(): string {
+  return readSetting('TURNSTILE_SECRET_KEY');
+}
+
 /** Where the game's HTTP API is, and the key its `/web` routes take. */
 export type GameApiSettings = {
   /** Base URL of the game's HTTP API, without a trailing slash. */

@@ -2,7 +2,7 @@
 
 import { Gamepad2, LogIn, Users, UserPlus } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { FormEvent, ReactNode } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { apiRequest, describeError } from '../api';
 import { detectExternalAddress } from '../externalAddress';
@@ -11,6 +11,7 @@ import { formatNumber } from '../components/DataDisplay';
 import { PageLayout } from '../components/PageLayout';
 import { StatusMessage } from '../components/StatusMessage';
 import type { StatusKind } from '../components/StatusMessage';
+import { TurnstileChallenge } from '../components/TurnstileChallenge';
 import { useApiResource } from '../components/useApiResource';
 import { Button } from '../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
@@ -30,7 +31,7 @@ type RegistrationResponse = {
 };
 
 /** The public front door: a welcome, a live server pulse, and account access. */
-export function HomePage() {
+export function HomePage({ turnstileSiteKey }: { turnstileSiteKey?: string }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [mode, setMode] = useState<AuthMode>('signin');
@@ -38,6 +39,8 @@ export function HomePage() {
   const [password, setPassword] = useState('');
   const [status, setStatus] = useState<{ kind: StatusKind; message: string } | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [challengeAttempt, setChallengeAttempt] = useState(0);
   const pulse = useApiResource<ServerPulse>('/api/server/pulse');
   const [displayedPlayers, setDisplayedPlayers] = useState<number | null>(null);
   const [displayedGames, setDisplayedGames] = useState<number | null>(null);
@@ -76,10 +79,15 @@ export function HomePage() {
 
     setMode(value);
     setStatus(null);
+    setTurnstileToken(null);
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitting || (mode === 'register' && !turnstileToken)) {
+      return;
+    }
+
     setSubmitting(true);
     setStatus(null);
 
@@ -106,7 +114,7 @@ export function HomePage() {
 
       const payload = await apiRequest<RegistrationResponse>('/api/auth/register', {
         method: 'POST',
-        body: { displayName: username.trim(), password },
+        body: { displayName: username.trim(), password, turnstileToken },
       });
 
       setStatus({
@@ -118,7 +126,13 @@ export function HomePage() {
       setMode('signin');
     } catch (error) {
       setStatus({ kind: 'error', message: describeError(error) });
+      if (mode === 'register') {
+        setChallengeAttempt((attempt) => attempt + 1);
+      }
     } finally {
+      if (mode === 'register') {
+        setTurnstileToken(null);
+      }
       setSubmitting(false);
     }
   }
@@ -204,10 +218,21 @@ export function HomePage() {
                   password={password}
                   status={status}
                   submitting={submitting}
+                  verificationPending={!turnstileToken}
                   onUsernameChange={setUsername}
                   onPasswordChange={setPassword}
                   onSubmit={handleSubmit}
-                />
+                >
+                  {turnstileSiteKey ? (
+                    <TurnstileChallenge
+                      key={challengeAttempt}
+                      siteKey={turnstileSiteKey}
+                      onTokenChange={setTurnstileToken}
+                    />
+                  ) : (
+                    <StatusMessage kind="error">Registration verification is unavailable.</StatusMessage>
+                  )}
+                </AuthForm>
               </TabsContent>
             </Tabs>
           </CardContent>
@@ -243,18 +268,22 @@ function AuthForm({
   password,
   status,
   submitting,
+  verificationPending = false,
   onUsernameChange,
   onPasswordChange,
   onSubmit,
+  children,
 }: {
   mode: AuthMode;
   username: string;
   password: string;
   status: { kind: StatusKind; message: string } | null;
   submitting: boolean;
+  verificationPending?: boolean;
   onUsernameChange: (value: string) => void;
   onPasswordChange: (value: string) => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+  children?: ReactNode;
 }) {
   const registering = mode === 'register';
 
@@ -302,7 +331,9 @@ function AuthForm({
         />
       </div>
 
-      <Button type="submit" disabled={submitting} className="w-full" size="lg">
+      {children}
+
+      <Button type="submit" disabled={submitting || verificationPending} className="w-full" size="lg">
         {registering ? <UserPlus /> : <LogIn />}
         {submitting
           ? registering

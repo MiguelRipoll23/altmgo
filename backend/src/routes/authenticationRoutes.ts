@@ -6,6 +6,7 @@ import { createAccount, findAccountByName } from '../accounts.js';
 import { parseDeclaredAddress, readClientAddress } from '../clientAddress.js';
 import { isUniqueViolation } from '../database.js';
 import { publishAccountAddress } from '../publicAddresses.js';
+import { verifyTurnstileToken } from '../turnstile.js';
 
 export const authenticationRoutes = new Hono<AppBindings>();
 
@@ -73,9 +74,24 @@ function declaresAddress(
  * game are the same credentials and neither has to know about the other.
  */
 authenticationRoutes.post('/auth/register', async (context) => {
-  const credentials = readCredentials(await readBody(context));
+  const body = await readBody(context);
+  const credentials = readCredentials(body);
   if ('error' in credentials) {
     return context.json({ error: credentials.error }, 400);
+  }
+
+  const token = body?.turnstileToken;
+  if (typeof token !== 'string' || token.length > 2048 || !token.trim()) {
+    return context.json({ error: 'Complete the verification before creating an account.' }, 400);
+  }
+
+  try {
+    if (!(await verifyTurnstileToken(token))) {
+      return context.json({ error: 'Verification failed or expired. Please try again.' }, 403);
+    }
+  } catch (error) {
+    console.error('Registration verification unavailable', error);
+    return context.json({ error: 'Registration verification is temporarily unavailable.' }, 503);
   }
 
   try {
