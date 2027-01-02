@@ -51,16 +51,18 @@ address no console outside it can join.
 
 ## Environment variables
 
-The Vercel project runs the site and needs no variables; its default API origin is the cluster's
-backend. `NEXT_PUBLIC_API_BASE_URL` is what a local frontend sets to reach a backend on another port.
+The Vercel project's default API origin is the cluster's backend. `NEXT_PUBLIC_API_BASE_URL` is what
+a local frontend sets to reach a backend on another port. `TURNSTILE_SITE_KEY` overrides the public
+sitekey of the registration widget. `altmgo.vercel.app` uses the production sitekey by default.
 
-The `mgo2-web-backend` Deployment reads these from the `mgo2-web-secrets` secret in the `mgo2`
+The `altmgo-backend` Deployment reads these from the `altmgo-secrets` Secret in the `altmgo`
 namespace:
 
 | name | what it is |
 | --- | --- |
 | `DATABASE_URL` | the game's Postgres URL, e.g. `postgresql://user:password@mgo2-postgres:5432/mgo2` |
 | `JWT_SECRET` | signs this site's session tokens |
+| `TURNSTILE_SECRET_KEY` | verifies registration tokens with Cloudflare |
 
 `JWT_SECRET` signs this site's own session tokens, and nothing outside this app verifies them — so it
 does **not** have to be the game server's secret, and a value of its own is better. It is still a real
@@ -72,8 +74,8 @@ the repository.
 ```sh
 pnpm install                  # once, at the root — this is a pnpm workspace
 
-cd backend && cp .env.example .env    # DATABASE_URL, JWT_SECRET
-cd frontend && cp .env.example .env.local   # NEXT_PUBLIC_API_BASE_URL=http://localhost:9090
+(cd backend && cp .env.example .env)        # set DATABASE_URL and JWT_SECRET in backend/.env
+(cd frontend && cp .env.example .env.local)
 
 pnpm run dev                  # next dev, on http://localhost:3000
 
@@ -84,14 +86,15 @@ pnpm --filter backend run dev        # builds and serves on http://localhost:909
 Locally the backend runs without TLS, so the frontend's `NEXT_PUBLIC_API_BASE_URL` is
 `http://localhost:9090`. Deployed, the frontend defaults to `https://altmgo.duckdns.org:10000` and the
 variable is unset.
+The example environment files include Cloudflare's matching local test keys.
 
 ## Deploying
 
 The site and the API are deployed separately.
 
-**Frontend (Vercel).** Import the repository root as one Vercel project. `vercel.json` pins the build
-command and the output directory, and the only rewrite sends every path to `index.html` so a deep
-link like `/dashboard` loads the site. No environment variables are required.
+**Frontend (Vercel).** Set the Root Directory to `frontend`. On `altmgo.vercel.app`, the site uses
+the public sitekey of the Managed **AltMGO registration** widget. Add its matching
+`TURNSTILE_SECRET_KEY` to the backend Secret before deploying.
 
 **Backend (k3s).** Argo CD deploys it from `deploy/`, so a push to `main` is the whole deploy: CI
 builds `ghcr.io/miguelripoll23/altmgo-backend:sha-<commit>` and writes that tag into

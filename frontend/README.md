@@ -48,6 +48,7 @@ border at its own weight rather than the straight edges'.
 | name | what it is |
 | --- | --- |
 | `NEXT_PUBLIC_API_BASE_URL` | origin of the backend the browser calls, no trailing slash; unset in production, where it defaults to `https://altmgo.duckdns.org:10000` |
+| `TURNSTILE_SITE_KEY` | optional public sitekey override for registration. Defaults to the production widget on `altmgo.vercel.app` |
 
 ## Commands
 

@@ -99,13 +99,16 @@ docker save ghcr.io/miguelripoll23/altmgo-backend:"$commit" | sudo k3s ctr -n k8
 
 ## Settings
 
-The Deployment reads a Secret named `altmgo-secrets` with two keys:
+The Deployment reads a Secret named `altmgo-secrets`:
 
 * `DATABASE_URL` a standard `postgresql://` URL. The database is the `mgo2`
   namespace's, so the host has to be cluster-qualified: a short name such as
   `mgo2-postgres` only resolves inside the `mgo2` namespace, and the backend
   fails with `getaddrinfo ENOTFOUND mgo2-postgres`.
 * `JWT_SECRET` a value of this site's own, e.g. `openssl rand -hex 32`.
+* `TURNSTILE_SECRET_KEY` the secret key for the Managed Turnstile registration widget configured
+  for `altmgo.vercel.app`. The frontend defaults to the matching public sitekey on that host.
+  Registration returns HTTP 503 if a token is supplied and the backend key is missing.
 * `MGO2_SERVICE_KEY` the game HTTP API's `WEB_SERVICE_KEY` (in its `mgo2-secrets`).
   The dedicated server settings page calls the game API with it; without it that
   page reports that changes are not accepted. `MGO2_API_URL` overrides the API's
@@ -115,6 +118,9 @@ kubectl -n altmgo create secret generic altmgo-secrets \
   --from-literal=DATABASE_URL='postgresql://user:password@mgo2-postgres.mgo2.svc.cluster.local:5432/mgo2' \
   --from-literal=JWT_SECRET="$(openssl rand -hex 32)"
 ```
+
+Add the Turnstile key to the Secret before deploying registration. Restart the backend pods if you
+update the key after deployment so the containers read the new environment value.
 
 ## Where it is reachable
 
